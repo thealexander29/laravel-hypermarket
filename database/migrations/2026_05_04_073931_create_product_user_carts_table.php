@@ -13,6 +13,11 @@ return new class extends Migration
     {
         Schema::create('product_user_carts', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('product_id')->index()->constrained('products');
+            $table->foreignId('user_id')->index()->constrained('users');
+            $table->foreignId('order_id')->index()->nullable()->constrained('orders');
+            $table->unsignedInteger('quantity');
+            $table->unsignedSmallInteger('status')->default(1);
             $table->timestamps();
         });
     }

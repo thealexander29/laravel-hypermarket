@@ -13,6 +13,8 @@ return new class extends Migration
     {
         Schema::create('parameters', function (Blueprint $table) {
             $table->id();
+            $table->string('title');
+            $table->unsignedSmallInteger('filter_type');
             $table->timestamps();
         });
     }

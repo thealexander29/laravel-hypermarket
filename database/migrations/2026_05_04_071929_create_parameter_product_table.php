@@ -13,6 +13,9 @@ return new class extends Migration
     {
         Schema::create('parameter_product', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('product_id')->index()->constrained('products');
+            $table->foreignId('parameter_id')->index()->constrained('parameters');
+            $table->string('value');
             $table->timestamps();
         });
     }
