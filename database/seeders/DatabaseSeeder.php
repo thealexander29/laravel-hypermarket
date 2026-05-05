@@ -2,9 +2,12 @@
 
 namespace Database\Seeders;
 
+use App\Enums\Role\RoleEnum;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -15,11 +18,13 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $email = 'admin@admin.ru';
+        $user = User::query()->firstOrCreate(['email' => $email], [
+            'name'     => 'Администратор',
+            'email'    => $email,
+            'password' => Hash::make('123123123'),
         ]);
+        $role = Role::query()->firstOrCreate(['title' => RoleEnum::ADMIN->value]);
+        $user->roles()->sync($role->id);
     }
 }
