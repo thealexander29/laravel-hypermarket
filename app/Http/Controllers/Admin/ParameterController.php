@@ -5,64 +5,79 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Parameter\StoreRequest;
 use App\Http\Requests\Admin\Parameter\UpdateRequest;
+use App\Http\Resources\Parameter\ParameterResource;
 use App\Models\Parameter;
-use Illuminate\Http\Request;
+use App\Services\ParameterService;
+use Illuminate\Http\JsonResponse;
+use Inertia\Response;
+use Inertia\ResponseFactory;
 
 class ParameterController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(): Response|ResponseFactory
     {
-        //
+        $parameterCollection = Parameter::all();
+        $parameters = ParameterResource::collection($parameterCollection)->resolve();
+        return inertia('Admin/Parameter/Index', compact('parameters'));
     }
 
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
+    public function create(): Response|ResponseFactory
     {
-        //
+        return inertia('Admin/Parameter/Create');
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreRequest $request)
+    public function store(StoreRequest $request): ParameterResource
     {
-        //
+        $data = $request->validated();
+        $parameter = ParameterService::store($data);
+        return ParameterResource::make($parameter)->resolve();
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(Parameter $parameter)
+    public function show(Parameter $parameter): Response|ResponseFactory
     {
-        //
+        $parameter = ParameterResource::make($parameter)->resolve();
+        return inertia('Admin/Parameter/Show', compact('parameter'));
     }
 
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(Parameter $parameter)
+    public function edit(Parameter $parameter): Response|ResponseFactory
     {
-        //
+        $parameter = ParameterResource::make($parameter)->resolve();
+        return inertia('Admin/Parameter/Edit', compact('parameter'));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateRequest $request, Parameter $parameter)
+    public function update(UpdateRequest $request, Parameter $parameter): ParameterResource
     {
-        //
+        $data = $request->validated();
+        $parameter = ParameterService::update($parameter, $data);
+        return ParameterResource::make($parameter)->resolve();
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Parameter $parameter)
+    public function destroy(Parameter $parameter): JsonResponse
     {
-        //
+        ParameterService::delete($parameter);
+        return response()->json([
+            'message' => 'Success',
+        ]);
     }
 }
