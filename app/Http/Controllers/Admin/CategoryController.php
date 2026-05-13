@@ -29,13 +29,14 @@ class CategoryController extends Controller
      */
     public function create(): Response|ResponseFactory
     {
-        return inertia('Admin/Category/Create');
+        $categories = CategoryResource::collection(Category::all())->resolve();
+        return inertia('Admin/Category/Create', compact('categories'));
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreRequest $request): CategoryResource
+    public function store(StoreRequest $request): array
     {
         $data = $request->validated();
         $category = CategoryService::store($data);
@@ -63,7 +64,7 @@ class CategoryController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateRequest $request, Category $category): CategoryResource
+    public function update(UpdateRequest $request, Category $category): array
     {
         $data = $request->validated();
         $category = CategoryService::update($category, $data);

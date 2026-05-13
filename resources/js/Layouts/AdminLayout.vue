@@ -14,7 +14,7 @@
                 </template>
             </nav>
         </aside>
-        <article class="w-3/4 bg-gray-50">
+        <article class="w-3/4 bg-gray-50 p-4">
             <slot/>
         </article>
     </section>
@@ -35,24 +35,24 @@ export default {
         return {
             menus: [
                 {
-                    'route': 'dashboard',
-                    'title': 'Рабочий стол'
+                    route: 'dashboard',
+                    title: 'Рабочий стол'
                 },
                 {
-                    'route': 'admin.product-parents.index',
-                    'title': 'Группы продуктов'
+                    route: 'admin.product-parents.index',
+                    title: 'Группы продуктов'
                 },
                 {
-                    'route': 'admin.products.index',
-                    'title': 'Продукты'
+                    route: 'admin.products.index',
+                    title: 'Продукты'
                 },
                 {
-                    'route': 'admin.categories.index',
-                    'title': 'Категории'
+                    route: 'admin.categories.index',
+                    title: 'Категории'
                 },
                 {
-                    'route': 'admin.parameters.index',
-                    'title': 'Параметры'
+                    route: 'admin.parameters.index',
+                    title: 'Параметры'
                 },
             ],
         }

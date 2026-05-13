@@ -35,7 +35,7 @@ class ProductParentController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreRequest $request): ProductParentResource
+    public function store(StoreRequest $request): array
     {
         $data = $request->validated();
         $productParent = ProductParentService::store($data);
@@ -63,7 +63,7 @@ class ProductParentController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateRequest $request, ProductParent $productParent): ProductParentResource
+    public function update(UpdateRequest $request, ProductParent $productParent): array
     {
         $data = $request->validated();
         $productParent = ProductParentService::update($productParent, $data);

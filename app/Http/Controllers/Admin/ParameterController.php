@@ -35,7 +35,7 @@ class ParameterController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreRequest $request): ParameterResource
+    public function store(StoreRequest $request): array
     {
         $data = $request->validated();
         $parameter = ParameterService::store($data);
@@ -63,7 +63,7 @@ class ParameterController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateRequest $request, Parameter $parameter): ParameterResource
+    public function update(UpdateRequest $request, Parameter $parameter): array
     {
         $data = $request->validated();
         $parameter = ParameterService::update($parameter, $data);

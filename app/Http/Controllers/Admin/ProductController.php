@@ -35,7 +35,7 @@ class ProductController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreRequest $request): ProductResource
+    public function store(StoreRequest $request): array
     {
         $data = $request->validated();
         $product = ProductService::store($data);
@@ -63,7 +63,7 @@ class ProductController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateRequest $request, Product $product): ProductResource
+    public function update(UpdateRequest $request, Product $product): array
     {
         $data = $request->validated();
         $product = ProductService::update($product, $data);
