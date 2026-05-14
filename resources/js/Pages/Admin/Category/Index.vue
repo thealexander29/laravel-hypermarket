@@ -45,10 +45,10 @@ export default {
     name: 'AdminCategoryIndex',
     layout: AdminLayout,
     components: {
-        FormIndexComponent,
         ButtonCreateComponent,
         ButtonDestroyComponent,
         ButtonEditComponent,
+        FormIndexComponent,
         Link,
     },
     props: {
@@ -58,8 +58,8 @@ export default {
         return {
             routes: {
                 create: 'admin.categories.create',
-                edit: 'admin.categories.edit',
                 destroy: 'admin.categories.destroy',
+                edit: 'admin.categories.edit',
                 show: 'admin.categories.show',
             },
             categoriesData: this.categories,

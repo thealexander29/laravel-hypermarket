@@ -16,7 +16,7 @@ import ButtonBackComponent from "@/Components/Button/Back.vue";
 import FormIndexComponent from "@/Components/Form/Index.vue";
 
 export default {
-    name: 'AdminEditIndex',
+    name: 'AdminCategoryEdit',
     layout: AdminLayout,
     components: {
         ButtonBackComponent,
