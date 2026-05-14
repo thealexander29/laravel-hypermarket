@@ -2,9 +2,9 @@
     <div>
         <template v-for="field in fields">
             <component :is="field.component"
-                       :form="form"
+                       :data="data"
                        :field="field"
-                       @change-form="(newForm) => $emit('change-form', newForm)"
+                       @change-data="(updatedData) => $emit('change-data', updatedData)"
             ></component>
         </template>
         <InputSubmitComponent :submitText="submitText"
@@ -26,7 +26,7 @@ export default {
         InputTextComponent,
     },
     props: [
-        'form',
+        'data',
         'fields',
         'submitText'
     ]

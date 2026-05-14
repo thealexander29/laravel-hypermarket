@@ -1,6 +1,6 @@
 <template>
     <div class="mb-4">
-        <input v-model="form[field.name]"
+        <input v-model="data[field.name]"
                :type="field.type"
                :placeholder="field.placeholder"
                class="border border-gray-200 p-2 w-1/4"
@@ -13,17 +13,17 @@
 export default {
     name: 'InputTextComponent',
     props: [
-        'form',
+        'data',
         'field'
     ],
     data() {
         return {
-            formModel: this.form,
+            dataModel: this.data,
         }
     },
     methods: {
         changeValue() {
-            this.$emit('change-form', this.formModel);
+            this.$emit('change-data', this.dataModel);
         }
     }
 }

@@ -1,10 +1,10 @@
 <template>
     <div>
-        <ButtonBackComponent :routeName="indexRouteName"></ButtonBackComponent>
-        <FormIndexComponent :form="category"
+        <ButtonBackComponent :routeName="routes.index"></ButtonBackComponent>
+        <FormIndexComponent :data="data"
                             :fields="fields"
                             :submitText="submitText"
-                            @change-form="(updatedCategory) => setCategory(updatedCategory)"
+                            @change-data="(updatedData) => setData(updatedData)"
                             @submit-form="storeCategory"
         ></FormIndexComponent>
     </div>
@@ -27,8 +27,11 @@ export default {
     },
     data() {
         return {
-            indexRouteName: 'admin.categories.index',
-            category: {
+            routes: {
+                index: 'admin.categories.index',
+                store: 'admin.categories.store',
+            },
+            data: {
                 title: null,
                 parent_id: null,
             },
@@ -51,12 +54,12 @@ export default {
         }
     },
     methods: {
-        setCategory(category) {
-            this.category = category;
+        setData(data) {
+            this.data = data;
         },
         storeCategory() {
-            console.log(this.category);
-            axios.post(route('admin.categories.store'), this.category)
+            console.log(this.data);
+            axios.post(route(this.routes.store), this.data)
             .then(result => {
                 console.log(result);
             });
