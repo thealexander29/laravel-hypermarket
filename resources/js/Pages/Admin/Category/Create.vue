@@ -1,26 +1,19 @@
 <template>
-    <div>
-        <ButtonBackComponent :routeName="routes.index"></ButtonBackComponent>
-        <FormIndexComponent :data="data"
-                            :fields="fields"
-                            :submitText="submitText"
-                            @change-data="(updatedData) => setData(updatedData)"
-                            @submit-form="storeCategory"
-        ></FormIndexComponent>
-    </div>
+    <EntityCreateComponent :routes="routes"
+                           :fields="fields"
+                           :values="values"
+    ></EntityCreateComponent>
 </template>
 
 <script>
 import AdminLayout from "@/Layouts/AdminLayout.vue";
-import ButtonBackComponent from "@/Components/Button/Back.vue";
-import FormIndexComponent from "@/Components/Form/Index.vue";
+import EntityCreateComponent from "@/Components/Entity/Create.vue";
 
 export default {
     name: 'AdminCategoryCreate',
     layout: AdminLayout,
     components: {
-        ButtonBackComponent,
-        FormIndexComponent,
+        EntityCreateComponent
     },
     props: {
         categories: Array,
@@ -30,10 +23,6 @@ export default {
             routes: {
                 index: 'admin.categories.index',
                 store: 'admin.categories.store',
-            },
-            data: {
-                title: null,
-                parent_id: null,
             },
             fields: [
                 {
@@ -50,19 +39,10 @@ export default {
                     component: 'InputSelectComponent'
                 },
             ],
-            submitText: 'Добавить',
-        }
-    },
-    methods: {
-        setData(data) {
-            this.data = data;
-        },
-        storeCategory() {
-            console.log(this.data);
-            axios.post(route(this.routes.store), this.data)
-            .then(result => {
-                console.log(result);
-            });
+            values: {
+                title: null,
+                parent_id: null,
+            },
         }
     }
 }

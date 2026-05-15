@@ -1,40 +1,30 @@
 <template>
-    <div>
-        <ButtonBackComponent :routeName="routes.index"></ButtonBackComponent>
-        <FormIndexComponent :data="data"
-                            :fields="fields"
-                            :submitText="submitText"
-                            @change-data="(updatedData) => setData(updatedData)"
-                            @submit-form="updateCategory"
-        ></FormIndexComponent>
-    </div>
+    <EntityEditComponent :entity="category"
+                         :routes="routes"
+                         :fields="fields"
+                         :values="values"
+    ></EntityEditComponent>
 </template>
 
 <script>
 import AdminLayout from "@/Layouts/AdminLayout.vue";
-import ButtonBackComponent from "@/Components/Button/Back.vue";
-import FormIndexComponent from "@/Components/Form/Index.vue";
+import EntityEditComponent from "@/Components/Entity/Edit.vue";
 
 export default {
     name: 'AdminCategoryEdit',
     layout: AdminLayout,
     components: {
-        ButtonBackComponent,
-        FormIndexComponent,
+        EntityEditComponent
     },
     props: {
-        categories: Array,
         category: Object,
+        categories: Array,
     },
     data() {
         return {
             routes: {
                 index: 'admin.categories.index',
                 update: 'admin.categories.update',
-            },
-            data: {
-                title: this.category.title,
-                parent_id: this.category.parent_id,
             },
             fields: [
                 {
@@ -51,19 +41,10 @@ export default {
                     component: 'InputSelectComponent'
                 },
             ],
-            submitText: 'Редактировать',
-        }
-    },
-    methods: {
-        setData(data) {
-            this.data = data;
-        },
-        updateCategory() {
-            console.log(this.category);
-            axios.patch(route(this.routes.update, this.category.id), this.data)
-            .then(result => {
-                console.log(result);
-            });
+            values: {
+                title: this.category.title,
+                parent_id: this.category.parent_id,
+            },
         }
     }
 }
