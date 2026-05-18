@@ -6,7 +6,7 @@
         >
             <option :value="null" selected>{{ field.placeholder }}</option>
             <template v-for="value in field.values">
-                <option :value="value.id">{{ value.title }}</option>
+                <option :value="value.id ?? value.value">{{ value.title }}</option>
             </template>
         </select>
     </div>

@@ -1,6 +1,7 @@
 <template>
     <div>
         <ButtonBackComponent :routeName="routes.index"></ButtonBackComponent>
+        <MessageSuccessComponent :success="success" :message="successMessage"></MessageSuccessComponent>
         <FormIndexComponent :data="data"
                             :fields="fields"
                             :submitText="submitText"
@@ -13,10 +14,12 @@
 <script>
 import ButtonBackComponent from "@/Components/Button/Back.vue";
 import FormIndexComponent from "@/Components/Form/Index.vue";
+import MessageSuccessComponent from "@/Components/Message/Success.vue";
 
 export default {
     name: 'EntityCreateComponent',
     components: {
+        MessageSuccessComponent,
         ButtonBackComponent,
         FormIndexComponent,
     },
@@ -29,6 +32,8 @@ export default {
         return {
             data: this.values,
             submitText: 'Добавить',
+            success: false,
+            successMessage: 'Успешно добавлено!',
         }
     },
     methods: {
@@ -39,7 +44,16 @@ export default {
             axios.post(route(this.routes.store), this.data)
             .then(result => {
                 console.log(result);
+                this.success = true;
             });
+        }
+    },
+    watch: {
+        data: {
+            handler(new_value, old_value) {
+                this.success = false;
+            },
+            deep: true,
         }
     }
 }

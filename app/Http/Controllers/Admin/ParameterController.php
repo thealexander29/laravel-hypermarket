@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\Parameter\ParameterFilterTypeEnum;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Parameter\StoreRequest;
 use App\Http\Requests\Admin\Parameter\UpdateRequest;
@@ -29,7 +30,8 @@ class ParameterController extends Controller
      */
     public function create(): Response|ResponseFactory
     {
-        return inertia('Admin/Parameter/Create');
+        $filterTypes = ParameterFilterTypeEnum::collection();
+        return inertia('Admin/Parameter/Create', compact('filterTypes'));
     }
 
     /**
@@ -56,8 +58,9 @@ class ParameterController extends Controller
      */
     public function edit(Parameter $parameter): Response|ResponseFactory
     {
+        $filterTypes = ParameterFilterTypeEnum::collection();
         $parameter = ParameterResource::make($parameter)->resolve();
-        return inertia('Admin/Parameter/Edit', compact('parameter'));
+        return inertia('Admin/Parameter/Edit', compact('parameter', 'filterTypes'));
     }
 
     /**
