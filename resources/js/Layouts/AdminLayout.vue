@@ -39,7 +39,7 @@ export default {
                     title: 'Рабочий стол'
                 },
                 {
-                    route: 'admin.product-parents.index',
+                    route: 'admin.product-groups.index',
                     title: 'Группы продуктов'
                 },
                 {
