@@ -9,7 +9,7 @@
 
 <script>
 export default {
-    name: 'InputSubmitComponent',
+    name: 'FormSubmitComponent',
     props: [
         'submitText'
     ],

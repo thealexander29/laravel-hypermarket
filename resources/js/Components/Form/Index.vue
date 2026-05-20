@@ -6,21 +6,21 @@
                                 @change-data="(updatedData) => $emit('change-data', updatedData)"
             ></FormFieldComponent>
         </template>
-        <InputSubmitComponent :submitText="submitText"
+        <FormSubmitComponent :submitText="submitText"
                               @submit-form="$emit('submit-form')"
-        ></InputSubmitComponent>
+        ></FormSubmitComponent>
     </div>
 </template>
 
 <script>
 import FormFieldComponent from "@/Components/Form/Field.vue";
-import InputSubmitComponent from "@/Components/Input/Submit.vue";
+import FormSubmitComponent from "@/Components/Form/Submit.vue";
 
 export default {
     name: 'FormIndexComponent',
     components: {
         FormFieldComponent,
-        InputSubmitComponent,
+        FormSubmitComponent,
     },
     props: [
         'data',
