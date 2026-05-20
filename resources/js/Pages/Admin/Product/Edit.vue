@@ -1,0 +1,123 @@
+<template>
+    <EntityEditComponent :entity="product"
+                         :routes="routes"
+                         :fields="fields"
+                         :values="values"
+    ></EntityEditComponent>
+</template>
+
+<script>
+import AdminLayout from "@/Layouts/AdminLayout.vue";
+import EntityEditComponent from "@/Components/Entity/Edit.vue";
+
+export default {
+    name: 'AdminProductEdit',
+    layout: AdminLayout,
+    components: {
+        EntityEditComponent
+    },
+    props: {
+        product: Object,
+        categories: Array,
+        productGroups: Array,
+        parameters: Array,
+    },
+    data() {
+        return {
+            routes: {
+                index: 'admin.products.index',
+                update: 'admin.products.update',
+            },
+            fields: [
+                {
+                    name: 'product',
+                    type: 'object',
+                    fields: [
+                        {
+                            name: 'title',
+                            type: 'text',
+                            placeholder: 'Заголовок',
+                            component: 'InputTextComponent'
+                        },
+                        {
+                            name: 'description',
+                            type: 'textarea',
+                            placeholder: 'Описание',
+                            component: 'InputTextareaComponent'
+                        },
+                        {
+                            name: 'content',
+                            type: 'textarea',
+                            placeholder: 'Контент',
+                            component: 'InputTextareaComponent'
+                        },
+                        {
+                            name: 'price',
+                            type: 'number',
+                            placeholder: 'Цена',
+                            component: 'InputTextComponent'
+                        },
+                        {
+                            name: 'old_price',
+                            type: 'number',
+                            placeholder: 'Старая цена',
+                            component: 'InputTextComponent'
+                        },
+                        {
+                            name: 'quantity',
+                            type: 'number',
+                            placeholder: 'Количество на складе',
+                            component: 'InputTextComponent'
+                        },
+                        {
+                            name: 'category_id',
+                            type: 'select',
+                            placeholder: 'Категория',
+                            values: this.categories,
+                            component: 'InputSelectComponent'
+                        },
+                        {
+                            name: 'product_group_id',
+                            type: 'select',
+                            placeholder: 'Группа продуктов',
+                            values: this.productGroups,
+                            component: 'InputSelectComponent'
+                        },
+                    ]
+                },
+                /*{
+                    name: 'images',
+                    type: 'file',
+                    placeholder: 'Изображения',
+                    component: 'InputFileComponent'
+                },
+                {
+                    name: 'parameters',
+                    type: 'select',
+                    placeholder: 'Параметры',
+                    values: this.parameters,
+                    component: 'InputSelectComponent'
+                },*/
+            ],
+            values: {
+                product: {
+                    title: this.product.title,
+                    description: this.product.description,
+                    content: this.product.content,
+                    price: this.product.price,
+                    old_price: this.product.old_price,
+                    quantity: this.product.quantity,
+                    category_id: this.product.category_id,
+                    product_group_id: this.product.product_group_id,
+                },
+                //images: null,
+                //parameters: null,
+            },
+        }
+    }
+}
+</script>
+
+<style scoped>
+
+</style>

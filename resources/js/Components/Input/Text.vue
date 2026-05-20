@@ -1,6 +1,6 @@
 <template>
     <div class="mb-4">
-        <input v-model="data[field.name]"
+        <input v-model="dataModel[field.name]"
                :type="field.type"
                :placeholder="field.placeholder"
                class="border border-gray-200 p-2 w-1/4"

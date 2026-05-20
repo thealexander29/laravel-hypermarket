@@ -1,6 +1,6 @@
 <template>
     <div class="mb-4">
-        <select v-model="data[field.name]"
+        <select v-model="dataModel[field.name]"
                 @change.prevent="changeValue"
                 class="border border-gray-200 p-2 w-1/4"
         >
