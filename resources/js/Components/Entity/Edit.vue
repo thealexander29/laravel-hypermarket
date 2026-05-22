@@ -42,7 +42,11 @@ export default {
             this.data = data;
         },
         updateEntity() {
-            axios.patch(route(this.routes.update, this.entity.id), this.data)
+            axios.patch(route(this.routes.update, this.entity.id), this.data, {
+                headers: {
+                    'Content-Type': 'multipart/form-data'
+                }
+            })
             .then(result => {
                 console.log(result);
                 this.success = true;

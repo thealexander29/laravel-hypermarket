@@ -8,7 +8,9 @@ class ProductService
 {
     public static function store(array $data): Product
     {
-        return Product::query()->create($data['product']);
+        $product = Product::query()->create($data['product']);
+        ImageService::storeBatch($product, $data);
+        return $product;
     }
 
     public static function update(Product $product, array $data): Product

@@ -1,23 +1,25 @@
 <template>
-    <template v-if="field.type === 'object'">
-        <template v-for="objectField in field.fields">
-            <FormFieldComponent :data="data[field.name]"
-                                :field="objectField"
-                                @change-data="(updatedObjectData) => this.setObjectData(updatedObjectData, field.name)"
-            ></FormFieldComponent>
+    <div>
+        <template v-if="field.type === 'object'">
+            <template v-for="objectField in field.fields">
+                <FormFieldComponent :data="data[field.name]"
+                                    :field="objectField"
+                                    @change-data="(updatedObjectData) => this.setObjectData(updatedObjectData, field.name)"
+                ></FormFieldComponent>
+            </template>
         </template>
-    </template>
-    <template v-else>
-        <component :is="field.component"
-                   :data="data"
-                   :field="field"
-                   @change-data="(updatedData) => $emit('change-data', updatedData)"
-        ></component>
-    </template>
+        <template v-else>
+            <component :is="field.component"
+                       :data="data"
+                       :field="field"
+                       @change-data="(updatedData) => $emit('change-data', updatedData)"
+            ></component>
+        </template>
+    </div>
 </template>
 
 <script>
-import InputFileComponent from "@/Components/Input/File.vue";
+import InputFileMultipleComponent from "@/Components/Input/FileMultiple.vue";
 import InputSelectComponent from "@/Components/Input/Select.vue";
 import InputTextComponent from "@/Components/Input/Text.vue";
 import InputTextareaComponent from "@/Components/Input/Textarea.vue";
@@ -25,7 +27,7 @@ import InputTextareaComponent from "@/Components/Input/Textarea.vue";
 export default {
     name: 'FormFieldComponent',
     components: {
-        InputFileComponent,
+        InputFileMultipleComponent,
         InputSelectComponent,
         InputTextComponent,
         InputTextareaComponent,

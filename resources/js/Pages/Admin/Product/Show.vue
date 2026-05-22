@@ -3,6 +3,13 @@
                          :routes="routes"
                          :rows="rows"
     ></EntityShowComponent>
+    <div>
+        <div class="flex justify-between">
+            <div v-for="image in product.images">
+                <img :src="image.url" :alt="product.title">
+            </div>
+        </div>
+    </div>
 </template>
 
 <script>
@@ -37,14 +44,44 @@ export default {
                     component: 'EntityShowTextComponent',
                 },
                 {
+                    key: 'description',
+                    title: 'Описание',
+                    type: 'text',
+                    component: 'EntityShowTextComponent',
+                },
+                {
+                    key: 'content',
+                    title: 'Контент',
+                    type: 'text',
+                    component: 'EntityShowTextComponent',
+                },
+                {
                     key: 'price',
                     title: 'Цена',
                     type: 'text',
                     component: 'EntityShowTextComponent',
                 },
                 {
+                    key: 'old_price',
+                    title: 'Старая цена',
+                    type: 'text',
+                    component: 'EntityShowTextComponent',
+                },
+                {
                     key: 'quantity',
                     title: 'Количество на складе',
+                    type: 'text',
+                    component: 'EntityShowTextComponent',
+                },
+                {
+                    key: 'category_id',
+                    title: 'ID категории',
+                    type: 'text',
+                    component: 'EntityShowTextComponent',
+                },
+                {
+                    key: 'product_group_id',
+                    title: 'ID группы продуктов',
                     type: 'text',
                     component: 'EntityShowTextComponent',
                 },

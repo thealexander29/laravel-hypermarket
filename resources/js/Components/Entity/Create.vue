@@ -41,7 +41,11 @@ export default {
             this.data = data;
         },
         storeCategory() {
-            axios.post(route(this.routes.store), this.data)
+            axios.post(route(this.routes.store), this.data, {
+                headers: {
+                    'Content-Type': 'multipart/form-data'
+                }
+            })
             .then(result => {
                 console.log(result);
                 this.success = true;

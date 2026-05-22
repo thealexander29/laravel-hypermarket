@@ -83,13 +83,13 @@ export default {
                         },
                     ]
                 },
-                /*{
-                    name: 'images',
-                    type: 'file',
-                    placeholder: 'Изображения',
-                    component: 'InputFileComponent'
-                },
                 {
+                    name: 'images',
+                    type: 'image',
+                    placeholder: 'Изображения',
+                    component: 'InputFileMultipleComponent'
+                },
+                /*{
                     name: 'parameters',
                     type: 'select',
                     placeholder: 'Параметры',
@@ -108,7 +108,7 @@ export default {
                     category_id: null,
                     product_group_id: null,
                 },
-                //images: null,
+                images: null,
                 //parameters: null,
             },
         }
