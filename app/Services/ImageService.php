@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Image;
 use App\Models\Product;
 use Illuminate\Support\Facades\Storage;
 
@@ -14,5 +15,11 @@ class ImageService
                 'path' => Storage::disk('public')->put('/images', $image),
             ]);
         }
+    }
+
+    public static function delete(Image $image): void
+    {
+        Storage::disk('public')->delete($image->path);
+        $image->delete();
     }
 }

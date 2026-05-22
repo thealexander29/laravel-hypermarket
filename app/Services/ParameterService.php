@@ -16,6 +16,7 @@ class ParameterService
         $parameter->update($data);
         return $parameter->fresh();
     }
+
     public static function delete(Parameter $parameter): void
     {
         $parameter->delete();

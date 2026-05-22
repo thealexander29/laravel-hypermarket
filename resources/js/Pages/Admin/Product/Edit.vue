@@ -87,6 +87,8 @@ export default {
                 },
                 {
                     name: 'images',
+                    name_current: 'images_current',
+                    name_clear: 'images_clear',
                     type: 'image',
                     placeholder: 'Изображения',
                     component: 'InputFileMultipleComponent'
@@ -110,7 +112,9 @@ export default {
                     category_id: this.product.category_id,
                     product_group_id: this.product.product_group_id,
                 },
-                images: this.product.images,
+                images: null,
+                images_current: this.product.images,
+                images_clear: null,
                 //parameters: null,
             },
         }

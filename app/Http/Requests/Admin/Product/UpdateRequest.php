@@ -23,7 +23,8 @@ class UpdateRequest extends FormRequest
             'product.quantity'         => 'required|numeric',
             'product.category_id'      => 'required|integer|exists:categories,id',
             'product.product_group_id' => 'required|integer|exists:product_groups,id',
-            //'images'                   => 'required|array',
+            'images'                   => 'nullable|array',
+            'images.*'                 => 'required|file',
             //'parameters'               => 'required|array',
         ];
     }

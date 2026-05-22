@@ -85,6 +85,8 @@ export default {
                 },
                 {
                     name: 'images',
+                    name_current: 'images_current',
+                    name_clear: 'images_clear',
                     type: 'image',
                     placeholder: 'Изображения',
                     component: 'InputFileMultipleComponent'

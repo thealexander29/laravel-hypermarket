@@ -16,6 +16,7 @@ class ProductGroupService
         $productGroup->update($data);
         return $productGroup->fresh();
     }
+
     public static function delete(ProductGroup $productGroup): void
     {
         $productGroup->delete();

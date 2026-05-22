@@ -16,6 +16,7 @@ class CategoryService
         $category->update($data);
         return $category->fresh();
     }
+
     public static function delete(Category $category): void
     {
         $category->delete();
