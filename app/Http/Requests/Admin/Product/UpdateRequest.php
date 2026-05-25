@@ -25,6 +25,8 @@ class UpdateRequest extends FormRequest
             'product.product_group_id' => 'required|integer|exists:product_groups,id',
             'images'                   => 'nullable|array',
             'images.*'                 => 'required|file',
+            'images_clear'             => 'nullable|array',
+            'images_clear.*'           => 'required|integer|exists:images,id',
             //'parameters'               => 'required|array',
         ];
     }
