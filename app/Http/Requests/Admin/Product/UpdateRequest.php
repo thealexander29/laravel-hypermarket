@@ -16,6 +16,7 @@ class UpdateRequest extends FormRequest
     {
         return [
             'product.title'            => 'required|string|max:255',
+            'product.article'          => 'required|string|max:255|unique:products,article',
             'product.description'      => 'required|string',
             'product.content'          => 'required|string',
             'product.price'            => 'required|numeric',
@@ -27,7 +28,20 @@ class UpdateRequest extends FormRequest
             'images.*'                 => 'required|file',
             'images_clear'             => 'nullable|array',
             'images_clear.*'           => 'required|integer|exists:images,id',
-            //'parameters'               => 'required|array',
+            'parameters'               => 'nullable|array',
+            'parameters.*.id'          => 'required|integer|exists:parameters,id',
+            'parameters.*.value'       => 'required|string',
         ];
+    }
+
+    protected function passedValidation(): UpdateRequest
+    {
+        $validatedData = $this->validated();
+        return $this->merge([
+            'product'      => $validatedData['product'],
+            'images'       => $this->images ?? [],
+            'images_clear' => $this->images_clear ?? [],
+            'parameters'   => $validatedData['parameters'],
+        ]);
     }
 }

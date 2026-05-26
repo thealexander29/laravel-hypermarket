@@ -20,6 +20,7 @@
 
 <script>
 import InputFileMultipleComponent from "@/Components/Input/FileMultiple.vue";
+import InputParametersComponent from "@/Components/Input/Parameters.vue";
 import InputSelectComponent from "@/Components/Input/Select.vue";
 import InputTextComponent from "@/Components/Input/Text.vue";
 import InputTextareaComponent from "@/Components/Input/Textarea.vue";
@@ -28,6 +29,7 @@ export default {
     name: 'FormFieldComponent',
     components: {
         InputFileMultipleComponent,
+        InputParametersComponent,
         InputSelectComponent,
         InputTextComponent,
         InputTextareaComponent,

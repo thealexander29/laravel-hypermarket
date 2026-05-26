@@ -16,6 +16,7 @@ class StoreRequest extends FormRequest
     {
         return [
             'product.title'            => 'required|string|max:255',
+            'product.article'          => 'required|string|max:255|unique:products,article',
             'product.description'      => 'required|string',
             'product.content'          => 'required|string',
             'product.price'            => 'required|numeric',
@@ -25,7 +26,19 @@ class StoreRequest extends FormRequest
             'product.product_group_id' => 'required|integer|exists:product_groups,id',
             'images'                   => 'nullable|array',
             'images.*'                 => 'required|file',
-            //'parameters'               => 'required|array',
+            'parameters'               => 'nullable|array',
+            'parameters.*.id'          => 'required|integer|exists:parameters,id',
+            'parameters.*.value'       => 'required|string',
         ];
+    }
+
+    protected function passedValidation(): StoreRequest
+    {
+        $validatedData = $this->validated();
+        return $this->merge([
+            'product'    => $validatedData['product'],
+            'images'     => $this->images ?? [],
+            'parameters' => $validatedData['parameters'],
+        ]);
     }
 }

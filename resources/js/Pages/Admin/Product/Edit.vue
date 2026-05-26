@@ -40,6 +40,12 @@ export default {
                             component: 'InputTextComponent'
                         },
                         {
+                            name: 'article',
+                            type: 'text',
+                            placeholder: 'Артикул',
+                            component: 'InputTextComponent'
+                        },
+                        {
                             name: 'description',
                             type: 'textarea',
                             placeholder: 'Описание',
@@ -93,13 +99,13 @@ export default {
                     placeholder: 'Изображения',
                     component: 'InputFileMultipleComponent'
                 },
-                /*{
+                {
                     name: 'parameters',
                     type: 'select',
                     placeholder: 'Параметры',
                     values: this.parameters,
-                    component: 'InputSelectComponent'
-                },*/
+                    component: 'InputParametersComponent'
+                },
             ],
             values: {
                 product: {
@@ -112,10 +118,10 @@ export default {
                     category_id: this.product.category_id,
                     product_group_id: this.product.product_group_id,
                 },
-                images: null,
+                images: [],
                 images_current: this.product.images,
-                images_clear: null,
-                //parameters: null,
+                images_clear: [],
+                parameters: [],
             },
         }
     }

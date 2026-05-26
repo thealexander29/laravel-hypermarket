@@ -50,7 +50,7 @@ class ProductController extends Controller
      */
     public function store(StoreRequest $request): array
     {
-        $data = $request->validated();
+        $data = $request->validationData();
         $product = ProductService::store($data);
         return ProductResource::make($product)->resolve();
     }
@@ -86,7 +86,7 @@ class ProductController extends Controller
      */
     public function update(UpdateRequest $request, Product $product): array
     {
-        $data = $request->validated();
+        $data = $request->validationData();
         $product = ProductService::update($product, $data);
         return ProductResource::make($product)->resolve();
     }

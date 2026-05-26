@@ -10,8 +10,7 @@ class ImageService
 {
     public static function storeBatch(Product $product, array $data): void
     {
-        $images = $data['images'] ?? [];
-        foreach ($images as $image) {
+        foreach ($data['images'] as $image) {
             $product->images()->create([
                 'path' => Storage::disk('public')->put('/images', $image),
             ]);
@@ -20,8 +19,7 @@ class ImageService
 
     public static function deleteBatchByData(array $data): void
     {
-        $imagesClear = $data['images_clear'] ?? [];
-        foreach ($imagesClear as $imageId) {
+        foreach ($data['images_clear'] as $imageId) {
             $image = Image::query()->find($imageId);
             self::delete($image);
         }
