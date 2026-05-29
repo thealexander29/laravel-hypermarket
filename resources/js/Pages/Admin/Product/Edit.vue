@@ -40,12 +40,6 @@ export default {
                             component: 'InputTextComponent'
                         },
                         {
-                            name: 'article',
-                            type: 'text',
-                            placeholder: 'Артикул',
-                            component: 'InputTextComponent'
-                        },
-                        {
                             name: 'description',
                             type: 'textarea',
                             placeholder: 'Описание',
@@ -121,7 +115,7 @@ export default {
                 images: [],
                 images_current: this.product.images,
                 images_clear: [],
-                parameters: [],
+                parameters: this.product.parameters,
             },
         }
     }

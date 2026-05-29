@@ -26,9 +26,16 @@ class ProductService
     public static function update(Product $product, array $data): Product
     {
         $product->update($data['product']);
-        ImageService::storeBatch($product, $data);
+        ProductService::syncBatchParameters($product, $data);
         ImageService::deleteBatch($data);
+        ImageService::storeBatch($product, $data);
         return $product->fresh();
+    }
+
+    public static function syncBatchParameters(Product $product, array $data): void
+    {
+        $product->parameters()->detach();
+        ProductService::attachBatchParameters($product, $data);
     }
 
     public static function delete(Product $product): void

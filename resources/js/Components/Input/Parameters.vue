@@ -22,13 +22,33 @@
             <div>
                 <a href="#"
                    class="inline-block bg-white border border-gray-200 px-3 py-2"
-                   @click.prevent="setParameter"
+                   @click.prevent="addParameter"
                 >+</a>
             </div>
         </div>
         <div class="mb-4">
-            <div v-for="parameter in parameters">
-                <span :data-parameter-id="parameter.id">{{ parameter.title }} - {{ parameter.value }}</span>
+            <div v-for="parameter in parameters" class="flex items-center mb-2">
+                <div class="mr-2"
+                     :data-parameter-id="parameter.id"
+                >
+                    {{ parameter.title }} - {{ parameter.value }}
+                </div>
+                <div>
+                    <svg @click="removeParameter(parameter)"
+                         xmlns="http://www.w3.org/2000/svg"
+                         fill="none"
+                         viewBox="0 0 24 24"
+                         stroke-width="1.5"
+                         stroke="currentColor"
+                         class="cursor-pointer size-6"
+                    >
+                        <path stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="m9.75 9.75 4.5 4.5m0-4.5-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+                        />
+                    </svg>
+                </div>
+
             </div>
         </div>
     </div>
@@ -55,12 +75,16 @@ export default {
         changeValue() {
             this.$emit('change-data', this.dataModel);
         },
-        setParameter() {
+        addParameter() {
             this.parameters.push({
                 id: this.parameterOption.parameterObject.id,
                 title: this.parameterOption.parameterObject.title,
                 value: this.parameterOption.value,
             });
+            this.changeParameters();
+        },
+        removeParameter(parameter) {
+            this.parameters = this.parameters.filter(currentParameter => currentParameter !== parameter);
             this.changeParameters();
         },
         changeParameters() {

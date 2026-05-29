@@ -108,6 +108,7 @@ export default {
             values: {
                 product: {
                     title: null,
+                    article: null,
                     description: null,
                     content: null,
                     price: null,
