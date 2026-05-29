@@ -55,7 +55,7 @@ export default {
     },
     watch: {
         data: {
-            handler(new_value, old_value) {
+            handler() {
                 this.success = false;
             },
             deep: true,
