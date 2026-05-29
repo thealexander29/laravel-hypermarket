@@ -6,7 +6,7 @@
                             :fields="fields"
                             :submitText="submitText"
                             @change-data="(updatedData) => setData(updatedData)"
-                            @submit-form="storeCategory"
+                            @submit-form="storeEntity"
         ></FormIndexComponent>
     </div>
 </template>
@@ -40,7 +40,7 @@ export default {
         setData(data) {
             this.data = data;
         },
-        storeCategory() {
+        storeEntity() {
             axios.post(route(this.routes.store), this.data, {
                 headers: {
                     'Content-Type': 'multipart/form-data'
