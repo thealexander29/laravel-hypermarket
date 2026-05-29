@@ -27,13 +27,12 @@ class ProductService
     {
         $product->update($data['product']);
         ImageService::storeBatch($product, $data);
-        ImageService::deleteBatchByData($data);
+        ImageService::deleteBatch($data);
         return $product->fresh();
     }
 
     public static function delete(Product $product): void
     {
-        ImageService::deleteBatchByProduct($product);
         $product->delete();
     }
 }

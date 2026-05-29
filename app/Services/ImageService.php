@@ -17,18 +17,11 @@ class ImageService
         }
     }
 
-    public static function deleteBatchByData(array $data): void
+    public static function deleteBatch(array $data): void
     {
         foreach ($data['images_clear'] as $imageId) {
             $image = Image::query()->find($imageId);
-            self::delete($image);
-        }
-    }
-
-    public static function deleteBatchByProduct(Product $product): void
-    {
-        foreach ($product->images as $image) {
-            self::delete($image);
+            ImageService::delete($image);
         }
     }
 

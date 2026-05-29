@@ -38,7 +38,7 @@ class StoreRequest extends FormRequest
         return $this->merge([
             'product'    => $validatedData['product'],
             'images'     => $this->images ?? [],
-            'parameters' => $validatedData['parameters'],
+            'parameters' => $this->parameters ?? [],
         ]);
     }
 }

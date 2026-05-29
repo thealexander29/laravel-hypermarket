@@ -41,7 +41,7 @@ class UpdateRequest extends FormRequest
             'product'      => $validatedData['product'],
             'images'       => $this->images ?? [],
             'images_clear' => $this->images_clear ?? [],
-            'parameters'   => $validatedData['parameters'],
+            'parameters'   => $this->parameters ?? [],
         ]);
     }
 }
