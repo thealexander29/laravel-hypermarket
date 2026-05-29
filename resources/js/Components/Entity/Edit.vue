@@ -5,6 +5,7 @@
         <FormIndexComponent :data="data"
                             :fields="fields"
                             :submitText="submitText"
+                            :key="componentKey"
                             @change-data="(updatedData) => setData(updatedData)"
                             @submit-form="updateEntity"
         ></FormIndexComponent>
@@ -31,6 +32,7 @@ export default {
     },
     data() {
         return {
+            componentKey: 0,
             data: this.values,
             submitText: 'Редактировать',
             success: false,
@@ -49,7 +51,13 @@ export default {
             })
             .then(result => {
                 console.log(result);
-                this.success = true;
+                if (result.data) {
+                    this.setData(result.data);
+                }
+                this.$nextTick(() => {
+                    ++this.componentKey;
+                    this.success = true;
+                });
             });
         }
     },

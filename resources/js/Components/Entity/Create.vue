@@ -5,6 +5,7 @@
         <FormIndexComponent :data="data"
                             :fields="fields"
                             :submitText="submitText"
+                            :key="componentKey"
                             @change-data="(updatedData) => setData(updatedData)"
                             @submit-form="storeEntity"
         ></FormIndexComponent>
@@ -19,9 +20,9 @@ import MessageSuccessComponent from "@/Components/Message/Success.vue";
 export default {
     name: 'EntityCreateComponent',
     components: {
-        MessageSuccessComponent,
         ButtonBackComponent,
         FormIndexComponent,
+        MessageSuccessComponent,
     },
     props: {
         routes: Object,
@@ -30,6 +31,7 @@ export default {
     },
     data() {
         return {
+            componentKey: 0,
             data: this.values,
             submitText: 'Добавить',
             success: false,
@@ -48,7 +50,13 @@ export default {
             })
             .then(result => {
                 console.log(result);
-                this.success = true;
+                if (result.data) {
+                    this.setData(result.data);
+                }
+                this.$nextTick(() => {
+                    ++this.componentKey;
+                    this.success = true;
+                });
             });
         }
     },

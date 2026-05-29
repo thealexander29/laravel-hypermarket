@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\Product\StoreRequest;
 use App\Http\Requests\Admin\Product\UpdateRequest;
 use App\Http\Resources\Category\CategoryResource;
 use App\Http\Resources\Parameter\ParameterResource;
+use App\Http\Resources\Product\ProductFormResource;
 use App\Http\Resources\Product\ProductResource;
 use App\Http\Resources\ProductGroup\ProductGroupResource;
 use App\Models\Category;
@@ -52,7 +53,7 @@ class ProductController extends Controller
     {
         $data = $request->validationData();
         $product = ProductService::store($data);
-        return ProductResource::make($product)->resolve();
+        return ProductFormResource::make($product)->resolve();
     }
 
     /**
@@ -88,7 +89,7 @@ class ProductController extends Controller
     {
         $data = $request->validationData();
         $product = ProductService::update($product, $data);
-        return ProductResource::make($product)->resolve();
+        return ProductFormResource::make($product)->resolve();
     }
 
     /**
