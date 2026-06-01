@@ -24,6 +24,7 @@ class StoreRequest extends FormRequest
             'product.quantity'         => 'required|numeric',
             'product.category_id'      => 'required|integer|exists:categories,id',
             'product.product_group_id' => 'required|integer|exists:product_groups,id',
+            'product.parent_id'        => 'nullable|integer|exists:products,id',
             'images'                   => 'nullable|array',
             'images.*'                 => 'required|file',
             'parameters'               => 'nullable|array',

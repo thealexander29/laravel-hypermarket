@@ -26,7 +26,7 @@ class ProductController extends Controller
      */
     public function index(): Response|ResponseFactory
     {
-        $productCollection = Product::all();
+        $productCollection = Product::query()->whereNull('parent_id')->get();
         $products = ProductResource::collection($productCollection)->resolve();
         return inertia('Admin/Product/Index', compact('products'));
     }
@@ -40,6 +40,23 @@ class ProductController extends Controller
         $productGroups = ProductGroupResource::collection(ProductGroup::all())->resolve();
         $parameters = ParameterResource::collection(Parameter::all())->resolve();
         return inertia('Admin/Product/Create', compact(
+            'categories',
+            'productGroups',
+            'parameters',
+        ));
+    }
+
+    /**
+     * Show the form for creating a new child resource.
+     */
+    public function createChild(Product $product): Response|ResponseFactory
+    {
+        $categories = CategoryResource::collection(Category::all())->resolve();
+        $productGroups = ProductGroupResource::collection(ProductGroup::all())->resolve();
+        $parameters = ParameterResource::collection(Parameter::all())->resolve();
+        $product = ProductResource::make($product)->resolve();
+        return inertia('Admin/Product/CreateChild', compact(
+            'product',
             'categories',
             'productGroups',
             'parameters',

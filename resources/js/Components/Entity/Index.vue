@@ -21,15 +21,24 @@
                                 ></component>
                             </td>
                         </template>
-                        <td :class="defaultColumnClass + ' flex'">
-                            <ButtonEditComponent :routeName="routes.edit"
-                                                 :entityId="entity.id"
-                            ></ButtonEditComponent>
-                            <ButtonDestroyComponent :routeName="routes.destroy"
-                                                    :entityId="entity.id"
-                                                    :entities="entitiesData"
-                                                    @change-entities="(updatedEntitiesData) => setEntitiesData(updatedEntitiesData)"
-                            ></ButtonDestroyComponent>
+                        <td :class="defaultColumnClass + ' flex items-center'">
+                            <template v-if="routes.createChild">
+                                <ButtonCreateChildComponent :routeName="routes.createChild"
+                                                            :entityId="entity.id"
+                                ></ButtonCreateChildComponent>
+                            </template>
+                            <template v-if="routes.edit">
+                                <ButtonEditComponent :routeName="routes.edit"
+                                                     :entityId="entity.id"
+                                ></ButtonEditComponent>
+                            </template>
+                            <template v-if="routes.destroy">
+                                <ButtonDestroyComponent :routeName="routes.destroy"
+                                                        :entityId="entity.id"
+                                                        :entities="entitiesData"
+                                                        @change-entities="(updatedEntitiesData) => setEntitiesData(updatedEntitiesData)"
+                                ></ButtonDestroyComponent>
+                            </template>
                         </td>
                     </tr>
                 </tbody>
@@ -40,6 +49,7 @@
 
 <script>
 import ButtonCreateComponent from "@/Components/Button/Create.vue";
+import ButtonCreateChildComponent from "@/Components/Button/CreateChild.vue";
 import ButtonDestroyComponent from "@/Components/Button/Destroy.vue";
 import ButtonEditComponent from "@/Components/Button/Edit.vue";
 import FormIndexComponent from "@/Components/Form/Index.vue";
@@ -51,6 +61,7 @@ export default {
     name: 'EntityIndexComponent',
     components: {
         ButtonCreateComponent,
+        ButtonCreateChildComponent,
         ButtonDestroyComponent,
         ButtonEditComponent,
         FormIndexComponent,
