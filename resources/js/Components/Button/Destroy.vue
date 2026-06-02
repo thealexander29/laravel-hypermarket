@@ -19,15 +19,14 @@ export default {
     name: 'ButtonDestroyComponent',
     props: [
         'routeName',
-        'entityId',
-        'entities'
+        'entityId'
     ],
     methods: {
         destroyEntity() {
             axios.delete(route(this.routeName, this.entityId))
             .then(result => {
-                const updatedEntities = this.entities.filter(currentEntity => currentEntity.id !== this.entityId);
-                this.$emit('change-entities', updatedEntities);
+                console.log(result);
+                this.$emit('destroy-entity', this.entityId);
             });
         }
     }

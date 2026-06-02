@@ -9,38 +9,30 @@
                             <th :class="defaultColumnTitleClass">{{ column.title }}</th>
                         </template>
                         <th :class="defaultColumnTitleClass">Действия</th>
+                        <template v-if="withChildren">
+                            <th :class="defaultColumnTitleClass">Дочерние элементы</th>
+                        </template>
                     </tr>
                 </thead>
                 <tbody class="bg-white dark:bg-slate-800">
-                    <tr v-for="entity in entitiesData">
-                        <template v-for="column in columns">
-                            <td :class="defaultColumnClass">
-                                <component :is="column.component"
-                                           :value="entity[column.key]"
-                                           :params="getColumnEntityParams(column, entity)"
-                                ></component>
-                            </td>
+                    <template v-for="entity in entitiesData">
+                        <EntityIndexItemComponent :entity="entity"
+                                                  :routes="routes"
+                                                  :columns="columns"
+                                                  :entities="entitiesData"
+                                                  :withChildren="withChildren"
+                                                  @destroy-entity="(deletedEntityId) => destroyEntity(deletedEntityId)"
+                        ></EntityIndexItemComponent>
+                        <template v-for="child in entity.children">
+                            <EntityIndexItemComponent :entity="child"
+                                                      :routes="routes"
+                                                      :columns="columns"
+                                                      :entities="entitiesData"
+                                                      :withChildren="false"
+                                                      @destroy-entity="(deletedEntityId) => destroyEntity(deletedEntityId)"
+                            ></EntityIndexItemComponent>
                         </template>
-                        <td :class="defaultColumnClass + ' flex items-center'">
-                            <template v-if="routes.createChild">
-                                <ButtonCreateChildComponent :routeName="routes.createChild"
-                                                            :entityId="entity.id"
-                                ></ButtonCreateChildComponent>
-                            </template>
-                            <template v-if="routes.edit">
-                                <ButtonEditComponent :routeName="routes.edit"
-                                                     :entityId="entity.id"
-                                ></ButtonEditComponent>
-                            </template>
-                            <template v-if="routes.destroy">
-                                <ButtonDestroyComponent :routeName="routes.destroy"
-                                                        :entityId="entity.id"
-                                                        :entities="entitiesData"
-                                                        @change-entities="(updatedEntitiesData) => setEntitiesData(updatedEntitiesData)"
-                                ></ButtonDestroyComponent>
-                            </template>
-                        </td>
-                    </tr>
+                    </template>
                 </tbody>
             </table>
         </div>
@@ -49,25 +41,13 @@
 
 <script>
 import ButtonCreateComponent from "@/Components/Button/Create.vue";
-import ButtonCreateChildComponent from "@/Components/Button/CreateChild.vue";
-import ButtonDestroyComponent from "@/Components/Button/Destroy.vue";
-import ButtonEditComponent from "@/Components/Button/Edit.vue";
-import FormIndexComponent from "@/Components/Form/Index.vue";
-import EntityIndexShowComponent from "@/Components/Entity/Index/Show.vue";
-import EntityIndexTextComponent from "@/Components/Entity/Index/Text.vue";
-import {Link} from "@inertiajs/vue3";
+import EntityIndexItemComponent from "@/Components/Entity/Index/Item.vue";
 
 export default {
     name: 'EntityIndexComponent',
     components: {
         ButtonCreateComponent,
-        ButtonCreateChildComponent,
-        ButtonDestroyComponent,
-        ButtonEditComponent,
-        FormIndexComponent,
-        EntityIndexShowComponent,
-        EntityIndexTextComponent,
-        Link,
+        EntityIndexItemComponent,
     },
     props: {
         entities: Array,
@@ -78,22 +58,14 @@ export default {
         return {
             entitiesData: this.entities,
             defaultColumnTitleClass: 'border-b dark:border-slate-600 font-medium p-4 pb-3'
-                + ' text-slate-400 dark:text-slate-200 text-left',
-            defaultColumnClass: 'bg-white border-b border-slate-100 dark:border-slate-700 p-4'
-                + ' text-slate-500 dark:text-slate-400',
+                + ' text-slate-400 dark:text-slate-200 text-center',
+            withChildren: this.routes.children && this.routes.children.index.length > 0,
+            entityChildrenData: [],
         }
     },
     methods: {
-        setEntitiesData(entitiesData) {
-            this.entitiesData = entitiesData;
-        },
-        getColumnEntityParams(column, entity) {
-            if (column.type === 'show') {
-                return {
-                    link: route(this.routes.show, entity.id)
-                };
-            }
-            return null;
+        destroyEntity(entityId) {
+            this.entitiesData = this.entitiesData.filter(currentEntity => currentEntity.id !== entityId);
         }
     }
 }

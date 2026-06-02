@@ -30,6 +30,13 @@ class ProductController extends Controller
         $products = ProductResource::collection($productCollection)->resolve();
         return inertia('Admin/Product/Index', compact('products'));
     }
+    /**
+     * Display a listing of the resource.
+     */
+    public function indexChild(Product $product): array
+    {
+        return ProductResource::collection($product->children)->resolve();
+    }
 
     /**
      * Show the form for creating a new resource.

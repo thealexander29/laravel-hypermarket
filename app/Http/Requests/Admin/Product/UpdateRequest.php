@@ -38,9 +38,9 @@ class UpdateRequest extends FormRequest
         $validatedData = $this->validated();
         return $this->merge([
             'product'      => $validatedData['product'],
-            'images'       => $this->images ?? [],
-            'images_clear' => $this->images_clear ?? [],
-            'parameters'   => $this->parameters ?? [],
+            'images'       => $validatedData['images'] ?? [],
+            'images_clear' => $validatedData['images_clear'] ?? [],
+            'parameters'   => $validatedData['parameters'] ?? [],
         ]);
     }
 }

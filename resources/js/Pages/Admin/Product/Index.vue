@@ -22,10 +22,13 @@ export default {
         return {
             routes: {
                 create: 'admin.products.create',
-                createChild: 'admin.products.child.create',
                 destroy: 'admin.products.destroy',
                 edit: 'admin.products.edit',
                 show: 'admin.products.show',
+                children: {
+                    index: 'admin.products.children.index',
+                    create: 'admin.products.children.create',
+                },
             },
             columns: [
                 {
