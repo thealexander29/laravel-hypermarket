@@ -51,15 +51,23 @@
 
             </div>
         </div>
+        <ErrorIndexComponent :errors="errors[errorFieldName]"></ErrorIndexComponent>
     </div>
 </template>
 
 <script>
+import ErrorIndexComponent from "@/Components/Error/Index.vue";
+
 export default {
     name: 'InputParametersComponent',
+    components: {
+        ErrorIndexComponent
+    },
     props: [
         'data',
-        'field'
+        'field',
+        'errors',
+        'errorFieldName'
     ],
     data() {
         return {

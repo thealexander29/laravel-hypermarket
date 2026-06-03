@@ -4,6 +4,8 @@
             <template v-for="objectField in field.fields">
                 <FormFieldComponent :data="data[field.name]"
                                     :field="objectField"
+                                    :errors="errors"
+                                    :errorPrefix="makeErrorPrefix(field)"
                                     @change-data="(updatedObjectData) => this.setObjectData(updatedObjectData, field.name)"
                 ></FormFieldComponent>
             </template>
@@ -12,6 +14,8 @@
             <component :is="field.component"
                        :data="data"
                        :field="field"
+                       :errors="errors"
+                       :errorFieldName="makeErrorFieldName(field)"
                        @change-data="(updatedData) => $emit('change-data', updatedData)"
             ></component>
         </template>
@@ -37,6 +41,8 @@ export default {
     props: [
         'data',
         'field',
+        'errors',
+        'errorPrefix'
     ],
     methods: {
         setObjectData(updatedObjectData, fieldName) {
@@ -44,6 +50,12 @@ export default {
             data[fieldName] = updatedObjectData;
             this.$emit('change-data', data);
         },
+        makeErrorPrefix(field) {
+            return this.makeErrorFieldName(field) + '.';
+        },
+        makeErrorFieldName(field) {
+            return (this.errorPrefix ?? '') + field.name;
+        }
     }
 }
 </script>

@@ -3,6 +3,8 @@
         <template v-for="field in fields">
             <FormFieldComponent :data="data"
                                 :field="field"
+                                :errors="errors"
+                                :errorPrefix="''"
                                 @change-data="(updatedData) => $emit('change-data', updatedData)"
             ></FormFieldComponent>
         </template>
@@ -25,6 +27,7 @@ export default {
     props: [
         'data',
         'fields',
+        'errors',
         'submitText'
     ]
 }

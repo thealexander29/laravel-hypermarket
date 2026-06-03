@@ -7,6 +7,7 @@
                    @change.prevent="changeValue"
             >
         </div>
+        <ErrorIndexComponent :errors="errors[errorFieldName]"></ErrorIndexComponent>
         <template v-if="currentValues && field.type === typeImage">
             <div class="mb-4">
                 <div class="grid grid-cols-3">
@@ -35,11 +36,18 @@
 </template>
 
 <script>
+import ErrorIndexComponent from "@/Components/Error/Index.vue";
+
 export default {
     name: 'InputFileMultipleComponent',
+    components: {
+        ErrorIndexComponent,
+    },
     props: [
         'data',
-        'field'
+        'field',
+        'errors',
+        'errorFieldName'
     ],
     data() {
         return {

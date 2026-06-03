@@ -4,6 +4,7 @@
         <MessageSuccessComponent :success="success" :message="successMessage"></MessageSuccessComponent>
         <FormIndexComponent :data="data"
                             :fields="fields"
+                            :errors="errors"
                             :submitText="submitText"
                             :key="componentKey"
                             @change-data="(updatedData) => setData(updatedData)"
@@ -37,6 +38,7 @@ export default {
             submitText: 'Редактировать',
             success: false,
             successMessage: 'Успешно обновлено!',
+            errors: [],
         }
     },
     methods: {
@@ -44,6 +46,7 @@ export default {
             this.data = data;
         },
         updateEntity() {
+            this.errors = [];
             axios.patch(route(this.routes.update, this.entity.id), this.data, {
                 headers: {
                     'Content-Type': 'multipart/form-data'
@@ -58,6 +61,10 @@ export default {
                     ++this.componentKey;
                     this.success = true;
                 });
+            })
+            .catch(error => {
+                console.log(error.response.data);
+                this.errors = error.response.data.errors;
             });
         }
     },

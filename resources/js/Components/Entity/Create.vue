@@ -4,6 +4,7 @@
         <MessageSuccessComponent :success="success" :message="successMessage"></MessageSuccessComponent>
         <FormIndexComponent :data="data"
                             :fields="fields"
+                            :errors="errors"
                             :submitText="submitText"
                             :key="componentKey"
                             @change-data="(updatedData) => setData(updatedData)"
@@ -36,6 +37,7 @@ export default {
             submitText: 'Добавить',
             success: false,
             successMessage: 'Успешно добавлено!',
+            errors: [],
         }
     },
     methods: {
@@ -43,6 +45,7 @@ export default {
             this.data = data;
         },
         storeEntity() {
+            this.errors = [];
             axios.post(route(this.routes.store), this.data, {
                 headers: {
                     'Content-Type': 'multipart/form-data'
@@ -57,6 +60,10 @@ export default {
                     ++this.componentKey;
                     this.success = true;
                 });
+            })
+            .catch(error => {
+                console.log(error.response.data);
+                this.errors = error.response.data.errors;
             });
         }
     },

@@ -5,15 +5,23 @@
                class="border border-gray-200 p-2 w-1/4"
                @change.prevent="changeValue"
         ></textarea>
+        <ErrorIndexComponent :errors="errors[errorFieldName]"></ErrorIndexComponent>
     </div>
 </template>
 
 <script>
+import ErrorIndexComponent from "@/Components/Error/Index.vue";
+
 export default {
     name: 'InputTextareaComponent',
+    components: {
+        ErrorIndexComponent,
+    },
     props: [
         'data',
-        'field'
+        'field',
+        'errors',
+        'errorFieldName'
     ],
     data() {
         return {

@@ -9,15 +9,23 @@
                 <option :value="value.id ?? value.value">{{ value.title }}</option>
             </template>
         </select>
+        <ErrorIndexComponent :errors="errors[errorFieldName]"></ErrorIndexComponent>
     </div>
 </template>
 
 <script>
+import ErrorIndexComponent from "@/Components/Error/Index.vue";
+
 export default {
     name: 'InputSelectComponent',
+    components: {
+        ErrorIndexComponent,
+    },
     props: [
         'data',
-        'field'
+        'field',
+        'errors',
+        'errorFieldName'
     ],
     data() {
         return {
