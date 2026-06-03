@@ -21,7 +21,7 @@
                                                   :columns="columns"
                                                   :entities="entitiesData"
                                                   :withChildren="withChildren"
-                                                  @destroy-entity="(deletedEntityId) => destroyEntity(deletedEntityId)"
+                                                  @destroy-entity="(deletedEntity) => destroyEntity(deletedEntity)"
                         ></EntityIndexItemComponent>
                         <template v-for="child in entity.children">
                             <EntityIndexItemComponent :entity="child"
@@ -29,7 +29,7 @@
                                                       :columns="columns"
                                                       :entities="entitiesData"
                                                       :withChildren="false"
-                                                      @destroy-entity="(deletedEntityId) => destroyEntity(deletedEntityId)"
+                                                      @destroy-entity="(deletedChild) => destroyChild(deletedChild)"
                             ></EntityIndexItemComponent>
                         </template>
                     </template>
@@ -64,8 +64,15 @@ export default {
         }
     },
     methods: {
-        destroyEntity(entityId) {
-            this.entitiesData = this.entitiesData.filter(currentEntity => currentEntity.id !== entityId);
+        destroyEntity(entity) {
+            this.entitiesData = this.entitiesData.filter(currentEntity => currentEntity.id !== entity.id);
+        },
+        destroyChild(child) {
+            this.entitiesData.forEach(entityData => {
+                if (entityData.id === child.parent_id) {
+                    entityData.children = entityData.children.filter(currentChild => currentChild.id !== child.id);
+                }
+            });
         }
     }
 }

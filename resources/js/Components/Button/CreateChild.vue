@@ -1,5 +1,5 @@
 <template>
-    <Link :href="route(routeName, entityId)"
+    <Link :href="route(routeName, entity.id)"
           class="mr-2"
     >
         <svg xmlns="http://www.w3.org/2000/svg"
@@ -27,7 +27,7 @@ export default {
     },
     props: [
         'routeName',
-        'entityId'
+        'entity'
     ]
 }
 </script>

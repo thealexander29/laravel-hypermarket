@@ -11,18 +11,18 @@
         <td :class="defaultColumnClass + ' flex items-center justify-center'">
             <template v-if="withChildren">
                 <ButtonCreateChildComponent :routeName="routes.children.create"
-                                            :entityId="entity.id"
+                                            :entity="entity"
                 ></ButtonCreateChildComponent>
             </template>
             <template v-if="routes.edit">
                 <ButtonEditComponent :routeName="routes.edit"
-                                     :entityId="entity.id"
+                                     :entity="entity"
                 ></ButtonEditComponent>
             </template>
             <template v-if="routes.destroy">
                 <ButtonDestroyComponent :routeName="routes.destroy"
-                                        :entityId="entity.id"
-                                        @destroy-entity="(deletedEntityId) => $emit('destroy-entity', deletedEntityId)"
+                                        :entity="entity"
+                                        @destroy-entity="(deletedEntity) => $emit('destroy-entity', deletedEntity)"
                 ></ButtonDestroyComponent>
             </template>
         </td>
