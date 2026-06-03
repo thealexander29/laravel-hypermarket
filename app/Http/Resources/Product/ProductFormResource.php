@@ -27,6 +27,7 @@ class ProductFormResource extends JsonResource
                 'quantity'         => $this->quantity,
                 'category_id'      => $this->category_id,
                 'product_group_id' => $this->product_group_id,
+                'parent_id'        => $this->parent_id,
             ],
             'images'         => [],
             'images_current' => ImageResource::collection($this->images)->resolve(),

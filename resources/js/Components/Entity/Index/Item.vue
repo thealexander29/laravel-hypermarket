@@ -22,14 +22,24 @@
             <template v-if="routes.destroy">
                 <ButtonDestroyComponent :routeName="routes.destroy"
                                         :entityId="entity.id"
-                                        :entities="entities"
                                         @destroy-entity="(deletedEntityId) => $emit('destroy-entity', deletedEntityId)"
                 ></ButtonDestroyComponent>
             </template>
         </td>
         <template v-if="withChildren">
             <td :class="defaultColumnClass + ' mx-auto'">
-                <svg v-if="!entity.parent_id && isClosed"
+                <svg v-if="isShowChildren"
+                     @click="closeEntityChildren"
+                     xmlns="http://www.w3.org/2000/svg"
+                     fill="none"
+                     viewBox="0 0 24 24"
+                     stroke-width="1.5"
+                     stroke="currentColor"
+                     class="size-6 cursor-pointer mx-auto"
+                >
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 15.75 7.5-7.5 7.5 7.5"/>
+                </svg>
+                <svg v-else
                      @click="getEntityChildren"
                      xmlns="http://www.w3.org/2000/svg"
                      fill="none"
@@ -39,16 +49,6 @@
                      class="size-6 cursor-pointer mx-auto"
                 >
                     <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
-                </svg>
-                <svg v-if="!entity.parent_id && !isClosed"
-                     @click="closeEntityChildren"
-                     xmlns="http://www.w3.org/2000/svg" fill="none"
-                     viewBox="0 0 24 24"
-                     stroke-width="1.5"
-                     stroke="currentColor"
-                     class="size-6 cursor-pointer mx-auto"
-                >
-                    <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 15.75 7.5-7.5 7.5 7.5"/>
                 </svg>
             </td>
         </template>
@@ -88,7 +88,7 @@ export default {
         return {
             defaultColumnClass: 'bg-white border-b border-slate-100 dark:border-slate-700 p-4'
                 + ' text-slate-500 dark:text-slate-400 text-center',
-            isClosed: true,
+            isShowChildren: false,
         }
     },
     methods: {
@@ -105,10 +105,12 @@ export default {
             .then(result => {
                 console.log(result);
                 this.entity.children = result.data;
+                this.isShowChildren = true;
             });
         },
         closeEntityChildren() {
-
+            this.isShowChildren = false;
+            this.entity.children = null;
         }
     }
 }
