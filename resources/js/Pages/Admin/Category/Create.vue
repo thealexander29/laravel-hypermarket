@@ -36,6 +36,7 @@ export default {
                     type: 'select',
                     placeholder: 'Родительская категория',
                     values: this.categories,
+                    append: true,
                     component: 'InputSelectComponent'
                 },
             ],

@@ -33,7 +33,7 @@ export default {
     data() {
         return {
             componentKey: 0,
-            data: this.values,
+            data: JSON.parse(JSON.stringify(this.values)),
             submitText: 'Добавить',
             success: false,
             successMessage: 'Успешно добавлено!',
@@ -54,7 +54,8 @@ export default {
             .then(result => {
                 console.log(result);
                 if (result.data) {
-                    this.setData(result.data);
+                    this.data = JSON.parse(JSON.stringify(this.values));
+                    this.appendEntity(result.data, this.fields);
                 }
                 this.$nextTick(() => {
                     ++this.componentKey;
@@ -62,9 +63,22 @@ export default {
                 });
             })
             .catch(error => {
-                console.log(error.response.data);
-                this.errors = error.response.data.errors;
+                console.log(error.response);
+                if (error.response?.data?.errors) {
+                    this.errors = error.response.data.errors;
+                }
             });
+        },
+        appendEntity(entity, fields) {
+            for (const field of fields) {
+                if (field.type === 'object' && field.fields) {
+                    this.appendEntity(entity[field.name], field.fields);
+                    continue;
+                }
+                if (field.append && field.values) {
+                    field.values.push(entity);
+                }
+            }
         }
     },
     watch: {

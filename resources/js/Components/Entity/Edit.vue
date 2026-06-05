@@ -63,8 +63,10 @@ export default {
                 });
             })
             .catch(error => {
-                console.log(error.response.data);
-                this.errors = error.response.data.errors;
+                console.log(error.response);
+                if (error.response?.data?.errors) {
+                    this.errors = error.response.data.errors;
+                }
             });
         }
     },
