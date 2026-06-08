@@ -36,42 +36,44 @@ class CategoryController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreRequest $request): array
+    public function store(StoreRequest $request): JsonResponse
     {
         $data = $request->validated();
         $category = CategoryService::store($data);
-        return $category ? CategoryResource::make($category)->resolve() : [
-            'success' => false,
-        ];
+        return $category
+            ? $this->sendSuccessResponse(data: CategoryResource::make($category)->resolve())
+            : $this->sendErrorResponse(self::HTTP_STATUS_BAD_REQUEST);
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(Category $category): Response|ResponseFactory
+    public function show(Category $categoryModel): Response|ResponseFactory
     {
-        $category = CategoryResource::make($category)->resolve();
+        $category = CategoryResource::make($categoryModel)->resolve();
         return inertia('Admin/Category/Show', compact('category'));
     }
 
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(Category $category): Response|ResponseFactory
+    public function edit(Category $categoryModel): Response|ResponseFactory
     {
-        $categories = CategoryResource::collection(Category::all()->except($category->id))->resolve();
-        $category = CategoryResource::make($category)->resolve();
+        $categories = CategoryResource::collection(Category::all()->except($categoryModel->id))->resolve();
+        $category = CategoryResource::make($categoryModel)->resolve();
         return inertia('Admin/Category/Edit', compact('category', 'categories'));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateRequest $request, Category $category): array
+    public function update(UpdateRequest $request, Category $category): JsonResponse
     {
         $data = $request->validated();
         $category = CategoryService::update($category, $data);
-        return CategoryResource::make($category)->resolve();
+        return $category
+            ? $this->sendSuccessResponse(data: CategoryResource::make($category)->resolve())
+            : $this->sendErrorResponse(self::HTTP_STATUS_BAD_REQUEST);
     }
 
     /**
@@ -79,9 +81,9 @@ class CategoryController extends Controller
      */
     public function destroy(Category $category): JsonResponse
     {
-        CategoryService::delete($category);
-        return response()->json([
-            'message' => 'Success',
-        ]);
+        $result = CategoryService::delete($category);
+        return $result
+            ? $this->sendSuccessResponse()
+            : $this->sendErrorResponse(self::HTTP_STATUS_BAD_REQUEST);
     }
 }

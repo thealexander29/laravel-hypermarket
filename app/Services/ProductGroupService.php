@@ -24,7 +24,7 @@ class ProductGroupService
         return $productGroup;
     }
 
-    public static function update(ProductGroup $productGroup, array $data): ProductGroup
+    public static function update(ProductGroup $productGroup, array $data): ProductGroup|false
     {
         try {
             DB::beginTransaction();
@@ -34,7 +34,7 @@ class ProductGroupService
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
-            return $productGroup;
+            return false;
         }
         return $productGroup->fresh();
     }

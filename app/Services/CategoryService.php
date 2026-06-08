@@ -24,7 +24,7 @@ class CategoryService
         return $category;
     }
 
-    public static function update(Category $category, array $data): Category
+    public static function update(Category $category, array $data): Category|false
     {
         try {
             DB::beginTransaction();
@@ -34,7 +34,7 @@ class CategoryService
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
-            return $category;
+            return false;
         }
         return $category->fresh();
     }

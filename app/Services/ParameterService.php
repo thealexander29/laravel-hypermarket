@@ -24,7 +24,7 @@ class ParameterService
         return $parameter;
     }
 
-    public static function update(Parameter $parameter, array $data): Parameter
+    public static function update(Parameter $parameter, array $data): Parameter|false
     {
         try {
             DB::beginTransaction();
@@ -34,7 +34,7 @@ class ParameterService
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
-            return $parameter;
+            return false;
         }
         return $parameter->fresh();
     }

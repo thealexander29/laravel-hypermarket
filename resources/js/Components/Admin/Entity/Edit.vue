@@ -54,8 +54,8 @@ export default {
             })
             .then(result => {
                 console.log(result);
-                if (result.data) {
-                    this.setData(result.data);
+                if (result.data?.data) {
+                    this.setData(result.data.data);
                 }
                 this.$nextTick(() => {
                     ++this.componentKey;

@@ -53,9 +53,9 @@ export default {
             })
             .then(result => {
                 console.log(result);
-                if (result.data) {
+                if (result.data?.data) {
                     this.data = JSON.parse(JSON.stringify(this.values));
-                    this.appendEntity(result.data, this.fields);
+                    this.appendEntity(result.data.data, this.fields);
                 }
                 this.$nextTick(() => {
                     ++this.componentKey;

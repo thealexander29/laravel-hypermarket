@@ -37,42 +37,44 @@ class ParameterController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreRequest $request): array
+    public function store(StoreRequest $request): JsonResponse
     {
         $data = $request->validated();
         $parameter = ParameterService::store($data);
-        return $parameter ? ParameterResource::make($parameter)->resolve() : [
-            'success' => false,
-        ];
+        return $parameter
+            ? $this->sendSuccessResponse(data: ParameterResource::make($parameter)->resolve())
+            : $this->sendErrorResponse(self::HTTP_STATUS_BAD_REQUEST);
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(Parameter $parameter): Response|ResponseFactory
+    public function show(Parameter $parameterModel): Response|ResponseFactory
     {
-        $parameter = ParameterResource::make($parameter)->resolve();
+        $parameter = ParameterResource::make($parameterModel)->resolve();
         return inertia('Admin/Parameter/Show', compact('parameter'));
     }
 
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(Parameter $parameter): Response|ResponseFactory
+    public function edit(Parameter $parameterModel): Response|ResponseFactory
     {
         $filterTypes = ParameterFilterTypeEnum::collection();
-        $parameter = ParameterResource::make($parameter)->resolve();
+        $parameter = ParameterResource::make($parameterModel)->resolve();
         return inertia('Admin/Parameter/Edit', compact('parameter', 'filterTypes'));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateRequest $request, Parameter $parameter): array
+    public function update(UpdateRequest $request, Parameter $parameter): JsonResponse
     {
         $data = $request->validated();
         $parameter = ParameterService::update($parameter, $data);
-        return ParameterResource::make($parameter)->resolve();
+        return $parameter
+            ? $this->sendSuccessResponse(data: ParameterResource::make($parameter)->resolve())
+            : $this->sendErrorResponse(self::HTTP_STATUS_BAD_REQUEST);
     }
 
     /**
@@ -80,9 +82,9 @@ class ParameterController extends Controller
      */
     public function destroy(Parameter $parameter): JsonResponse
     {
-        ParameterService::delete($parameter);
-        return response()->json([
-            'message' => 'Success',
-        ]);
+        $result = ParameterService::delete($parameter);
+        return $result
+            ? $this->sendSuccessResponse()
+            : $this->sendErrorResponse(self::HTTP_STATUS_BAD_REQUEST);
     }
 }

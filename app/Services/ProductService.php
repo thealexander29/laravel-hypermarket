@@ -35,7 +35,7 @@ class ProductService
         }
     }
 
-    public static function update(Product $product, array $data): Product
+    public static function update(Product $product, array $data): Product|false
     {
         try {
             DB::beginTransaction();
@@ -48,7 +48,7 @@ class ProductService
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
-            return $product;
+            return false;
         }
         return $product->fresh();
     }

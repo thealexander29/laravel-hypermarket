@@ -35,41 +35,43 @@ class ProductGroupController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreRequest $request): array
+    public function store(StoreRequest $request): JsonResponse
     {
         $data = $request->validated();
         $productGroup = ProductGroupService::store($data);
-        return $productGroup ? ProductGroupResource::make($productGroup)->resolve() : [
-            'success' => false,
-        ];
+        return $productGroup
+            ? $this->sendSuccessResponse(data: ProductGroupResource::make($productGroup)->resolve())
+            : $this->sendErrorResponse(self::HTTP_STATUS_BAD_REQUEST);
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(ProductGroup $productGroup): Response|ResponseFactory
+    public function show(ProductGroup $productGroupModel): Response|ResponseFactory
     {
-        $productGroup = ProductGroupResource::make($productGroup)->resolve();
+        $productGroup = ProductGroupResource::make($productGroupModel)->resolve();
         return inertia('Admin/ProductGroup/Show', compact('productGroup'));
     }
 
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(ProductGroup $productGroup): Response|ResponseFactory
+    public function edit(ProductGroup $productGroupModel): Response|ResponseFactory
     {
-        $productGroup = ProductGroupResource::make($productGroup)->resolve();
+        $productGroup = ProductGroupResource::make($productGroupModel)->resolve();
         return inertia('Admin/ProductGroup/Edit', compact('productGroup'));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateRequest $request, ProductGroup $productGroup): array
+    public function update(UpdateRequest $request, ProductGroup $productGroup): JsonResponse
     {
         $data = $request->validated();
         $productGroup = ProductGroupService::update($productGroup, $data);
-        return ProductGroupResource::make($productGroup)->resolve();
+        return $productGroup
+            ? $this->sendSuccessResponse(data: ProductGroupResource::make($productGroup)->resolve())
+            : $this->sendErrorResponse(self::HTTP_STATUS_BAD_REQUEST);
     }
 
     /**
@@ -77,9 +79,9 @@ class ProductGroupController extends Controller
      */
     public function destroy(ProductGroup $productGroup): JsonResponse
     {
-        ProductGroupService::delete($productGroup);
-        return response()->json([
-            'message' => 'Success',
-        ]);
+        $result = ProductGroupService::delete($productGroup);
+        return $result
+            ? $this->sendSuccessResponse()
+            : $this->sendErrorResponse(self::HTTP_STATUS_BAD_REQUEST);
     }
 }
