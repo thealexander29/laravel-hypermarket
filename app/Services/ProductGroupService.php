@@ -3,22 +3,54 @@
 namespace App\Services;
 
 use App\Models\ProductGroup;
+use Exception;
+use Illuminate\Support\Facades\DB;
 
 class ProductGroupService
 {
-    public static function store(array $data): ProductGroup
+    public static function store(array $data): ProductGroup|false
     {
-        return ProductGroup::query()->create($data);
+        try {
+            DB::beginTransaction();
+            $productGroup = ProductGroup::query()->create($data);
+            if (empty($product)) {
+                throw new Exception('Не удалось выполнить store');
+            }
+            DB::commit();
+        } catch (Exception $exception) {
+            DB::rollBack();
+            return false;
+        }
+        return $productGroup;
     }
 
     public static function update(ProductGroup $productGroup, array $data): ProductGroup
     {
-        $productGroup->update($data);
+        try {
+            DB::beginTransaction();
+            if ($productGroup->update($data) === false) {
+                throw new Exception('Не удалось выполнить update');
+            }
+            DB::commit();
+        } catch (Exception $exception) {
+            DB::rollBack();
+            return $productGroup;
+        }
         return $productGroup->fresh();
     }
 
-    public static function delete(ProductGroup $productGroup): void
+    public static function delete(ProductGroup $productGroup): bool
     {
-        $productGroup->delete();
+        try {
+            DB::beginTransaction();
+            if ($productGroup->delete() === false) {
+                throw new Exception('Не удалось выполнить delete');
+            }
+            DB::commit();
+        } catch (Exception $exception) {
+            DB::rollBack();
+            return false;
+        }
+        return true;
     }
 }

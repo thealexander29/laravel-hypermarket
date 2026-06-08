@@ -40,7 +40,9 @@ class CategoryController extends Controller
     {
         $data = $request->validated();
         $category = CategoryService::store($data);
-        return CategoryResource::make($category)->resolve();
+        return $category ? CategoryResource::make($category)->resolve() : [
+            'success' => false,
+        ];
     }
 
     /**

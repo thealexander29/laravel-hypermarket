@@ -41,7 +41,9 @@ class ParameterController extends Controller
     {
         $data = $request->validated();
         $parameter = ParameterService::store($data);
-        return ParameterResource::make($parameter)->resolve();
+        return $parameter ? ParameterResource::make($parameter)->resolve() : [
+            'success' => false,
+        ];
     }
 
     /**

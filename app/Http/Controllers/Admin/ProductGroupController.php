@@ -39,7 +39,9 @@ class ProductGroupController extends Controller
     {
         $data = $request->validated();
         $productGroup = ProductGroupService::store($data);
-        return ProductGroupResource::make($productGroup)->resolve();
+        return $productGroup ? ProductGroupResource::make($productGroup)->resolve() : [
+            'success' => false,
+        ];
     }
 
     /**

@@ -77,7 +77,9 @@ class ProductController extends Controller
     {
         $data = $request->validationData();
         $product = ProductService::store($data);
-        return ProductFormResource::make($product)->resolve();
+        return $product ? ProductFormResource::make($product)->resolve() : [
+            'success' => false,
+        ];
     }
 
     /**
