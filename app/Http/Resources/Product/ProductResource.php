@@ -17,19 +17,20 @@ class ProductResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id'               => $this->id,
-            'title'            => $this->title,
-            'article'          => $this->article,
-            'description'      => $this->description,
-            'content'          => $this->content,
-            'price'            => $this->price,
-            'old_price'        => $this->old_price,
-            'quantity'         => $this->quantity,
-            'category_id'      => $this->category_id,
-            'product_group_id' => $this->product_group_id,
-            'parent_id'        => $this->parent_id,
-            'images'           => ImageResource::collection($this->images)->resolve(),
-            'parameters'       => ParameterWithPivotValueResource::collection($this->parameters)->resolve(),
+            'id'                => $this->id,
+            'title'             => $this->title,
+            'article'           => $this->article,
+            'description'       => $this->description,
+            'content'           => $this->content,
+            'price'             => $this->price,
+            'old_price'         => $this->old_price,
+            'quantity'          => $this->quantity,
+            'category_id'       => $this->category_id,
+            'product_group_id'  => $this->product_group_id,
+            'parent_id'         => $this->parent_id,
+            'images'            => ImageResource::collection($this->images)->resolve(),
+            'preview_image_url' => $this->preview_image_url,
+            'parameters'        => ParameterWithPivotValueResource::collection($this->parameters)->resolve(),
         ];
     }
 }
