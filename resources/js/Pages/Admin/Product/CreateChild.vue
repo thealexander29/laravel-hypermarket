@@ -1,19 +1,19 @@
 <template>
-    <EntityCreateComponent :routes="routes"
+    <AdminEntityCreateComponent :routes="routes"
                            :fields="fields"
                            :values="values"
-    ></EntityCreateComponent>
+    ></AdminEntityCreateComponent>
 </template>
 
 <script>
 import AdminLayout from "@/Layouts/AdminLayout.vue";
-import EntityCreateComponent from "@/Components/Entity/Create.vue";
+import AdminEntityCreateComponent from "@/Components/Admin/Entity/Create.vue";
 
 export default {
     name: 'AdminProductCreateChild',
     layout: AdminLayout,
     components: {
-        EntityCreateComponent
+        AdminEntityCreateComponent
     },
     props: {
         product: Object,

@@ -6,7 +6,7 @@
 import {Link} from "@inertiajs/vue3";
 
 export default {
-    name: 'EntityIndexShowComponent',
+    name: 'AdminEntityIndexShowComponent',
     components: {Link},
     props: [
         'value',

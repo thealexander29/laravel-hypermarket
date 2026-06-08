@@ -16,21 +16,21 @@
                 </thead>
                 <tbody class="bg-white dark:bg-slate-800">
                     <template v-for="entity in entitiesData">
-                        <EntityIndexItemComponent :entity="entity"
+                        <AdminEntityIndexItemComponent :entity="entity"
                                                   :routes="routes"
                                                   :columns="columns"
                                                   :entities="entitiesData"
                                                   :withChildren="withChildren"
                                                   @destroy-entity="(deletedEntity) => destroyEntity(deletedEntity)"
-                        ></EntityIndexItemComponent>
+                        ></AdminEntityIndexItemComponent>
                         <template v-for="child in entity.children">
-                            <EntityIndexItemComponent :entity="child"
+                            <AdminEntityIndexItemComponent :entity="child"
                                                       :routes="routes"
                                                       :columns="columns"
                                                       :entities="entitiesData"
                                                       :withChildren="false"
                                                       @destroy-entity="(deletedChild) => destroyChild(deletedChild)"
-                            ></EntityIndexItemComponent>
+                            ></AdminEntityIndexItemComponent>
                         </template>
                     </template>
                 </tbody>
@@ -40,14 +40,14 @@
 </template>
 
 <script>
+import AdminEntityIndexItemComponent from "@/Components/Admin/Entity/Index/Item.vue";
 import ButtonCreateComponent from "@/Components/Button/Create.vue";
-import EntityIndexItemComponent from "@/Components/Entity/Index/Item.vue";
 
 export default {
-    name: 'EntityIndexComponent',
+    name: 'AdminEntityIndexComponent',
     components: {
+        AdminEntityIndexItemComponent,
         ButtonCreateComponent,
-        EntityIndexItemComponent,
     },
     props: {
         entities: Array,

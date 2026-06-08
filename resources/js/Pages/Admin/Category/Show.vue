@@ -1,19 +1,19 @@
 <template>
-    <EntityShowComponent :entity="category"
+    <AdminEntityShowComponent :entity="category"
                          :routes="routes"
                          :rows="rows"
-    ></EntityShowComponent>
+    ></AdminEntityShowComponent>
 </template>
 
 <script>
 import AdminLayout from "@/Layouts/AdminLayout.vue";
-import EntityShowComponent from "@/Components/Entity/Show.vue";
+import AdminEntityShowComponent from "@/Components/Admin/Entity/Show.vue";
 
 export default {
     name: 'AdminCategoryShow',
     layout: AdminLayout,
     components: {
-        EntityShowComponent
+        AdminEntityShowComponent
     },
     props: {
         category: Object,
@@ -28,13 +28,13 @@ export default {
                     key: 'id',
                     title: 'ID',
                     type: 'text',
-                    component: 'EntityShowTextComponent',
+                    component: 'AdminEntityShowTextComponent',
                 },
                 {
                     key: 'title',
                     title: 'Заголовок',
                     type: 'text',
-                    component: 'EntityShowTextComponent',
+                    component: 'AdminEntityShowTextComponent',
                 },
             ],
         }

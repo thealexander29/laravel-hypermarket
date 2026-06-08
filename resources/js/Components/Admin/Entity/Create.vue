@@ -8,7 +8,7 @@
                             :submitText="submitText"
                             :key="componentKey"
                             @change-data="(updatedData) => setData(updatedData)"
-                            @submit-form="updateEntity"
+                            @submit-form="storeEntity"
         ></FormIndexComponent>
     </div>
 </template>
@@ -19,14 +19,13 @@ import FormIndexComponent from "@/Components/Form/Index.vue";
 import MessageSuccessComponent from "@/Components/Message/Success.vue";
 
 export default {
-    name: 'EntityEditComponent',
+    name: 'AdminEntityCreateComponent',
     components: {
         ButtonBackComponent,
         FormIndexComponent,
         MessageSuccessComponent,
     },
     props: {
-        entity: Object,
         routes: Object,
         fields: Array,
         values: Object,
@@ -34,10 +33,10 @@ export default {
     data() {
         return {
             componentKey: 0,
-            data: this.values,
-            submitText: 'Редактировать',
+            data: JSON.parse(JSON.stringify(this.values)),
+            submitText: 'Добавить',
             success: false,
-            successMessage: 'Успешно обновлено!',
+            successMessage: 'Успешно добавлено!',
             errors: [],
         }
     },
@@ -45,9 +44,9 @@ export default {
         setData(data) {
             this.data = data;
         },
-        updateEntity() {
+        storeEntity() {
             this.errors = [];
-            axios.patch(route(this.routes.update, this.entity.id), this.data, {
+            axios.post(route(this.routes.store), this.data, {
                 headers: {
                     'Content-Type': 'multipart/form-data'
                 }
@@ -55,7 +54,8 @@ export default {
             .then(result => {
                 console.log(result);
                 if (result.data) {
-                    this.setData(result.data);
+                    this.data = JSON.parse(JSON.stringify(this.values));
+                    this.appendEntity(result.data, this.fields);
                 }
                 this.$nextTick(() => {
                     ++this.componentKey;
@@ -68,6 +68,17 @@ export default {
                     this.errors = error.response.data.errors;
                 }
             });
+        },
+        appendEntity(entity, fields) {
+            for (const field of fields) {
+                if (field.type === 'object' && field.fields) {
+                    this.appendEntity(entity[field.name], field.fields);
+                    continue;
+                }
+                if (field.append && field.values) {
+                    field.values.push(entity);
+                }
+            }
         }
     },
     watch: {

@@ -1,20 +1,20 @@
 <template>
-    <EntityEditComponent :entity="product"
+    <AdminEntityEditComponent :entity="product"
                          :routes="routes"
                          :fields="fields"
                          :values="values"
-    ></EntityEditComponent>
+    ></AdminEntityEditComponent>
 </template>
 
 <script>
 import AdminLayout from "@/Layouts/AdminLayout.vue";
-import EntityEditComponent from "@/Components/Entity/Edit.vue";
+import AdminEntityEditComponent from "@/Components/Admin/Entity/Edit.vue";
 
 export default {
     name: 'AdminProductEdit',
     layout: AdminLayout,
     components: {
-        EntityEditComponent
+        AdminEntityEditComponent
     },
     props: {
         product: Object,

@@ -21,14 +21,14 @@
 </template>
 
 <script>
+import AdminEntityShowTextComponent from "@/Components/Admin/Entity/Show/Text.vue";
 import ButtonBackComponent from "@/Components/Button/Back.vue";
-import EntityShowTextComponent from "@/Components/Entity/Show/Text.vue";
 
 export default {
-    name: 'EntityShowComponent',
+    name: 'AdminEntityShowComponent',
     components: {
+        AdminEntityShowTextComponent,
         ButtonBackComponent,
-        EntityShowTextComponent,
     },
     props: {
         entity: Object,

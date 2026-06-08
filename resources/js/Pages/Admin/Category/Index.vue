@@ -1,19 +1,19 @@
 <template>
-    <EntityIndexComponent :entities="categories"
+    <AdminEntityIndexComponent :entities="categories"
                           :routes="routes"
                           :columns="columns"
-    ></EntityIndexComponent>
+    ></AdminEntityIndexComponent>
 </template>
 
 <script>
 import AdminLayout from "@/Layouts/AdminLayout.vue";
-import EntityIndexComponent from "@/Components/Entity/Index.vue";
+import AdminEntityIndexComponent from "@/Components/Admin/Entity/Index.vue";
 
 export default {
     name: 'AdminCategoryIndex',
     layout: AdminLayout,
     components: {
-        EntityIndexComponent
+        AdminEntityIndexComponent
     },
     props: {
         categories: Array,
@@ -31,13 +31,13 @@ export default {
                     key: 'id',
                     title: 'ID',
                     type: 'text',
-                    component: 'EntityIndexTextComponent',
+                    component: 'AdminEntityIndexTextComponent',
                 },
                 {
                     key: 'title',
                     title: 'Заголовок',
                     type: 'show',
-                    component: 'EntityIndexShowComponent',
+                    component: 'AdminEntityIndexShowComponent',
                 },
             ],
         }

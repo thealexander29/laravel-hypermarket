@@ -56,25 +56,25 @@
 </template>
 
 <script>
+import AdminEntityIndexShowComponent from "@/Components/Admin/Entity/Index/Show.vue";
+import AdminEntityIndexTextComponent from "@/Components/Admin/Entity/Index/Text.vue";
 import ButtonCreateChildComponent from "@/Components/Button/CreateChild.vue";
 import ButtonDestroyComponent from "@/Components/Button/Destroy.vue";
 import ButtonEditComponent from "@/Components/Button/Edit.vue";
 import FormIndexComponent from "@/Components/Form/Index.vue";
 import FormFieldComponent from "@/Components/Form/Field.vue";
-import EntityIndexShowComponent from "@/Components/Entity/Index/Show.vue";
-import EntityIndexTextComponent from "@/Components/Entity/Index/Text.vue";
 import {Link} from "@inertiajs/vue3";
 
 export default {
-    name: 'EntityIndexItemComponent',
+    name: 'AdminEntityIndexItemComponent',
     components: {
+        AdminEntityIndexShowComponent,
+        AdminEntityIndexTextComponent,
         FormFieldComponent,
         ButtonCreateChildComponent,
         ButtonDestroyComponent,
         ButtonEditComponent,
         FormIndexComponent,
-        EntityIndexShowComponent,
-        EntityIndexTextComponent,
         Link,
     },
     props: {

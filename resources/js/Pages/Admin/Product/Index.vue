@@ -1,19 +1,19 @@
 <template>
-    <EntityIndexComponent :entities="products"
+    <AdminEntityIndexComponent :entities="products"
                           :routes="routes"
                           :columns="columns"
-    ></EntityIndexComponent>
+    ></AdminEntityIndexComponent>
 </template>
 
 <script>
 import AdminLayout from "@/Layouts/AdminLayout.vue";
-import EntityIndexComponent from "@/Components/Entity/Index.vue";
+import AdminEntityIndexComponent from "@/Components/Admin/Entity/Index.vue";
 
 export default {
     name: 'AdminProductIndex',
     layout: AdminLayout,
     components: {
-        EntityIndexComponent
+        AdminEntityIndexComponent
     },
     props: {
         products: Array,
@@ -35,25 +35,25 @@ export default {
                     key: 'id',
                     title: 'ID',
                     type: 'text',
-                    component: 'EntityIndexTextComponent',
+                    component: 'AdminEntityIndexTextComponent',
                 },
                 {
                     key: 'title',
                     title: 'Заголовок',
                     type: 'show',
-                    component: 'EntityIndexShowComponent',
+                    component: 'AdminEntityIndexShowComponent',
                 },
                 {
                     key: 'price',
                     title: 'Цена',
                     type: 'text',
-                    component: 'EntityIndexTextComponent',
+                    component: 'AdminEntityIndexTextComponent',
                 },
                 {
                     key: 'quantity',
                     title: 'Количество на складе',
                     type: 'text',
-                    component: 'EntityIndexTextComponent',
+                    component: 'AdminEntityIndexTextComponent',
                 },
             ],
         }

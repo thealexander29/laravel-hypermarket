@@ -1,19 +1,19 @@
 <template>
-    <EntityShowComponent :entity="parameter"
+    <AdminEntityShowComponent :entity="parameter"
                          :routes="routes"
                          :rows="rows"
-    ></EntityShowComponent>
+    ></AdminEntityShowComponent>
 </template>
 
 <script>
 import AdminLayout from "@/Layouts/AdminLayout.vue";
-import EntityShowComponent from "@/Components/Entity/Show.vue";
+import AdminEntityShowComponent from "@/Components/Admin/Entity/Show.vue";
 
 export default {
     name: 'AdminParameterShow',
     layout: AdminLayout,
     components: {
-        EntityShowComponent
+        AdminEntityShowComponent
     },
     props: {
         parameter: Object,
@@ -28,25 +28,25 @@ export default {
                     key: 'id',
                     title: 'ID',
                     type: 'text',
-                    component: 'EntityShowTextComponent',
+                    component: 'AdminEntityShowTextComponent',
                 },
                 {
                     key: 'title',
                     title: 'Заголовок',
                     type: 'text',
-                    component: 'EntityShowTextComponent',
+                    component: 'AdminEntityShowTextComponent',
                 },
                 {
                     key: 'filter_type',
                     title: 'Тип фильтра',
                     type: 'text',
-                    component: 'EntityShowTextComponent',
+                    component: 'AdminEntityShowTextComponent',
                 },
                 {
                     key: 'filter_type_title',
                     title: 'Заголовок типа фильтра',
                     type: 'text',
-                    component: 'EntityShowTextComponent',
+                    component: 'AdminEntityShowTextComponent',
                 },
             ],
         }

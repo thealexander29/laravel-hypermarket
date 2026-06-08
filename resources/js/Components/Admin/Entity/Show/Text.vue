@@ -4,7 +4,7 @@
 
 <script>
 export default {
-    name: 'EntityShowTextComponent',
+    name: 'AdminEntityShowTextComponent',
     props: [
         'value'
     ]
