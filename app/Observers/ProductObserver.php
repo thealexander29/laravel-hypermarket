@@ -32,7 +32,9 @@ class ProductObserver
             ImageService::delete($image);
         }
         $product->parameters()->detach();
-        $product->children()->delete();
+        foreach ($product->children as $child) {
+            $child->delete();
+        }
     }
 
     /**

@@ -13,7 +13,7 @@ class ParameterService
         try {
             DB::beginTransaction();
             $parameter = Parameter::query()->create($data);
-            if (empty($product)) {
+            if (empty($parameter)) {
                 throw new Exception('Не удалось выполнить store');
             }
             DB::commit();

@@ -13,7 +13,7 @@ class ProductGroupService
         try {
             DB::beginTransaction();
             $productGroup = ProductGroup::query()->create($data);
-            if (empty($product)) {
+            if (empty($productGroup)) {
                 throw new Exception('Не удалось выполнить store');
             }
             DB::commit();

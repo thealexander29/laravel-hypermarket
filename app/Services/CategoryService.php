@@ -13,7 +13,7 @@ class CategoryService
         try {
             DB::beginTransaction();
             $category = Category::query()->create($data);
-            if (empty($product)) {
+            if (empty($category)) {
                 throw new Exception('Не удалось выполнить store');
             }
             DB::commit();
