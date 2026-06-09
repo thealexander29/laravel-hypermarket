@@ -19,7 +19,7 @@ class UpdateRequest extends FormRequest
             'product.description'      => 'required|string',
             'product.content'          => 'required|string',
             'product.price'            => 'required|numeric',
-            'product.old_price'        => 'required|numeric',
+            'product.old_price'        => 'nullable|numeric',
             'product.quantity'         => 'required|numeric',
             'product.category_id'      => 'required|integer|exists:categories,id',
             'product.product_group_id' => 'required|integer|exists:product_groups,id',
