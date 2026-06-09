@@ -16,11 +16,11 @@
 
 <script>
 export default {
-    name: 'ButtonDestroyComponent',
-    props: [
-        'routeName',
-        'entity'
-    ],
+    name: 'ButtonIndexDestroyComponent',
+    props: {
+        routeName: String,
+        entity: Object,
+    },
     methods: {
         destroyEntity() {
             axios.delete(route(this.routeName, this.entity.id))

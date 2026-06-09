@@ -28,6 +28,8 @@ export default {
     data() {
         return {
             routes: {
+                destroy: 'admin.products.destroy',
+                edit: 'admin.products.edit',
                 index: 'admin.products.index',
             },
             rows: [

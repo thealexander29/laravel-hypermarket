@@ -21,6 +21,8 @@ export default {
     data() {
         return {
             routes: {
+                destroy: 'admin.categories.destroy',
+                edit: 'admin.categories.edit',
                 index: 'admin.categories.index',
             },
             rows: [

@@ -7,9 +7,9 @@
 <script>
 export default {
     name: 'ErrorIndexComponent',
-    props: [
-        'errors'
-    ]
+    props: {
+        errors: Array,
+    }
 }
 </script>
 

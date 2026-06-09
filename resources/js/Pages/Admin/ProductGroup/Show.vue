@@ -21,6 +21,8 @@ export default {
     data() {
         return {
             routes: {
+                destroy: 'admin.product-groups.destroy',
+                edit: 'admin.product-groups.edit',
                 index: 'admin.product-groups.index',
             },
             rows: [

@@ -10,9 +10,9 @@
 <script>
 export default {
     name: 'FormSubmitComponent',
-    props: [
-        'submitText'
-    ],
+    props: {
+        submitText: String,
+    },
     methods: {
         submitForm() {
             this.$emit('submit-form');

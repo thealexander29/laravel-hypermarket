@@ -38,12 +38,12 @@ export default {
         InputTextComponent,
         InputTextareaComponent,
     },
-    props: [
-        'data',
-        'field',
-        'errors',
-        'errorPrefix'
-    ],
+    props: {
+        data: Object,
+        field: Object,
+        errors: Array,
+        errorPrefix: String,
+    },
     methods: {
         setObjectData(updatedObjectData, fieldName) {
             let data = this.data;

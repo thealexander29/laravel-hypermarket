@@ -1,6 +1,9 @@
 <template>
     <div>
-        <ButtonBackComponent :routeName="routes.index"></ButtonBackComponent>
+        <div class="flex items-center">
+            <ButtonBackComponent :routeName="routes.index"></ButtonBackComponent>
+            <ButtonShowEditComponent :routeName="routes.edit" :entity="entity"></ButtonShowEditComponent>
+        </div>
         <div>
             <table class="border-collapse table-auto w-full text-sm">
                 <tbody class="bg-white dark:bg-slate-800">
@@ -23,12 +26,14 @@
 <script>
 import AdminEntityShowTextComponent from "@/Components/Admin/Entity/Show/Text.vue";
 import ButtonBackComponent from "@/Components/Button/Back.vue";
+import ButtonShowEditComponent from "@/Components/Button/Show/Edit.vue";
 
 export default {
     name: 'AdminEntityShowComponent',
     components: {
         AdminEntityShowTextComponent,
         ButtonBackComponent,
+        ButtonShowEditComponent,
     },
     props: {
         entity: Object,

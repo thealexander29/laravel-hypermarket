@@ -29,7 +29,7 @@ export default {
     components: {Link},
     layout: ClientLayout,
     props: {
-        'products': Array,
+        products: Array,
     }
 }
 </script>

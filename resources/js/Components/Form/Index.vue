@@ -24,12 +24,12 @@ export default {
         FormFieldComponent,
         FormSubmitComponent,
     },
-    props: [
-        'data',
-        'fields',
-        'errors',
-        'submitText'
-    ]
+    props: {
+        data: Object,
+        fields: Array,
+        errors: Array,
+        submitText: String,
+    }
 }
 </script>
 

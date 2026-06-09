@@ -8,10 +8,10 @@ import {Link} from "@inertiajs/vue3";
 export default {
     name: 'AdminEntityIndexShowComponent',
     components: {Link},
-    props: [
-        'value',
-        'params'
-    ]
+    props: {
+        value: String|Number,
+        params: Object,
+    }
 }
 </script>
 

@@ -1,5 +1,5 @@
 <template>
-    <div class="mb-4">
+    <div class="mb-4 mr-4">
         <Link class="inline-block py-2 px-3 bg-sky-600 border border-sky-700 text-white"
               :href="route(routeName)"
         >Вернуться</Link>
@@ -14,9 +14,9 @@ export default {
     components: {
         Link
     },
-    props: [
-        'routeName'
-    ]
+    props: {
+        routeName: String,
+    }
 }
 </script>
 

@@ -7,10 +7,10 @@
 <script>
 export default {
     name: 'MessageSuccessComponent',
-    props: [
-        'success',
-        'message'
-    ]
+    props: {
+        success: Boolean,
+        message: String,
+    }
 }
 </script>
 

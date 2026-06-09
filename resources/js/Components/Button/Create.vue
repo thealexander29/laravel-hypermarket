@@ -14,9 +14,9 @@ export default {
     components: {
         Link
     },
-    props: [
-        'routeName'
-    ]
+    props: {
+        routeName: String,
+    }
 }
 </script>
 

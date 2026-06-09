@@ -5,9 +5,9 @@
 <script>
 export default {
     name: 'AdminEntityShowTextComponent',
-    props: [
-        'value'
-    ]
+    props: {
+        value: String|Number,
+    }
 }
 </script>
 

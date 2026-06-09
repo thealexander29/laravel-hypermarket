@@ -5,10 +5,10 @@
 <script>
 export default {
     name: 'AdminEntityIndexTextComponent',
-    props: [
-        'value',
-        'params'
-    ]
+    props: {
+        value: String|Number,
+        params: Object,
+    }
 }
 </script>
 

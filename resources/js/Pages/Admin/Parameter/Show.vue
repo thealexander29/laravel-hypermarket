@@ -21,6 +21,8 @@ export default {
     data() {
         return {
             routes: {
+                destroy: 'admin.parameters.destroy',
+                edit: 'admin.parameters.edit',
                 index: 'admin.parameters.index',
             },
             rows: [

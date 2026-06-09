@@ -17,12 +17,12 @@ export default {
     components: {
         ErrorIndexComponent,
     },
-    props: [
-        'data',
-        'field',
-        'errors',
-        'errorFieldName'
-    ],
+    props: {
+        data: Object,
+        field: Object,
+        errors: Object,
+        errorFieldName: String,
+    },
     data() {
         return {
             dataModel: this.data,
