@@ -16,7 +16,7 @@ class StoreRequest extends FormRequest
     {
         return [
             'product.title'            => 'required|string|max:255',
-            'product.article'          => 'required|string|max:255|unique:products,article',
+            'product.article'          => 'required|integer|max:255|unique:products,article',
             'product.description'      => 'required|string',
             'product.content'          => 'required|string',
             'product.price'            => 'required|numeric',
