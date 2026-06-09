@@ -1,26 +1,30 @@
 <template>
-    <AdminEntityShowComponent :entity="product"
-                         :routes="routes"
-                         :rows="rows"
-    ></AdminEntityShowComponent>
     <div>
-        <div class="flex justify-between">
-            <div v-for="image in product.images">
-                <img :src="image.url" :alt="product.title">
-            </div>
-        </div>
+        <AdminEntityShowComponent :entity="product"
+                                  :routes="routes"
+                                  :rows="rows"
+        ></AdminEntityShowComponent>
+        <AdminImageIndexComponent :images="product.images"
+                                  :alt="product.title"
+        ></AdminImageIndexComponent>
+        <AdminParameterIndexComponent :parameters="product.parameters"
+        ></AdminParameterIndexComponent>
     </div>
 </template>
 
 <script>
 import AdminLayout from "@/Layouts/AdminLayout.vue";
 import AdminEntityShowComponent from "@/Components/Admin/Entity/Show.vue";
+import AdminImageIndexComponent from "@/Components/Admin/Image/Index.vue";
+import AdminParameterIndexComponent from "@/Components/Admin/Parameter/Index.vue";
 
 export default {
     name: 'AdminProductShow',
     layout: AdminLayout,
     components: {
-        AdminEntityShowComponent
+        AdminEntityShowComponent,
+        AdminImageIndexComponent,
+        AdminParameterIndexComponent,
     },
     props: {
         product: Object,
@@ -42,6 +46,12 @@ export default {
                 {
                     key: 'title',
                     title: 'Заголовок',
+                    type: 'text',
+                    component: 'AdminEntityShowTextComponent',
+                },
+                {
+                    key: 'article',
+                    title: 'Артикул',
                     type: 'text',
                     component: 'AdminEntityShowTextComponent',
                 },
@@ -84,6 +94,12 @@ export default {
                 {
                     key: 'product_group_id',
                     title: 'ID группы продуктов',
+                    type: 'text',
+                    component: 'AdminEntityShowTextComponent',
+                },
+                {
+                    key: 'parent_id',
+                    title: 'Родительский продукт',
                     type: 'text',
                     component: 'AdminEntityShowTextComponent',
                 },

@@ -60,6 +60,7 @@
 </template>
 
 <script>
+import AdminEntityIndexImageComponent from "@/Components/Admin/Entity/Index/Image.vue";
 import AdminEntityIndexShowComponent from "@/Components/Admin/Entity/Index/Show.vue";
 import AdminEntityIndexTextComponent from "@/Components/Admin/Entity/Index/Text.vue";
 import ButtonIndexCreateChildComponent from "@/Components/Button/Index/CreateChild.vue";
@@ -72,6 +73,7 @@ import {Link} from "@inertiajs/vue3";
 export default {
     name: 'AdminEntityIndexItemComponent',
     components: {
+        AdminEntityIndexImageComponent,
         AdminEntityIndexShowComponent,
         AdminEntityIndexTextComponent,
         FormFieldComponent,

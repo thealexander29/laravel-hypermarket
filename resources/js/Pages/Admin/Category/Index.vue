@@ -39,6 +39,12 @@ export default {
                     type: 'show',
                     component: 'AdminEntityIndexShowComponent',
                 },
+                {
+                    key: 'parent_id',
+                    title: 'Родительская категория',
+                    type: 'text',
+                    component: 'AdminEntityIndexTextComponent',
+                },
             ],
         }
     }

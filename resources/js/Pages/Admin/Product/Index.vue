@@ -44,8 +44,26 @@ export default {
                     component: 'AdminEntityIndexShowComponent',
                 },
                 {
+                    key: 'preview_image_url',
+                    title: 'Изображение',
+                    type: 'image',
+                    component: 'AdminEntityIndexImageComponent',
+                },
+                {
+                    key: 'article',
+                    title: 'Артикул',
+                    type: 'text',
+                    component: 'AdminEntityIndexTextComponent',
+                },
+                {
                     key: 'price',
                     title: 'Цена',
+                    type: 'text',
+                    component: 'AdminEntityIndexTextComponent',
+                },
+                {
+                    key: 'old_price',
+                    title: 'Старая цена',
                     type: 'text',
                     component: 'AdminEntityIndexTextComponent',
                 },
