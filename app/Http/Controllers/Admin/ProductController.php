@@ -85,21 +85,21 @@ class ProductController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Product $productModel): Response|ResponseFactory
+    public function show(Product $product): Response|ResponseFactory
     {
-        $product = ProductResource::make($productModel)->resolve();
+        $product = ProductResource::make($product)->resolve();
         return inertia('Admin/Product/Show', compact('product'));
     }
 
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(Product $productModel): Response|ResponseFactory
+    public function edit(Product $product): Response|ResponseFactory
     {
         $categories = CategoryResource::collection(Category::all())->resolve();
         $productGroups = ProductGroupResource::collection(ProductGroup::all())->resolve();
         $parameters = ParameterResource::collection(Parameter::all())->resolve();
-        $product = ProductResource::make($productModel)->resolve();
+        $product = ProductResource::make($product)->resolve();
         return inertia('Admin/Product/Edit', compact(
             'product',
             'categories',

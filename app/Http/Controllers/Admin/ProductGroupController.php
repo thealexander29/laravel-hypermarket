@@ -47,18 +47,18 @@ class ProductGroupController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(ProductGroup $productGroupModel): Response|ResponseFactory
+    public function show(ProductGroup $productGroup): Response|ResponseFactory
     {
-        $productGroup = ProductGroupResource::make($productGroupModel)->resolve();
+        $productGroup = ProductGroupResource::make($productGroup)->resolve();
         return inertia('Admin/ProductGroup/Show', compact('productGroup'));
     }
 
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(ProductGroup $productGroupModel): Response|ResponseFactory
+    public function edit(ProductGroup $productGroup): Response|ResponseFactory
     {
-        $productGroup = ProductGroupResource::make($productGroupModel)->resolve();
+        $productGroup = ProductGroupResource::make($productGroup)->resolve();
         return inertia('Admin/ProductGroup/Edit', compact('productGroup'));
     }
 

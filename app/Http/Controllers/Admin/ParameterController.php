@@ -49,19 +49,19 @@ class ParameterController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Parameter $parameterModel): Response|ResponseFactory
+    public function show(Parameter $parameter): Response|ResponseFactory
     {
-        $parameter = ParameterResource::make($parameterModel)->resolve();
+        $parameter = ParameterResource::make($parameter)->resolve();
         return inertia('Admin/Parameter/Show', compact('parameter'));
     }
 
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(Parameter $parameterModel): Response|ResponseFactory
+    public function edit(Parameter $parameter): Response|ResponseFactory
     {
         $filterTypes = ParameterFilterTypeEnum::collection();
-        $parameter = ParameterResource::make($parameterModel)->resolve();
+        $parameter = ParameterResource::make($parameter)->resolve();
         return inertia('Admin/Parameter/Edit', compact('parameter', 'filterTypes'));
     }
 

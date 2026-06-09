@@ -48,19 +48,19 @@ class CategoryController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Category $categoryModel): Response|ResponseFactory
+    public function show(Category $category): Response|ResponseFactory
     {
-        $category = CategoryResource::make($categoryModel)->resolve();
+        $category = CategoryResource::make($category)->resolve();
         return inertia('Admin/Category/Show', compact('category'));
     }
 
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(Category $categoryModel): Response|ResponseFactory
+    public function edit(Category $category): Response|ResponseFactory
     {
-        $categories = CategoryResource::collection(Category::all()->except($categoryModel->id))->resolve();
-        $category = CategoryResource::make($categoryModel)->resolve();
+        $categories = CategoryResource::collection(Category::all()->except($category->id))->resolve();
+        $category = CategoryResource::make($category)->resolve();
         return inertia('Admin/Category/Edit', compact('category', 'categories'));
     }
 
