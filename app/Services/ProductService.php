@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Product;
 use Exception;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 class ProductService
@@ -72,5 +73,10 @@ class ProductService
             return false;
         }
         return true;
+    }
+
+    public static function indexByCategories(array $categories): Collection
+    {
+        return Product::query()->byCategories($categories)->get();
     }
 }

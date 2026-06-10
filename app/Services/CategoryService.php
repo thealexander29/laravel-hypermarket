@@ -53,4 +53,16 @@ class CategoryService
         }
         return true;
     }
+
+    public static function getCategoryTree(Category $category): array
+    {
+        $categoryTree = [
+            $category,
+        ];
+        $categoryChildren = Category::query()->where('parent_id', $category->id)->get();
+        foreach ($categoryChildren as $categoryChild) {
+            $categoryTree = array_merge($categoryTree, self::getCategoryTree($categoryChild));
+        }
+        return $categoryTree;
+    }
 }
