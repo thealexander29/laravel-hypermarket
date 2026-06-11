@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 
 #[ObservedBy(ProductObserver::class)]
 class Product extends Model
@@ -32,9 +33,8 @@ class Product extends Model
         return $this->images()->first()->url ?? null;
     }
 
-    public function scopeByCategories(Builder $builder, array $categories): Builder
+    public function scopeByCategories(Builder $builder, Collection $categories): Builder
     {
-        $categoryIds = array_column($categories, 'id');
-        return $builder->whereIn('category_id', $categoryIds)->whereNull('parent_id');
+        return $builder->whereIn('category_id', $categories->pluck('id'))->whereNull('parent_id');
     }
 }

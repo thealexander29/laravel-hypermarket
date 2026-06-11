@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Category;
 use Exception;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class CategoryService
@@ -54,26 +55,25 @@ class CategoryService
         return true;
     }
 
-    public static function getTree(Category $category): array
+    public static function getTree(Category $category): Collection
     {
-        $tree = [
+        $tree = collect([
             $category,
-        ];
+        ]);
         $categoryChildren = Category::query()->where('parent_id', $category->id)->get();
         foreach ($categoryChildren as $categoryChild) {
-            $tree = array_merge($tree, self::getTree($categoryChild));
+            $tree = $tree->merge(self::getTree($categoryChild));
         }
         return $tree;
     }
 
-    public static function getBreadcrumbs(Category $category): array
+    public static function getBreadcrumbs(Category $category): Collection
     {
         if (empty($category->parent_id)) {
-            return [];
+            return collect();
         }
         $parentCategory = Category::query()->find($category->parent_id);
-        return array_merge(self::getBreadcrumbs($parentCategory), [
-            $parentCategory,
-        ]);
+        $breadcrumbs = self::getBreadcrumbs($parentCategory);
+        return $breadcrumbs->push($parentCategory);
     }
 }
