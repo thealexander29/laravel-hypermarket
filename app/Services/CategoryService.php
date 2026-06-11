@@ -54,15 +54,26 @@ class CategoryService
         return true;
     }
 
-    public static function getCategoryTree(Category $category): array
+    public static function getTree(Category $category): array
     {
-        $categoryTree = [
+        $tree = [
             $category,
         ];
         $categoryChildren = Category::query()->where('parent_id', $category->id)->get();
         foreach ($categoryChildren as $categoryChild) {
-            $categoryTree = array_merge($categoryTree, self::getCategoryTree($categoryChild));
+            $tree = array_merge($tree, self::getTree($categoryChild));
         }
-        return $categoryTree;
+        return $tree;
+    }
+
+    public static function getBreadcrumbs(Category $category): array
+    {
+        if (empty($category->parent_id)) {
+            return [];
+        }
+        $parentCategory = Category::query()->find($category->parent_id);
+        return array_merge(self::getBreadcrumbs($parentCategory), [
+            $parentCategory,
+        ]);
     }
 }

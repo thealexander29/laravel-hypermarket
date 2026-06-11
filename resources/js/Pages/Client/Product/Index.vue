@@ -11,13 +11,11 @@
 <script>
 import ClientLayout from "@/Layouts/ClientLayout.vue";
 import ClientProductIndexComponent from "@/Components/Client/Product/Index.vue";
-import {Link} from "@inertiajs/vue3";
 
 export default {
     name: 'ClientProductIndex',
     components: {
         ClientProductIndexComponent,
-        Link,
     },
     layout: ClientLayout,
     props: {

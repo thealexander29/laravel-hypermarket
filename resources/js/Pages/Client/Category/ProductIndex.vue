@@ -4,6 +4,13 @@
         </nav>
     </aside>
     <article class="w-3/4 bg-gray-50 p-4">
+        <div class="mb-4">
+            <template v-for="breadcrumb in breadcrumbs">
+                <Link :href="route(routes.productIndex, breadcrumb.id)">{{ breadcrumb.title }}</Link>
+                <span> / </span>
+            </template>
+            <span>{{ category.title }}</span>
+        </div>
         <ClientProductIndexComponent :products="products"></ClientProductIndexComponent>
     </article>
 </template>
@@ -21,7 +28,16 @@ export default {
     },
     layout: ClientLayout,
     props: {
+        breadcrumbs: Array,
+        category: Object,
         products: Array,
+    },
+    data() {
+        return {
+            routes: {
+                productIndex: 'client.categories.products.index',
+            }
+        }
     }
 }
 </script>

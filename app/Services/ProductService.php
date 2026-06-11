@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Category;
 use App\Models\Product;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
@@ -75,8 +76,9 @@ class ProductService
         return true;
     }
 
-    public static function indexByCategories(array $categories): Collection
+    public static function indexByCategory(Category $category): Collection
     {
-        return Product::query()->byCategories($categories)->get();
+        $categoryTree = CategoryService::getTree($category);
+        return Product::query()->byCategories($categoryTree)->get();
     }
 }
