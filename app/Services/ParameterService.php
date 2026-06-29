@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Parameter;
 use Exception;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class ParameterService
@@ -52,5 +53,27 @@ class ParameterService
             return false;
         }
         return true;
+    }
+
+    public static function indexByCategories(Collection $categories): Collection
+    {
+        $allParameterProducts = collect();
+        $categories->pluck('parameterProducts')->each(
+            function (Collection $parameterProducts) use ($allParameterProducts) {
+                $parameterProducts->each(function ($parameterProduct) use ($allParameterProducts) {
+                    $allParameterProducts->push($parameterProduct);
+                });
+            }
+        );
+        $parameters = Parameter::query()->whereIn('id', $allParameterProducts->pluck('parameter_id'))->get();
+        $allParameterProducts = $allParameterProducts->groupBy('parameter_id');
+        foreach ($parameters as $parameter) {
+            if (empty($allParameterProducts[$parameter->id])) {
+                continue;
+            }
+            $parameterProducts = $allParameterProducts[$parameter->id];
+            $parameter->values = $parameterProducts->unique('value')->sortBy('value')->pluck('value')->toArray();
+        }
+        return $parameters;
     }
 }

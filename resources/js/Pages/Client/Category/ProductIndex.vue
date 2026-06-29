@@ -30,6 +30,7 @@ export default {
     props: {
         breadcrumbs: Array,
         category: Object,
+        parameters: Array,
         products: Array,
     },
     data() {
