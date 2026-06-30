@@ -8,43 +8,41 @@
                             <h3 class="text-white mb-2">{{ parameter.title }}</h3>
                         </div>
                         <div>
-                            <template v-if="parameter.filter_type_title === filterTypes.checkbox">
-                                <div class="mb-2 flex items-center">
-                                    <input type="checkbox"
-                                           value="check1"
-                                           id="check1"
-                                           class="mr-2"
-                                    >
-                                    <label class="text-sm text-gray-300"
-                                           for="check1"
-                                    >Check1</label>
-                                </div>
-                                <div class="mb-2 flex items-center">
-                                    <input type="checkbox"
-                                           value="check2"
-                                           id="check2"
-                                           class="mr-2"
-                                    >
-                                    <label class="text-sm text-gray-300" for="check2">Check2</label>
-                                </div>
-                            </template>
                             <template v-if="parameter.filter_type_title === filterTypes.integer">
                                 <div class="mb-2 flex items-center">
-                                    <input type="text"
+                                    <input v-model="filters.integer.from[parameter.id]"
+                                           type="text"
                                            placeholder="От"
                                            class="border border-gray-200 p-2"
                                     >
-                                    <input type="text"
+                                    <input v-model="filters.integer.to[parameter.id]"
+                                           type="text"
                                            placeholder="До"
                                            class="border border-gray-200 p-2"
                                     >
                                 </div>
                             </template>
                             <template v-if="parameter.filter_type_title === filterTypes.select">
-                                <select>
-                                    <option value="select1">Select1</option>
-                                    <option value="select2">Select2</option>
+                                <select v-model="filters.select[parameter.id]">
+                                    <template v-for="value in parameter.values">
+                                        <option :value="value">{{ value }}</option>
+                                    </template>
                                 </select>
+                            </template>
+                            <template v-if="parameter.filter_type_title === filterTypes.checkbox">
+                                <div v-for="value in parameter.values"
+                                     class="mb-2 flex items-center"
+                                >
+                                    <input @change="setCheckboxFilter(parameter, value)"
+                                           type="checkbox"
+                                           :value="value"
+                                           :id="`filter-${parameter.id}-${value}`"
+                                           class="mr-2"
+                                    >
+                                    <label class="text-sm text-gray-300"
+                                           :for="`filter-${parameter.id}-${value}`"
+                                    >{{ value }}</label>
+                                </div>
                             </template>
                         </div>
                     </div>
@@ -52,6 +50,7 @@
                 <div>
                     <a href="#"
                        class="block text-center text-gray-300 bg-indigo-800 border border-indigo-900 px-3 py-2"
+                       @click.prevent="submitFilter"
                     >Фильтр</a>
                 </div>
             </div>
@@ -93,10 +92,33 @@ export default {
                 productIndex: 'client.categories.products.index',
             },
             filterTypes: {
-                checkbox: 'checkbox',
                 integer: 'integer',
                 select: 'select',
+                checkbox: 'checkbox',
+            },
+            filters: {
+                integer: {
+                    from: {},
+                    to: {},
+                },
+                select: {},
+                checkbox: {},
+            },
+        }
+    },
+    methods: {
+        setCheckboxFilter(parameter, value) {
+            if (typeof this.filters.checkbox[parameter.id] === 'undefined') {
+                this.filters.checkbox[parameter.id] = [];
             }
+            this.toggleItem(this.filters.checkbox[parameter.id], value);
+        },
+        toggleItem(values, value) {
+            let index = values.indexOf(value);
+            index === -1 ? values.push(value) : values.splice(index, 1);
+        },
+        submitFilter() {
+            console.log(this.filters);
         }
     }
 }
