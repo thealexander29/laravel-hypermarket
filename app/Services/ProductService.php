@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Product;
 use Exception;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -75,8 +76,48 @@ class ProductService
         return true;
     }
 
-    public static function indexByCategories(Collection $categories): Collection
+    public static function indexByCategories(Collection $categories, array $data): Collection
     {
-        return Product::query()->byCategories($categories)->get();
+        $productsBuilder = Product::query()->byCategories($categories)->orderBy('id', 'asc');
+        if (isset($data['filters']['integer']['from'])) {
+            $productsBuilder->whereHas('parameterProducts', function (Builder $parameterProductsBuilder) use ($data) {
+                foreach ($data['filters']['integer']['from'] as $parameterId => $value) {
+                    if ($value === null) {
+                        continue;
+                    }
+                    $parameterProductsBuilder->where('parameter_id', $parameterId);
+                    $parameterProductsBuilder->where('value', '>=', $value);
+                }
+            });
+        }
+        if (isset($data['filters']['integer']['to'])) {
+            $productsBuilder->whereHas('parameterProducts', function (Builder $parameterProductsBuilder) use ($data) {
+                foreach ($data['filters']['integer']['to'] as $parameterId => $value) {
+                    if ($value === null) {
+                        continue;
+                    }
+                    $parameterProductsBuilder->where('parameter_id', $parameterId);
+                    $parameterProductsBuilder->where('value', '<=', $value);
+                }
+            });
+
+        }
+        if (isset($data['filters']['select'])) {
+            $productsBuilder->whereHas('parameterProducts', function (Builder $parameterProductsBuilder) use ($data) {
+                foreach ($data['filters']['select'] as $parameterId => $value) {
+                    $parameterProductsBuilder->where('parameter_id', $parameterId);
+                    $parameterProductsBuilder->where('value', $value);
+                }
+            });
+        }
+        if (isset($data['filters']['checkbox'])) {
+            $productsBuilder->whereHas('parameterProducts', function (Builder $parameterProductsBuilder) use ($data) {
+                foreach ($data['filters']['checkbox'] as $parameterId => $values) {
+                    $parameterProductsBuilder->where('parameter_id', $parameterId);
+                    $parameterProductsBuilder->whereIn('value', $values);
+                }
+            });
+        }
+        return $productsBuilder->distinct('parent_id')->get();
     }
 }

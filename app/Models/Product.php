@@ -35,6 +35,11 @@ class Product extends Model
 
     public function scopeByCategories(Builder $builder, Collection $categories): Builder
     {
-        return $builder->whereIn('category_id', $categories->pluck('id'))->whereNull('parent_id');
+        return $builder->whereIn('category_id', $categories->pluck('id'))->whereNotNull('parent_id');
+    }
+
+    public function parameterProducts(): HasMany
+    {
+        return $this->hasMany(ParameterProduct::class, 'product_id', 'id');
     }
 }

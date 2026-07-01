@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Client;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Client\Category\ProductIndexRequest;
 use App\Http\Resources\Category\CategoryResource;
 use App\Http\Resources\Parameter\ParameterWithValuesResource;
 use App\Http\Resources\Product\ProductResource;
@@ -15,11 +16,15 @@ use Inertia\ResponseFactory;
 
 class CategoryController extends Controller
 {
-    public function productIndex(Category $category): ResponseFactory|Response
+    public function productIndex(Category $category, ProductIndexRequest $request): array|ResponseFactory|Response
     {
+        $data = $request->validated();
         $categoryTree = CategoryService::getTree($category);
+        $products = ProductResource::collection(ProductService::indexByCategories($categoryTree, $data))->resolve();
+        if ($request->wantsJson()) {
+            return $products;
+        }
         $parameters = ParameterWithValuesResource::collection(ParameterService::indexByCategories($categoryTree))->resolve();
-        $products = ProductResource::collection(ProductService::indexByCategories($categoryTree))->resolve();
         $breadcrumbs = CategoryResource::collection(CategoryService::getBreadcrumbs($category))->resolve();
         $category = CategoryResource::make($category)->resolve();
         return inertia('Client/Category/ProductIndex', compact(

@@ -24,6 +24,7 @@
                             </template>
                             <template v-if="parameter.filter_type_title === filterTypes.select">
                                 <select v-model="filters.select[parameter.id]">
+                                    <option :value="null" selected>Не выбрано</option>
                                     <template v-for="value in parameter.values">
                                         <option :value="value">{{ value }}</option>
                                     </template>
@@ -64,7 +65,7 @@
             </template>
             <span>{{ category.title }}</span>
         </div>
-        <ClientProductIndexComponent :products="products"></ClientProductIndexComponent>
+        <ClientProductIndexComponent :products="productsData"></ClientProductIndexComponent>
     </article>
 </template>
 
@@ -104,6 +105,7 @@ export default {
                 select: {},
                 checkbox: {},
             },
+            productsData: this.products,
         }
     },
     methods: {
@@ -118,7 +120,30 @@ export default {
             index === -1 ? values.push(value) : values.splice(index, 1);
         },
         submitFilter() {
-            console.log(this.filters);
+            this.cleanFilter();
+            axios.get(route(this.routes.productIndex, this.category.id), {
+                params: {
+                    filters: this.filters,
+                }
+            })
+            .then(result => {
+                console.log(result);
+                this.productsData = result.data;
+            })
+            .catch(error => {
+                console.log(error.response);
+            });
+        },
+        cleanFilter() {
+            this.cleanObject(this.filters.integer.from);
+            this.cleanObject(this.filters.integer.to);
+        },
+        cleanObject(object) {
+            Object.keys(object).forEach(key => {
+                if (!object[key]) {
+                    delete object[key];
+                }
+            })
         }
     }
 }
