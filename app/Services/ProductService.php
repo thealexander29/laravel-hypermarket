@@ -86,7 +86,7 @@ class ProductService
                         continue;
                     }
                     $parameterProductsBuilder->where('parameter_id', $parameterId);
-                    $parameterProductsBuilder->where('value', '>=', $value);
+                    $parameterProductsBuilder->whereRaw('CAST(value as SIGNED) >= ?', $value);
                 }
             });
         }
@@ -97,7 +97,7 @@ class ProductService
                         continue;
                     }
                     $parameterProductsBuilder->where('parameter_id', $parameterId);
-                    $parameterProductsBuilder->where('value', '<=', $value);
+                    $parameterProductsBuilder->whereRaw('CAST(value as SIGNED) <= ?', $value);
                 }
             });
 

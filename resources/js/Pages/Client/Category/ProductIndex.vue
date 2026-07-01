@@ -11,19 +11,21 @@
                             <template v-if="parameter.filter_type_title === filterTypes.integer">
                                 <div class="mb-2 flex items-center">
                                     <input v-model="filters.integer.from[parameter.id]"
-                                           type="text"
+                                           type="number"
                                            placeholder="От"
-                                           class="border border-gray-200 p-2"
+                                           class="border border-gray-200 p-2 mr-2 w-1/3"
                                     >
                                     <input v-model="filters.integer.to[parameter.id]"
-                                           type="text"
+                                           type="number"
                                            placeholder="До"
-                                           class="border border-gray-200 p-2"
+                                           class="border border-gray-200 p-2 w-1/3"
                                     >
                                 </div>
                             </template>
                             <template v-if="parameter.filter_type_title === filterTypes.select">
-                                <select v-model="filters.select[parameter.id]">
+                                <select v-model="filters.select[parameter.id]"
+                                        class="w-2/3"
+                                >
                                     <option :value="null" selected>Не выбрано</option>
                                     <template v-for="value in parameter.values">
                                         <option :value="value">{{ value }}</option>
