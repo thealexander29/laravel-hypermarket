@@ -16,6 +16,7 @@ use App\Models\Product;
 use App\Models\ProductGroup;
 use App\Services\ProductService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Inertia\Response;
 use Inertia\ResponseFactory;
 
@@ -47,23 +48,6 @@ class ProductController extends Controller
         $productGroups = ProductGroupResource::collection(ProductGroup::all())->resolve();
         $parameters = ParameterResource::collection(Parameter::all())->resolve();
         return inertia('Admin/Product/Create', compact(
-            'categories',
-            'productGroups',
-            'parameters',
-        ));
-    }
-
-    /**
-     * Show the form for creating a new child resource.
-     */
-    public function createChild(Product $product): Response|ResponseFactory
-    {
-        $categories = CategoryResource::collection(Category::all())->resolve();
-        $productGroups = ProductGroupResource::collection(ProductGroup::all())->resolve();
-        $parameters = ParameterResource::collection(Parameter::all())->resolve();
-        $product = ProductResource::make($product)->resolve();
-        return inertia('Admin/Product/CreateChild', compact(
-            'product',
             'categories',
             'productGroups',
             'parameters',
@@ -129,5 +113,16 @@ class ProductController extends Controller
         return $result
             ? $this->sendSuccessResponse()
             : $this->sendErrorResponse(self::HTTP_STATUS_BAD_REQUEST);
+    }
+
+    /**
+     * Show the form for replicating of the resource.
+     */
+    public function replicate(Product $product): RedirectResponse|JsonResponse
+    {
+        $cloneProduct = ProductService::replicate($product);
+        return $cloneProduct
+            ? to_route('admin.products.edit', $cloneProduct->id)
+            : $this->sendErrorResponse(self::HTTP_STATUS_INTERNAL_SERVER_ERROR);
     }
 }

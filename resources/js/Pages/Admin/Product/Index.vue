@@ -27,8 +27,8 @@ export default {
                 show: 'admin.products.show',
                 children: {
                     index: 'admin.products.children.index',
-                    create: 'admin.products.children.create',
                 },
+                replicate: 'admin.products.replicate',
             },
             columns: [
                 {

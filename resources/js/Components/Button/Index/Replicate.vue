@@ -1,5 +1,6 @@
 <template>
     <Link :href="route(routeName, entity.id)"
+          method="post"
           class="mr-2"
     >
         <svg xmlns="http://www.w3.org/2000/svg"
@@ -21,7 +22,7 @@
 import {Link} from "@inertiajs/vue3";
 
 export default {
-    name: 'ButtonIndexCreateChildComponent',
+    name: 'ButtonIndexReplicateComponent',
     components: {
         Link
     },

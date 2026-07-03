@@ -11,9 +11,9 @@
         <td :class="defaultColumnClass">
             <div class="flex items-center justify-center">
                 <template v-if="withChildren">
-                    <ButtonIndexCreateChildComponent :routeName="routes.children.create"
-                                                     :entity="entity"
-                    ></ButtonIndexCreateChildComponent>
+                    <ButtonIndexReplicateComponent :routeName="routes.replicate"
+                                                   :entity="entity"
+                    ></ButtonIndexReplicateComponent>
                 </template>
                 <template v-if="routes.edit">
                     <ButtonIndexEditComponent :routeName="routes.edit"
@@ -63,9 +63,9 @@
 import AdminEntityIndexImageComponent from "@/Components/Admin/Entity/Index/Image.vue";
 import AdminEntityIndexShowComponent from "@/Components/Admin/Entity/Index/Show.vue";
 import AdminEntityIndexTextComponent from "@/Components/Admin/Entity/Index/Text.vue";
-import ButtonIndexCreateChildComponent from "@/Components/Button/Index/CreateChild.vue";
 import ButtonIndexDestroyComponent from "@/Components/Button/Index/Destroy.vue";
 import ButtonIndexEditComponent from "@/Components/Button/Index/Edit.vue";
+import ButtonIndexReplicateComponent from "@/Components/Button/Index/Replicate.vue";
 import FormIndexComponent from "@/Components/Form/Index.vue";
 import FormFieldComponent from "@/Components/Form/Field.vue";
 import {Link} from "@inertiajs/vue3";
@@ -77,9 +77,9 @@ export default {
         AdminEntityIndexShowComponent,
         AdminEntityIndexTextComponent,
         FormFieldComponent,
-        ButtonIndexCreateChildComponent,
         ButtonIndexDestroyComponent,
         ButtonIndexEditComponent,
+        ButtonIndexReplicateComponent,
         FormIndexComponent,
         Link,
     },

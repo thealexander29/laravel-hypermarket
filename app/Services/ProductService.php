@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\Product;
 use Exception;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -74,6 +73,24 @@ class ProductService
             return false;
         }
         return true;
+    }
+
+    public static function replicate(Product $product): Product|false
+    {
+        try {
+            DB::beginTransaction();
+            $cloneProduct = $product->replicate();
+            $cloneProduct->article = fake()->randomNumber(7);
+            $cloneProduct->parent_id = $product->id;
+            $cloneProduct->push();
+            ImageService::replicateBatch($product, $cloneProduct);
+            ParameterProductService::replicateBatch($product, $cloneProduct);
+            DB::commit();
+        } catch (Exception $exception) {
+            DB::rollBack();
+            return false;
+        }
+        return $cloneProduct;
     }
 
     public static function indexByCategories(Collection $categories, array $data): Collection
