@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Image;
 use App\Models\Product;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class ImageService
 {
@@ -34,8 +35,11 @@ class ImageService
     public static function replicateBatch(Product $product, Product $cloneProduct): void
     {
         foreach ($product->images as $image) {
+            $cloneImagePath = Str::replace('images/', 'replicate/images/', $image->path);
+            Storage::disk('public')->copy($image->path, $cloneImagePath);
             $cloneImage = $image->replicate();
             $cloneImage->product_id = $cloneProduct->id;
+            $cloneImage->path = $cloneImagePath;
             $cloneImage->push();
         }
     }

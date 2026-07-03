@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin\Product;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateRequest extends FormRequest
 {
@@ -16,6 +17,7 @@ class UpdateRequest extends FormRequest
     {
         return [
             'product.title'            => 'required|string|max:255',
+            'product.article'          => "required|integer|unique:products,article,{$this->route('product')->id}",
             'product.description'      => 'required|string',
             'product.content'          => 'required|string',
             'product.price'            => 'required|numeric',

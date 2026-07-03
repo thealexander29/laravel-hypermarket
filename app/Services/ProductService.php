@@ -80,7 +80,7 @@ class ProductService
         try {
             DB::beginTransaction();
             $cloneProduct = $product->replicate();
-            $cloneProduct->article = fake()->randomNumber(7);
+            $cloneProduct->article = 0;
             $cloneProduct->parent_id = $product->id;
             $cloneProduct->push();
             ImageService::replicateBatch($product, $cloneProduct);

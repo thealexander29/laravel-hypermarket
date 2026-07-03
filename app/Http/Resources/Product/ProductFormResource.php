@@ -20,6 +20,7 @@ class ProductFormResource extends JsonResource
             'product'        => [
                 'id'               => $this->id,
                 'title'            => $this->title,
+                'article'          => $this->article,
                 'description'      => $this->description,
                 'content'          => $this->content,
                 'price'            => $this->price,
