@@ -31,6 +31,11 @@ class Product extends Model
         return $this->hasMany(Product::class, 'parent_id', 'id');
     }
 
+    public function getHasChildrenAttribute(): bool
+    {
+        return $this->children()->exists();
+    }
+
     public function getPreviewImageUrlAttribute(): ?string
     {
         return $this->images()->first()->url ?? null;

@@ -28,6 +28,7 @@ class ProductResource extends JsonResource
             'category_id'       => $this->category_id,
             'product_group_id'  => $this->product_group_id,
             'parent_id'         => $this->parent_id,
+            'has_children'      => $this->has_children,
             'images'            => ImageResource::collection($this->images)->resolve(),
             'preview_image_url' => $this->preview_image_url,
             'parameters'        => ParameterWithPivotValueResource::collection($this->parameters)->resolve(),

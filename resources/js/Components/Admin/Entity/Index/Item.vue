@@ -1,16 +1,16 @@
 <template>
     <tr>
         <template v-for="column in columns">
-            <td :class="defaultColumnClass">
+            <td :class="columnClass">
                 <component :is="column.component"
                            :value="entity[column.key]"
                            :params="getColumnEntityParams(column, entity)"
                 ></component>
             </td>
         </template>
-        <td :class="defaultColumnClass">
+        <td :class="columnClass">
             <div class="flex items-center justify-center">
-                <template v-if="withChildren">
+                <template v-if="withChildren && isChild === false">
                     <ButtonIndexReplicateComponent :routeName="routes.replicate"
                                                    :entity="entity"
                     ></ButtonIndexReplicateComponent>
@@ -29,8 +29,8 @@
             </div>
         </td>
         <template v-if="withChildren">
-            <td :class="defaultColumnClass">
-                <div class="mx-auto">
+            <td :class="columnClass">
+                <div v-if="entity.has_children" class="mx-auto">
                     <svg v-if="isShowChildren"
                          @click="closeEntityChildren"
                          xmlns="http://www.w3.org/2000/svg"
@@ -92,12 +92,28 @@ export default {
     },
     data() {
         return {
-            defaultColumnClass: 'bg-white border-b border-slate-100 dark:border-slate-700 p-4'
-                + ' text-slate-500 dark:text-slate-400 text-center',
+            defaultColumnClass: 'border-b border-slate-100 dark:border-slate-700 p-4'
+                + ' text-slate-500 dark:text-slate-400 text-center ',
+            defaultMainColumnClass: 'bg-white',
+            defaultChildColumnClass: 'bg-gray-100',
             isShowChildren: false,
+            isChild: this.entity.parent_id > 0,
+            columnClass: this.defaultColumnClass,
         }
     },
+    mounted() {
+        this.getColumnClass();
+    },
     methods: {
+        getColumnClass() {
+            if (this.withChildren) {
+                this.columnClass = this.defaultColumnClass + (this.isChild
+                    ? this.defaultChildColumnClass
+                    : this.defaultMainColumnClass);
+                return;
+            }
+            this.columnClass = this.defaultColumnClass + this.defaultMainColumnClass;
+        },
         getColumnEntityParams(column, entity) {
             if (column.type === 'show') {
                 return {

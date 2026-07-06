@@ -2,7 +2,7 @@
     <div>
         <ButtonCreateComponent :routeName="routes.create"></ButtonCreateComponent>
         <div>
-            <table class="border-collapse table-auto w-full text-sm">
+            <table class="border-collapse border border-gray-200 table-auto w-full text-sm">
                 <thead class="bg-gray-100 dark:bg-slate-800">
                     <tr>
                         <template v-for="column in columns">
@@ -28,7 +28,7 @@
                                                       :routes="routes"
                                                       :columns="columns"
                                                       :entities="entitiesData"
-                                                      :withChildren="false"
+                                                      :withChildren="withChildren"
                                                       @destroy-entity="(deletedChild) => destroyChild(deletedChild)"
                             ></AdminEntityIndexItemComponent>
                         </template>
