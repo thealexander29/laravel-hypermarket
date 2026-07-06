@@ -17,6 +17,7 @@ class StoreRequest extends FormRequest
     {
         return [
             'title'       => 'required|string',
+            'label'       => 'nullable|string',
             'filter_type' => 'required|integer|in:' . ParameterFilterTypeEnum::valuesAsString(),
         ];
     }

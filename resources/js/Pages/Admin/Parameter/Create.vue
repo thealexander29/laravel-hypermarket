@@ -32,6 +32,12 @@ export default {
                     component: 'InputTextComponent'
                 },
                 {
+                    name: 'label',
+                    type: 'text',
+                    placeholder: 'Код',
+                    component: 'InputTextComponent'
+                },
+                {
                     name: 'filter_type',
                     type: 'select',
                     placeholder: 'Тип фильтра',
@@ -41,6 +47,7 @@ export default {
             ],
             values: {
                 title: null,
+                label: null,
                 filter_type: null,
             },
         }

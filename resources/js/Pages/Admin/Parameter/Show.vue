@@ -39,6 +39,12 @@ export default {
                     component: 'AdminEntityShowTextComponent',
                 },
                 {
+                    key: 'label',
+                    title: 'Код',
+                    type: 'text',
+                    component: 'AdminEntityShowTextComponent',
+                },
+                {
                     key: 'filter_type',
                     title: 'Тип фильтра',
                     type: 'text',

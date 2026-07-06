@@ -42,7 +42,16 @@
                                            :id="`filter-${parameter.id}-${value}`"
                                            class="mr-2"
                                     >
-                                    <label class="text-sm text-gray-300"
+                                    <label v-if="parameter.label === parameterTypes.color"
+                                           :style="`background: ${value};
+                                                    display: block;
+                                                    width: 32px;
+                                                    height: 16px;
+                                                    border: 1px white solid;
+                                           `"
+                                    ></label>
+                                    <label v-else
+                                           class="text-sm text-gray-300"
                                            :for="`filter-${parameter.id}-${value}`"
                                     >{{ value }}</label>
                                 </div>
@@ -106,6 +115,9 @@ export default {
                 },
                 select: {},
                 checkbox: {},
+            },
+            parameterTypes: {
+                color: 'color',
             },
             productsData: this.products,
         }

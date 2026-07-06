@@ -17,6 +17,7 @@ class ParameterWithValuesResource extends JsonResource
         return [
             'id'                => $this->id,
             'title'             => $this->title,
+            'label'             => $this->label,
             'filter_type'       => $this->filter_type,
             'filter_type_title' => $this->filter_type_title,
             'values'            => $this->values ?? [],
