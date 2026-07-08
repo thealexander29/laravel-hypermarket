@@ -1,7 +1,9 @@
 <template>
     <div class="grid grid-cols-3 gap-4">
         <template v-for="product in products">
-            <ClientProductItemComponent :product="product"></ClientProductItemComponent>
+            <ClientProductItemComponent :routes="routes"
+                                        :product="product"
+            ></ClientProductItemComponent>
         </template>
     </div>
 </template>
@@ -16,6 +18,13 @@ export default {
     },
     props: {
         products: Array,
+    },
+    data() {
+        return {
+            routes: {
+                show: 'client.products.show',
+            },
+        }
     }
 }
 </script>

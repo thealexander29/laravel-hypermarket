@@ -15,4 +15,10 @@ class ProductController extends Controller
         $products = ProductResource::collection(Product::query()->whereNull('parent_id')->get())->resolve();
         return inertia('Client/Product/Index', compact('products'));
     }
+
+    public function show(Product $product): ResponseFactory|Response
+    {
+        $product = ProductResource::make($product)->resolve();
+        return inertia('Client/Product/Show', compact('product'));
+    }
 }
