@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Client;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Product\ProductResource;
+use App\Http\Resources\Product\ProductWithGroupedParameterResource;
 use App\Models\Product;
 use Inertia\Response;
 use Inertia\ResponseFactory;
@@ -18,7 +19,7 @@ class ProductController extends Controller
 
     public function show(Product $product): ResponseFactory|Response
     {
-        $product = ProductResource::make($product)->resolve();
+        $product = ProductWithGroupedParameterResource::make($product)->resolve();
         return inertia('Client/Product/Show', compact('product'));
     }
 }

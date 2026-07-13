@@ -50,4 +50,16 @@ class Product extends Model
     {
         return $this->hasMany(ParameterProduct::class, 'product_id', 'id');
     }
+
+    public function getGroupedParametersAttribute(): array
+    {
+        return $this->parameters->groupBy('id')->map(function (Collection $parameters) {
+            $parameter = $parameters->first();
+            return [
+                'title'  => $parameter->title,
+                'label'  => $parameter->label,
+                'values' => $parameters->pluck('pivot.value')->toArray(),
+            ];
+        })->values()->toArray();
+    }
 }

@@ -15,7 +15,7 @@
                         width: 32px;
                         height: 16px;
                         border: 1px white solid;
-               `"
+                   `"
             ></label>
             <label v-else
                    class="text-sm text-gray-300"
