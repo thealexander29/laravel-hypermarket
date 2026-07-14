@@ -67,13 +67,16 @@ class CategoryService
         return $tree;
     }
 
-    public static function getBreadcrumbs(Category $category): Collection
+    public static function getBreadcrumbs(Category $category, bool $withCurrentCategory = false): Collection
     {
         if (empty($category->parent_id)) {
             return collect();
         }
         $parentCategory = Category::query()->find($category->parent_id);
-        $breadcrumbs = self::getBreadcrumbs($parentCategory);
-        return $breadcrumbs->push($parentCategory);
+        $breadcrumbs = self::getBreadcrumbs($parentCategory)->push($parentCategory);
+        if ($withCurrentCategory) {
+            $breadcrumbs->push($category);
+        }
+        return $breadcrumbs;
     }
 }

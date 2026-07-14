@@ -11,7 +11,7 @@
     <article class="w-3/4 bg-gray-50 p-4">
         <ClientBreadcrumbIndexComponent :routes="routes"
                                         :breadcrumbs="breadcrumbs"
-                                        :category="category"
+                                        :entity="category"
         ></ClientBreadcrumbIndexComponent>
         <ClientProductIndexComponent :products="productsData"></ClientProductIndexComponent>
     </article>
@@ -40,6 +40,7 @@ export default {
     data() {
         return {
             routes: {
+                breadcrumb: 'client.categories.products.index',
                 productIndex: 'client.categories.products.index',
             },
             productsData: this.products,

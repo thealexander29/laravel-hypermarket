@@ -1,5 +1,9 @@
 <template>
     <article class="w-3/4 bg-gray-50 p-4">
+        <ClientBreadcrumbIndexComponent :routes="routes"
+                                        :breadcrumbs="breadcrumbs"
+                                        :entity="product"
+        ></ClientBreadcrumbIndexComponent>
         <div class="flex">
             <div class="flex mr-4">
                 <div style="width: 100px" class="mr-4">
@@ -70,17 +74,23 @@
 
 <script>
 import ClientLayout from "@/Layouts/ClientLayout.vue";
+import ClientBreadcrumbIndexComponent from "@/Components/Client/Breadcrumb/Index.vue";
 
 export default {
     name: 'ClientProductShow',
     components: {
+        ClientBreadcrumbIndexComponent,
     },
     layout: ClientLayout,
     props: {
+        breadcrumbs: Array,
         product: Object,
     },
     data() {
         return {
+            routes: {
+                breadcrumb: 'client.categories.products.index',
+            },
             parameterTypes: {
                 color: 'color',
             },
