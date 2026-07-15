@@ -42,9 +42,9 @@ class Product extends Model
         return $this->children()->exists();
     }
 
-    public function getPreviewImageUrlAttribute(): ?string
+    public function getPreviewImageUrlAttribute(): string
     {
-        return $this->images()->first()->url ?? null;
+        return $this->images()->first()->url ?? '/storage/no_image.jpg';
     }
 
     public function scopeByCategories(Builder $builder, Collection $categories): Builder

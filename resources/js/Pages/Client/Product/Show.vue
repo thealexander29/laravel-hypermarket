@@ -8,11 +8,15 @@
             <div class="flex mr-4">
                 <div style="width: 100px" class="mr-4">
                     <div v-for="image in product.images" class="mb-4">
-                        <img :src="image.url" :alt="product.title">
+                        <img @click="selectedImage = image"
+                             :src="image.url"
+                             :alt="product.title"
+                             class="cursor-pointer"
+                        >
                     </div>
                 </div>
-                <div>
-                    <img :src="product.preview_image_url" :alt="product.title">
+                <div v-if="selectedImage" style="width: 500px">
+                    <img :src="selectedImage.url" :alt="product.title">
                 </div>
             </div>
             <div>
@@ -94,6 +98,9 @@ export default {
             parameterTypes: {
                 color: 'color',
             },
+            selectedImage: {
+                url: this.product.preview_image_url
+            }
         }
     }
 }
