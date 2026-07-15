@@ -1,6 +1,23 @@
 <template>
     <aside class="w-1/4 bg-gray-900 min-h-screen">
         <nav class="p-4">
+            <div class="mb-8">
+                <div>
+                    <h3 class="text-white mb-2">Категории</h3>
+                </div>
+                <div>
+                    <template v-for="breadcrumb in breadcrumbs">
+                        <Link :href="route(routes.breadcrumb, breadcrumb.id)"
+                              class="text-gray-200 block py-4 border-b border-gray-600 text-sm"
+                        >< {{ breadcrumb.title }}</Link>
+                    </template>
+                    <template v-for="categoryChild in categoryChildren">
+                        <Link :href="route(routes.breadcrumb, categoryChild.id)"
+                              class="text-gray-200 block py-4 border-b border-gray-600 text-sm"
+                        >{{ categoryChild.title }}</Link>
+                    </template>
+                </div>
+            </div>
             <ClientProductFilterComponent :routes="routes"
                                           :category="category"
                                           :parameters="parameters"
@@ -22,6 +39,7 @@ import ClientLayout from "@/Layouts/ClientLayout.vue";
 import ClientBreadcrumbIndexComponent from "@/Components/Client/Breadcrumb/Index.vue";
 import ClientProductFilterComponent from "@/Components/Client/Product/Filter.vue";
 import ClientProductIndexComponent from "@/Components/Client/Product/Index.vue";
+import {Link} from "@inertiajs/vue3";
 
 export default {
     name: 'ClientCategoryProductIndex',
@@ -29,11 +47,13 @@ export default {
         ClientBreadcrumbIndexComponent,
         ClientProductFilterComponent,
         ClientProductIndexComponent,
+        Link,
     },
     layout: ClientLayout,
     props: {
         breadcrumbs: Array,
         category: Object,
+        categoryChildren: Array,
         parameters: Array,
         products: Array,
     },

@@ -17,4 +17,9 @@ class Category extends Model
     {
         return $this->hasManyThrough(ParameterProduct::class, Product::class, 'category_id', 'product_id', 'id', 'id');
     }
+
+    public function children(): HasMany
+    {
+        return $this->hasMany(Category::class, 'parent_id', 'id');
+    }
 }

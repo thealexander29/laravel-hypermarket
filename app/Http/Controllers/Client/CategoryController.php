@@ -26,10 +26,12 @@ class CategoryController extends Controller
         }
         $parameters = ParameterWithValuesResource::collection(ParameterService::indexByCategories($categoryTree))->resolve();
         $breadcrumbs = CategoryResource::collection(CategoryService::getBreadcrumbs($category))->resolve();
+        $categoryChildren = CategoryResource::collection($category->children)->resolve();
         $category = CategoryResource::make($category)->resolve();
         return inertia('Client/Category/ProductIndex', compact(
             'breadcrumbs',
             'category',
+            'categoryChildren',
             'parameters',
             'products',
         ));
