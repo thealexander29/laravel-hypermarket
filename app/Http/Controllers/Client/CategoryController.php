@@ -16,6 +16,12 @@ use Inertia\ResponseFactory;
 
 class CategoryController extends Controller
 {
+    public function index(): ResponseFactory|Response
+    {
+        $categories = CategoryResource::collection(CategoryService::getMainCategories())->resolve();
+        return inertia('Client/Category/Index', compact('categories'));
+    }
+
     public function productIndex(Category $category, ProductIndexRequest $request): array|ResponseFactory|Response
     {
         $data = $request->validated();

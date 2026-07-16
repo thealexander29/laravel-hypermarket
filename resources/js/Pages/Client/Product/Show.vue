@@ -93,6 +93,7 @@ export default {
     data() {
         return {
             routes: {
+                categoryIndex: 'client.categories.index',
                 breadcrumb: 'client.categories.products.index',
             },
             parameterTypes: {

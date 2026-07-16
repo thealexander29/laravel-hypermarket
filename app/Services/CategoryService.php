@@ -55,6 +55,11 @@ class CategoryService
         return true;
     }
 
+    public static function getMainCategories(): Collection
+    {
+        return Category::query()->whereNull('parent_id')->get();
+    }
+
     public static function getTree(Category $category): Collection
     {
         $tree = collect([

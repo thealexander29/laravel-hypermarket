@@ -3,7 +3,9 @@
         <nav class="p-4">
             <div class="mb-8">
                 <div>
-                    <h3 class="text-white mb-2">Категории</h3>
+                    <Link :href="route(routes.categoryIndex)">
+                        <h3 class="text-white mb-2">Категории</h3>
+                    </Link>
                 </div>
                 <div>
                     <template v-for="breadcrumb in breadcrumbs">
@@ -60,6 +62,7 @@ export default {
     data() {
         return {
             routes: {
+                categoryIndex: 'client.categories.index',
                 breadcrumb: 'client.categories.products.index',
                 productIndex: 'client.categories.products.index',
             },

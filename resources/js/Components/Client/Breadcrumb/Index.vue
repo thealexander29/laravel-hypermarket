@@ -1,5 +1,7 @@
 <template>
     <div class="mb-4">
+        <Link :href="route(routes.categoryIndex)">Категории</Link>
+        <span> / </span>
         <template v-for="breadcrumb in breadcrumbs">
             <Link :href="route(routes.breadcrumb, breadcrumb.id)">{{ breadcrumb.title }}</Link>
             <span> / </span>
