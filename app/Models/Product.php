@@ -68,4 +68,17 @@ class Product extends Model
             ];
         })->values()->toArray();
     }
+
+    public function productGroup(): BelongsTo
+    {
+        return $this->belongsTo(ProductGroup::class);
+    }
+
+    public function getGroupProductsAttribute(): Collection
+    {
+        return $this->productGroup->products()
+            ->whereNot('parent_id', $this->parent_id)
+            ->distinct('parent_id')
+            ->get();
+    }
 }
