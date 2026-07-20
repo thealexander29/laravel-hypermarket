@@ -27,7 +27,7 @@ class ProductController extends Controller
             CategoryService::getBreadcrumbs($product->category, true)
         )->resolve();
         $groupedParameterProducts = GroupedParameterProductResource::collection(
-            ParameterProductService::getGroupsByProduct($product)
+            ParameterProductService::getGroupsByParameter($product)
         )->resolve();
         $product = ProductWithGroupedParameterResource::make($product)->resolve();
         return inertia('Client/Product/Show', compact(

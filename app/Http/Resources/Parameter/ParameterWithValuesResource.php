@@ -20,6 +20,7 @@ class ParameterWithValuesResource extends JsonResource
             'label'             => $this->label,
             'filter_type'       => $this->filter_type,
             'filter_type_title' => $this->filter_type_title,
+            'is_show_card'      => $this->is_show_card,
             'values'            => $this->values ?? [],
         ];
     }

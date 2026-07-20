@@ -24,6 +24,10 @@ class ParameterProduct extends Model
     {
         return $builder
             ->whereIn('product_id', $product->siblingProducts->pluck('id'))
-            ->with('parameter');
+            ->whereHas('parameter', function (Builder $builder) {
+                return $builder->where('is_show_card', true);
+            })
+            ->with('parameter')
+            ->orderBy('value');
     }
 }

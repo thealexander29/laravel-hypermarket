@@ -56,6 +56,12 @@ export default {
                     type: 'text',
                     component: 'AdminEntityShowTextComponent',
                 },
+                {
+                    key: 'is_show_card',
+                    title: 'Показывать в карточке продукта',
+                    type: 'text',
+                    component: 'AdminEntityShowTextComponent',
+                },
             ],
         }
     },

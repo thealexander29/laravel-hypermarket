@@ -17,7 +17,7 @@ class ParameterProductService
         }
     }
 
-    public static function getGroupsByProduct($product): Collection
+    public static function getGroupsByParameter(Product $product): Collection
     {
         $parameterProducts = ParameterProduct::query()->withParameter($product)->get();
         return $parameterProducts->groupBy('parameter_id')->map(

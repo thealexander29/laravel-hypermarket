@@ -16,9 +16,10 @@ class StoreRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title'       => 'required|string',
-            'label'       => 'nullable|string',
-            'filter_type' => 'required|integer|in:' . ParameterFilterTypeEnum::valuesAsString(),
+            'title'        => 'required|string',
+            'label'        => 'nullable|string',
+            'filter_type'  => 'required|integer|in:' . ParameterFilterTypeEnum::valuesAsString(),
+            'is_show_card' => 'nullable|boolean',
         ];
     }
 }

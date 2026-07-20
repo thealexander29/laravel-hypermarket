@@ -46,11 +46,18 @@ export default {
                     values: this.filterTypes,
                     component: 'InputSelectComponent'
                 },
+                {
+                    name: 'is_show_card',
+                    type: 'checkbox',
+                    placeholder: 'Показывать в карточке продукта',
+                    component: 'InputCheckboxComponent'
+                },
             ],
             values: {
                 title: this.parameter.title,
                 label: this.parameter.label,
                 filter_type: this.parameter.filter_type,
+                is_show_card: this.parameter.is_show_card,
             },
         }
     }

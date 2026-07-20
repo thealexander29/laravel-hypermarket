@@ -27,7 +27,7 @@ export default {
     props: {
         data: Object,
         fields: Array,
-        errors: Array,
+        errors: Object,
         submitText: String,
     }
 }

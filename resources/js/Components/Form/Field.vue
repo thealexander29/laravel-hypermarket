@@ -24,6 +24,7 @@
 
 <script>
 import InputFileMultipleComponent from "@/Components/Input/FileMultiple.vue";
+import InputCheckboxComponent from "@/Components/Input/Checkbox.vue";
 import InputParametersComponent from "@/Components/Input/Parameters.vue";
 import InputSelectComponent from "@/Components/Input/Select.vue";
 import InputTextComponent from "@/Components/Input/Text.vue";
@@ -33,6 +34,7 @@ export default {
     name: 'FormFieldComponent',
     components: {
         InputFileMultipleComponent,
+        InputCheckboxComponent,
         InputParametersComponent,
         InputSelectComponent,
         InputTextComponent,
@@ -41,7 +43,7 @@ export default {
     props: {
         data: Object,
         field: Object,
-        errors: Array,
+        errors: Object,
         errorPrefix: String,
     },
     methods: {
