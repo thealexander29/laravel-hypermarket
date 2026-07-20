@@ -2,7 +2,9 @@
 
 namespace App\Services;
 
+use App\Models\ParameterProduct;
 use App\Models\Product;
+use Illuminate\Support\Collection;
 
 class ParameterProductService
 {
@@ -13,5 +15,18 @@ class ParameterProductService
             $cloneParameterProduct->product_id = $cloneProduct->id;
             $cloneParameterProduct->push();
         }
+    }
+
+    public static function getGroupsByProduct($product): Collection
+    {
+        $parameterProducts = ParameterProduct::query()->withParameter($product)->get();
+        return $parameterProducts->groupBy('parameter_id')->map(
+            function (Collection $groupedParameterProducts) {
+                return (object)[
+                    'title'                      => $groupedParameterProducts->first()->title,
+                    'grouped_parameter_products' => $groupedParameterProducts,
+                ];
+            }
+        );
     }
 }

@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Client;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Category\CategoryResource;
+use App\Http\Resources\ParameterProduct\GroupedParameterProductResource;
 use App\Http\Resources\Product\ProductResource;
 use App\Http\Resources\Product\ProductWithGroupedParameterResource;
 use App\Models\Product;
 use App\Services\CategoryService;
+use App\Services\ParameterProductService;
 use Inertia\Response;
 use Inertia\ResponseFactory;
 
@@ -24,7 +26,14 @@ class ProductController extends Controller
         $breadcrumbs = CategoryResource::collection(
             CategoryService::getBreadcrumbs($product->category, true)
         )->resolve();
+        $groupedParameterProducts = GroupedParameterProductResource::collection(
+            ParameterProductService::getGroupsByProduct($product)
+        )->resolve();
         $product = ProductWithGroupedParameterResource::make($product)->resolve();
-        return inertia('Client/Product/Show', compact('breadcrumbs', 'product'));
+        return inertia('Client/Product/Show', compact(
+            'breadcrumbs',
+            'product',
+            'groupedParameterProducts'
+        ));
     }
 }

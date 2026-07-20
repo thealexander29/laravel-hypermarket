@@ -32,6 +32,17 @@ class Product extends Model
         return $this->belongsToMany(Parameter::class)->withPivot('value');
     }
 
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'parent_id', 'id');
+    }
+
+    public function siblingProducts(): HasMany
+    {
+        $parent = $this->parent ?? new Product();
+        return $parent->children();
+    }
+
     public function children(): HasMany
     {
         return $this->hasMany(Product::class, 'parent_id', 'id');
