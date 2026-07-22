@@ -5,7 +5,7 @@ namespace App\Http\Requests\Client\Category;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
-class ProductIndexRequest extends FormRequest
+class ShowRequest extends FormRequest
 {
     /**
      * Get the validation rules that apply to the request.

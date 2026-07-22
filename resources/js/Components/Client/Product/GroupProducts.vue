@@ -7,7 +7,7 @@
         </div>
         <div class="grid grid-cols-4 gap-4">
             <Link v-for="groupProduct in product.group_products"
-                  :href="route(routes.productShow, groupProduct.id)"
+                  :href="route(routes.products.show, groupProduct.id)"
             >
                 <img :src="groupProduct.preview_image_url" :alt="groupProduct.title">
                 <div class="text-sm text-center">

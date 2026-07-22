@@ -65,9 +65,13 @@ export default {
     data() {
         return {
             routes: {
-                categoryIndex: 'client.categories.index',
-                breadcrumb: 'client.categories.products.index',
-                productShow: 'client.products.show',
+                categories: {
+                    index: 'client.categories.index',
+                    show: 'client.categories.show',
+                },
+                products: {
+                    show: 'client.products.show',
+                },
             }
         }
     }

@@ -8,7 +8,7 @@
             </div>
             <div>
                 <Link v-for="parameterProduct in groupedParameterProduct.parameter_products"
-                      :href="route(routes.productShow, parameterProduct.product_id)"
+                      :href="route(routes.products.show, parameterProduct.product_id)"
                       :class="[
                           parameterProduct.product_id === product.id
                             ? 'text-white bg-sky-600'

@@ -22,7 +22,9 @@ export default {
     data() {
         return {
             routes: {
-                productIndex: 'client.categories.products.index',
+                categories: {
+                    show: 'client.categories.show',
+                },
             },
         }
     }

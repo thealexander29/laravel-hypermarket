@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Client;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Client\Category\ProductIndexRequest;
+use App\Http\Requests\Client\Category\ShowRequest;
 use App\Http\Resources\Category\CategoryResource;
 use App\Http\Resources\Parameter\ParameterWithValuesResource;
 use App\Http\Resources\Product\ProductResource;
@@ -22,7 +22,7 @@ class CategoryController extends Controller
         return inertia('Client/Category/Index', compact('categories'));
     }
 
-    public function productIndex(Category $category, ProductIndexRequest $request): array|ResponseFactory|Response
+    public function show(Category $category, ShowRequest $request): array|ResponseFactory|Response
     {
         $data = $request->validated();
         $categoryTree = CategoryService::getTree($category);
@@ -34,7 +34,7 @@ class CategoryController extends Controller
         $breadcrumbs = CategoryResource::collection(CategoryService::getBreadcrumbs($category))->resolve();
         $categoryChildren = CategoryResource::collection($category->children)->resolve();
         $category = CategoryResource::make($category)->resolve();
-        return inertia('Client/Category/ProductIndex', compact(
+        return inertia('Client/Category/Show', compact(
             'breadcrumbs',
             'category',
             'categoryChildren',

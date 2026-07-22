@@ -1,9 +1,9 @@
 <template>
     <div class="mb-4">
-        <Link :href="route(routes.categoryIndex)">Категории</Link>
+        <Link :href="route(routes.categories.index)">Категории</Link>
         <span> / </span>
         <template v-for="breadcrumb in breadcrumbs">
-            <Link :href="route(routes.breadcrumb, breadcrumb.id)">{{ breadcrumb.title }}</Link>
+            <Link :href="route(routes.categories.show, breadcrumb.id)">{{ breadcrumb.title }}</Link>
             <span> / </span>
         </template>
         <span>{{ entity.title }}</span>

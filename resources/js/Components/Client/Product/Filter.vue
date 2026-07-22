@@ -67,7 +67,7 @@ export default {
         },
         submitFilter() {
             this.cleanFilter();
-            axios.get(route(this.routes.productIndex, this.category.id), {
+            axios.get(route(this.routes.categories.show, this.category.id), {
                 params: this.filters
             })
             .then(result => {
