@@ -15,7 +15,9 @@
                                                              :product="product"
                                                              :groupedParameterProducts="groupedParameterProducts"
                     ></ClientProductParameterProductsComponent>
-                    <ClientProductAddToCartComponent :product="product"></ClientProductAddToCartComponent>
+                    <ClientProductAddToCartComponent :routes="routes"
+                                                     :product="product"
+                    ></ClientProductAddToCartComponent>
                 </div>
                 <ClientProductGroupProductsComponent :routes="routes"
                                                      :product="product"
@@ -65,6 +67,9 @@ export default {
     data() {
         return {
             routes: {
+                carts: {
+                    store: 'client.carts.store',
+                },
                 categories: {
                     index: 'client.categories.index',
                     show: 'client.categories.show',

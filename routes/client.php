@@ -10,5 +10,5 @@ Route::name('client.')->group(function () {
     Route::get('products/{product}', [ProductController::class, 'show'])->name('products.show');
     Route::get('categories', [CategoryController::class, 'index'])->name('categories.index');
     Route::get('categories/{category}', [CategoryController::class, 'show'])->name('categories.show');
-    Route::resource('carts', CartController::class);
+    Route::resource('carts', CartController::class)->middleware('auth');
 });

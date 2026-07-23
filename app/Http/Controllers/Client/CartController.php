@@ -3,6 +3,10 @@
 namespace App\Http\Controllers\Client;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Client\Cart\StoreRequest;
+use App\Http\Resources\Cart\CartResource;
+use App\Services\CartService;
+use Illuminate\Http\JsonResponse;
 use Inertia\Response;
 use Inertia\ResponseFactory;
 
@@ -12,5 +16,14 @@ class CartController extends Controller
     {
         $carts = [];
         return inertia('Client/Cart/Index', compact('carts'));
+    }
+
+    public function store(StoreRequest $request): JsonResponse
+    {
+        $data = $request->validated();
+        $cart = CartService::store($data);
+        return $cart
+            ? $this->sendSuccessResponse(data: CartResource::make($cart)->resolve())
+            : $this->sendErrorResponse(self::HTTP_STATUS_BAD_REQUEST);
     }
 }
