@@ -39,6 +39,11 @@ class CartService
         return $cart->fresh();
     }
 
+    private static function canUpdate(Cart $cart, array $data): bool
+    {
+        return $cart->user_id === auth()->user->id;
+    }
+
     public static function delete(Cart $cart): bool
     {
         try {

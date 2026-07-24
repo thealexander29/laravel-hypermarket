@@ -69,6 +69,7 @@ export default {
             routes: {
                 carts: {
                     store: 'client.carts.store',
+                    update: 'client.carts.update',
                 },
                 categories: {
                     index: 'client.categories.index',
