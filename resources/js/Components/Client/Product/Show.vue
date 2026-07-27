@@ -15,9 +15,9 @@
                                                              :product="product"
                                                              :groupedParameterProducts="groupedParameterProducts"
                     ></ClientProductParameterProductsComponent>
-                    <ClientProductAddToCartComponent :routes="routes"
-                                                     :product="product"
-                    ></ClientProductAddToCartComponent>
+                    <ClientCartStoreOrUpdateComponent :routes="routes"
+                                                      :product="product"
+                    ></ClientCartStoreOrUpdateComponent>
                 </div>
                 <ClientProductGroupProductsComponent :routes="routes"
                                                      :product="product"
@@ -33,7 +33,7 @@
 
 <script>
 import ClientBreadcrumbIndexComponent from "@/Components/Client/Breadcrumb/Index.vue";
-import ClientProductAddToCartComponent from "@/Components/Client/Product/AddToCart.vue";
+import ClientCartStoreOrUpdateComponent from "@/Components/Client/Cart/StoreOrUpdate.vue";
 import ClientProductContentComponent from "@/Components/Client/Product/Content.vue";
 import ClientProductDescriptionComponent from "@/Components/Client/Product/Description.vue";
 import ClientProductGroupProductsComponent from "@/Components/Client/Product/GroupProducts.vue";
@@ -48,7 +48,7 @@ export default {
     name: 'ClientProductShowComponent',
     components: {
         ClientBreadcrumbIndexComponent,
-        ClientProductAddToCartComponent,
+        ClientCartStoreOrUpdateComponent,
         ClientProductContentComponent,
         ClientProductDescriptionComponent,
         ClientProductGroupProductsComponent,

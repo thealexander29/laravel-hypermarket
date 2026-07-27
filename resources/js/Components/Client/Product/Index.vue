@@ -22,7 +22,13 @@ export default {
     data() {
         return {
             routes: {
-                show: 'client.products.show',
+                carts: {
+                    store: 'client.carts.store',
+                    update: 'client.carts.update',
+                },
+                products: {
+                    show: 'client.products.show',
+                },
             },
         }
     }
