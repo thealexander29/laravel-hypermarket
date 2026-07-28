@@ -53,9 +53,12 @@ export default {
             this.updateCart();
         },
         updateCart() {
-            axios.patch(route(this.routes.carts.update, this.cartModel.id), this.cart)
+            axios.patch(route(this.routes.carts.update, this.cartModel.id), {
+                quantity: this.cartModel.quantity,
+            })
             .then(result => {
                 console.log(result);
+                this.cartModel = result.data.data;
                 this.$emit('change-cart', this.cartModel);
             })
             .catch(error => {
