@@ -38,4 +38,12 @@ class CartController extends Controller
             ? $this->sendSuccessResponse(data: CartWithProductResource::make($cart)->resolve())
             : $this->sendErrorResponse(self::HTTP_STATUS_BAD_REQUEST);
     }
+
+    public function destroy(Cart $cart): JsonResponse
+    {
+        $result = CartService::delete($cart);
+        return $result
+            ? $this->sendSuccessResponse()
+            : $this->sendErrorResponse(self::HTTP_STATUS_BAD_REQUEST);
+    }
 }

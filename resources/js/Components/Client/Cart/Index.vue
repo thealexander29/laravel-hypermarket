@@ -22,7 +22,14 @@
                             ></component>
                         </td>
                     </template>
-                    <td :class="defaultColumnClass"></td>
+                    <td :class="defaultColumnClass">
+                        <div class="flex items-center justify-center">
+                            <ClientCartButtonsDestroyComponent :routes="routes"
+                                                               :cart="cart"
+                                                               @destroy-cart="(deletedCart) => destroyCart(deletedCart)"
+                            ></ClientCartButtonsDestroyComponent>
+                        </div>
+                    </td>
                 </tr>
             </tbody>
         </table>
@@ -34,10 +41,12 @@ import ClientCartIndexImageComponent from "@/Components/Client/Cart/Index/Image.
 import ClientCartIndexProductComponent from "@/Components/Client/Cart/Index/Product.vue";
 import ClientCartIndexTextComponent from "@/Components/Client/Cart/Index/Text.vue";
 import ClientCartIndexQuantityComponent from "@/Components/Client/Cart/Index/Quantity.vue";
+import ClientCartButtonsDestroyComponent from "@/Components/Client/Cart/Buttons/Destroy.vue";
 
 export default {
     name: 'ClientCartIndexComponent',
     components: {
+        ClientCartButtonsDestroyComponent,
         ClientCartIndexImageComponent,
         ClientCartIndexProductComponent,
         ClientCartIndexTextComponent,
@@ -52,6 +61,7 @@ export default {
                 carts: {
                     store: 'client.carts.store',
                     update: 'client.carts.update',
+                    destroy: 'client.carts.destroy',
                 },
             },
             cartsModel: this.carts,
@@ -97,6 +107,9 @@ export default {
         setCart(cart, index) {
             this.cartsModel[index] = cart;
         },
+        destroyCart(cart) {
+            this.cartsModel = this.cartsModel.filter(currentCart => currentCart.id !== cart.id);
+        }
     }
 }
 </script>
