@@ -1,5 +1,5 @@
 <template>
-    {{ value.title }}
+    {{ product.title }}
 </template>
 
 <script>
@@ -7,7 +7,13 @@ export default {
     name: 'ClientCartIndexProductComponent',
     props: {
         value: Object,
-    }
+        routes: Object,
+        cart: Object,
+        product: Object,
+    },
+    emits: [
+        'change-cart',
+    ]
 }
 </script>
 

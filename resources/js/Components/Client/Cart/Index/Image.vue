@@ -7,7 +7,13 @@ export default {
     name: 'ClientCartIndexImageComponent',
     props: {
         value: String,
-    }
+        routes: Object,
+        cart: Object,
+        product: Object,
+    },
+    emits: [
+        'change-cart',
+    ]
 }
 </script>
 

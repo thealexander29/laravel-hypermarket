@@ -10,11 +10,15 @@
             </tr>
             </thead>
             <tbody class="bg-white dark:bg-slate-800">
-                <tr v-for="cart in cartsData">
+                <tr v-for="(cart, index) in cartsModel">
                     <template v-for="column in columns">
                         <td :class="defaultColumnClass">
                             <component :is="column.component"
                                        :value="cart[column.key]"
+                                       :routes="routes"
+                                       :cart="cart"
+                                       :product="cart.product"
+                                       @change-cart="(updatedCart) => setCart(updatedCart, index)"
                             ></component>
                         </td>
                     </template>
@@ -29,6 +33,7 @@
 import ClientCartIndexImageComponent from "@/Components/Client/Cart/Index/Image.vue";
 import ClientCartIndexProductComponent from "@/Components/Client/Cart/Index/Product.vue";
 import ClientCartIndexTextComponent from "@/Components/Client/Cart/Index/Text.vue";
+import ClientCartIndexQuantityComponent from "@/Components/Client/Cart/Index/Quantity.vue";
 
 export default {
     name: 'ClientCartIndexComponent',
@@ -36,13 +41,20 @@ export default {
         ClientCartIndexImageComponent,
         ClientCartIndexProductComponent,
         ClientCartIndexTextComponent,
+        ClientCartIndexQuantityComponent,
     },
     props: {
         carts: Array,
     },
     data() {
         return {
-            cartsData: this.carts,
+            routes: {
+                carts: {
+                    store: 'client.carts.store',
+                    update: 'client.carts.update',
+                },
+            },
+            cartsModel: this.carts,
             defaultColumnTitleClass: 'border-b dark:border-slate-600 font-medium p-4 pb-3'
                 + ' text-slate-400 dark:text-slate-200 text-center',
             defaultColumnClass: 'border-b border-slate-100 dark:border-slate-700 p-4'
@@ -69,8 +81,8 @@ export default {
                 {
                     key: 'quantity',
                     title: 'Количество',
-                    type: 'text',
-                    component: 'ClientCartIndexTextComponent',
+                    type: 'quantity',
+                    component: 'ClientCartIndexQuantityComponent',
                 },
                 {
                     key: 'total_sum',
@@ -80,6 +92,11 @@ export default {
                 },
             ],
         }
+    },
+    methods: {
+        setCart(cart, index) {
+            this.cartsModel[index] = cart;
+        },
     }
 }
 </script>

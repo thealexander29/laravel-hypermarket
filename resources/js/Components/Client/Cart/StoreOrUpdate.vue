@@ -72,7 +72,9 @@ export default {
             if (this.cartId === null) {
                 return;
             }
-            axios.patch(route(this.routes.carts.update, this.cartId), this.cart)
+            axios.patch(route(this.routes.carts.update, this.cartId), {
+                quantity: this.cart.quantity,
+            })
             .then(result => {
                 console.log(result);
             })

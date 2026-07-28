@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Client;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Client\Cart\StoreRequest;
+use App\Http\Requests\Client\Cart\UpdateRequest;
 use App\Http\Resources\Cart\CartResource;
 use App\Http\Resources\Cart\CartWithProductResource;
 use App\Models\Cart;
@@ -29,7 +30,7 @@ class CartController extends Controller
             : $this->sendErrorResponse(self::HTTP_STATUS_BAD_REQUEST);
     }
 
-    public function update(Cart $cart, StoreRequest $request): JsonResponse
+    public function update(Cart $cart, UpdateRequest $request): JsonResponse
     {
         $data = $request->validated();
         $cart = CartService::update($cart, $data);

@@ -7,7 +7,13 @@ export default {
     name: 'ClientCartIndexTextComponent',
     props: {
         value: String|Number,
-    }
+        routes: Object,
+        cart: Object,
+        product: Object,
+    },
+    emits: [
+        'change-cart',
+    ]
 }
 </script>
 
