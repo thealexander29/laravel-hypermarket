@@ -63,6 +63,9 @@ export default {
                     update: 'client.carts.update',
                     destroy: 'client.carts.destroy',
                 },
+                products: {
+                    show: 'client.products.show',
+                },
             },
             cartsModel: this.carts,
             defaultColumnTitleClass: 'border-b dark:border-slate-600 font-medium p-4 pb-3'
