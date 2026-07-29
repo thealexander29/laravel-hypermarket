@@ -1,6 +1,6 @@
 <template>
     <div>
-        <div v-if="cartId" class="flex justify-center">
+        <div v-if="cart.id" class="flex justify-center">
             <div @click.prevent="minusQuantity"
                  class="inline-block px-4 py-2 bg-indigo-800 border border-indigo-900 text-white cursor-pointer"
             >
@@ -37,10 +37,10 @@ export default {
     data() {
         return {
             cart: {
+                id: this.product.cart?.id ?? null,
                 product_id: this.product.id,
-                quantity: 1,
+                quantity: this.product.cart?.quantity ?? 1,
             },
-            cartId: null,
         }
     },
     methods: {
@@ -48,7 +48,7 @@ export default {
             axios.post(route(this.routes.carts.store), this.cart)
             .then(result => {
                 console.log(result);
-                this.cartId = result.data.data.id;
+                this.cart = result.data.data;
             })
             .catch(error => {
                 console.log(error.response);
@@ -69,10 +69,10 @@ export default {
             this.updateCart();
         },
         updateCart() {
-            if (this.cartId === null) {
+            if (this.cart?.id === null) {
                 return;
             }
-            axios.patch(route(this.routes.carts.update, this.cartId), {
+            axios.patch(route(this.routes.carts.update, this.cart.id), {
                 quantity: this.cart.quantity,
             })
             .then(result => {

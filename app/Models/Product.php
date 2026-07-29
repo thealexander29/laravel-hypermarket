@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Collection;
 
 #[ObservedBy(ProductObserver::class)]
@@ -91,5 +92,10 @@ class Product extends Model
             ->whereNot('parent_id', $this->parent_id)
             ->distinct('parent_id')
             ->get();
+    }
+
+    public function cart(): HasOne
+    {
+        return $this->hasOne(Cart::class)->where('user_id', auth()->user()->id);
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Product;
 
+use App\Http\Resources\Cart\CartResource;
 use App\Http\Resources\Image\ImageResource;
 use App\Http\Resources\Parameter\ParameterWithPivotValueResource;
 use Illuminate\Http\Request;
@@ -16,6 +17,7 @@ class ProductResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $cart = $this->cart;
         return [
             'id'                => $this->id,
             'title'             => $this->title,
@@ -32,6 +34,7 @@ class ProductResource extends JsonResource
             'images'            => ImageResource::collection($this->images)->resolve(),
             'preview_image_url' => $this->preview_image_url,
             'parameters'        => ParameterWithPivotValueResource::collection($this->parameters)->resolve(),
+            'cart'              => $cart ? CartResource::make($cart)->resolve() : null,
         ];
     }
 }

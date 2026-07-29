@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Product;
 
+use App\Http\Resources\Cart\CartResource;
 use App\Http\Resources\Image\ImageResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -15,6 +16,7 @@ class ProductWithGroupedParameterResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $cart = $this->cart;
         return [
             'id'                => $this->id,
             'title'             => $this->title,
@@ -32,6 +34,7 @@ class ProductWithGroupedParameterResource extends JsonResource
             'images'            => ImageResource::collection($this->images)->resolve(),
             'preview_image_url' => $this->preview_image_url,
             'parameters'        => $this->grouped_parameters,
+            'cart'              => $cart ? CartResource::make($cart)->resolve() : null,
         ];
     }
 }
