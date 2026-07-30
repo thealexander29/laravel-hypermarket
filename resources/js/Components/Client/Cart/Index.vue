@@ -112,6 +112,7 @@ export default {
         },
         destroyCart(cart) {
             this.cartsModel = this.cartsModel.filter(currentCart => currentCart.id !== cart.id);
+            this.$page.props.auth.user.carts_total_sum = this.$page.props.auth.user.carts_total_sum - cart.total_sum;
         }
     }
 }
