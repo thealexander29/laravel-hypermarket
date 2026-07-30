@@ -30,10 +30,11 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $user = $request->user();
         return [
             ...parent::share($request),
             'auth' => [
-                'user' => UserResource::make($request->user())->resolve(),
+                'user' => $user ? UserResource::make($user)->resolve() : null,
             ],
         ];
     }
