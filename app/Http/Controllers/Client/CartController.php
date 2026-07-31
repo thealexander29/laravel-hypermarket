@@ -26,7 +26,7 @@ class CartController extends Controller
         $data = $request->validated();
         $cart = CartService::store($data);
         return $cart
-            ? $this->sendSuccessResponse(data: CartResource::make($cart)->resolve())
+            ? $this->sendSuccessResponse(data: CartWithProductResource::make($cart)->resolve())
             : $this->sendErrorResponse(self::HTTP_STATUS_BAD_REQUEST);
     }
 

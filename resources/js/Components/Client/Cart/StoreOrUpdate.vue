@@ -49,6 +49,7 @@ export default {
             .then(result => {
                 console.log(result);
                 this.cart = result.data.data;
+                this.$page.props.auth.user.carts_total_sum = this.cart.carts_total_sum;
             })
             .catch(error => {
                 console.log(error.response);

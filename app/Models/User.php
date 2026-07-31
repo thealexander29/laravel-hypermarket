@@ -45,7 +45,7 @@ class User extends Authenticatable
 
     public function carts(): HasMany
     {
-        return $this->hasMany(Cart::class, 'user_id', 'id');
+        return $this->hasMany(Cart::class, 'user_id', 'id')->whereNull('order_id');
     }
 
     public function getCartsTotalSumAttribute(): int
