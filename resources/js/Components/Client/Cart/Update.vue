@@ -6,7 +6,7 @@
             <span>-</span>
         </div>
         <input v-model="cartModel.quantity"
-               class="p-2 border border-gray-200 w-1/4"
+               class="p-2 border border-gray-200 w-full"
                type="number"
                disabled
                min="1"
@@ -22,9 +22,8 @@
 
 <script>
 export default {
-    name: 'ClientCartIndexQuantityComponent',
+    name: 'ClientCartUpdateComponent',
     props: {
-        value: Number,
         routes: Object,
         cart: Object,
         product: Object,

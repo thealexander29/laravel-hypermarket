@@ -26,7 +26,7 @@
                         <div class="flex items-center justify-center">
                             <ClientCartButtonsDestroyComponent :routes="routes"
                                                                :cart="cart"
-                                                               @destroy-cart="(deletedCart, result) => destroyCart(deletedCart, result)"
+                                                               @destroy-cart="(deletedCart) => destroyCart(deletedCart)"
                             ></ClientCartButtonsDestroyComponent>
                         </div>
                     </td>
@@ -40,7 +40,7 @@
 import ClientCartIndexImageComponent from "@/Components/Client/Cart/Index/Image.vue";
 import ClientCartIndexProductComponent from "@/Components/Client/Cart/Index/Product.vue";
 import ClientCartIndexTextComponent from "@/Components/Client/Cart/Index/Text.vue";
-import ClientCartIndexQuantityComponent from "@/Components/Client/Cart/Index/Quantity.vue";
+import ClientCartUpdateComponent from "@/Components/Client/Cart/Update.vue";
 import ClientCartButtonsDestroyComponent from "@/Components/Client/Cart/Buttons/Destroy.vue";
 
 export default {
@@ -50,7 +50,7 @@ export default {
         ClientCartIndexImageComponent,
         ClientCartIndexProductComponent,
         ClientCartIndexTextComponent,
-        ClientCartIndexQuantityComponent,
+        ClientCartUpdateComponent,
     },
     props: {
         carts: Array,
@@ -95,7 +95,7 @@ export default {
                     key: 'quantity',
                     title: 'Количество',
                     type: 'quantity',
-                    component: 'ClientCartIndexQuantityComponent',
+                    component: 'ClientCartUpdateComponent',
                 },
                 {
                     key: 'total_sum',
@@ -110,9 +110,8 @@ export default {
         setCart(cart, index) {
             this.cartsModel[index] = cart;
         },
-        destroyCart(cart, result) {
+        destroyCart(cart) {
             this.cartsModel = this.cartsModel.filter(currentCart => currentCart.id !== cart.id);
-            this.$page.props.auth.user = result.data.data.user;
         }
     }
 }

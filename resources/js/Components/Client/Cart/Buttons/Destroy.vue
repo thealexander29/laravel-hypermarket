@@ -29,6 +29,7 @@ export default {
             axios.delete(route(this.routes.carts.destroy, this.cart.id))
             .then(result => {
                 console.log(result);
+                this.$page.props.auth.user = result.data.data.user;
                 this.$emit('destroy-cart', this.cart, result);
             });
         }
