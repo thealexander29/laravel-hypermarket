@@ -29,7 +29,7 @@ export default {
             axios.delete(route(this.routes.carts.destroy, this.cart.id))
             .then(result => {
                 console.log(result);
-                this.$emit('destroy-cart', this.cart);
+                this.$emit('destroy-cart', this.cart, result);
             });
         }
     }

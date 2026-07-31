@@ -26,7 +26,7 @@
                         <div class="flex items-center justify-center">
                             <ClientCartButtonsDestroyComponent :routes="routes"
                                                                :cart="cart"
-                                                               @destroy-cart="(deletedCart) => destroyCart(deletedCart)"
+                                                               @destroy-cart="(deletedCart, result) => destroyCart(deletedCart, result)"
                             ></ClientCartButtonsDestroyComponent>
                         </div>
                     </td>
@@ -110,9 +110,9 @@ export default {
         setCart(cart, index) {
             this.cartsModel[index] = cart;
         },
-        destroyCart(cart) {
+        destroyCart(cart, result) {
             this.cartsModel = this.cartsModel.filter(currentCart => currentCart.id !== cart.id);
-            this.$page.props.auth.user.carts_total_sum = this.$page.props.auth.user.carts_total_sum - cart.total_sum;
+            this.$page.props.auth.user = result.data.data.user;
         }
     }
 }

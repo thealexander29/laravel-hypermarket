@@ -58,8 +58,8 @@ export default {
             })
             .then(result => {
                 console.log(result);
-                this.cartModel = result.data.data;
-                this.$page.props.auth.user.carts_total_sum = this.cartModel.carts_total_sum;
+                this.cartModel = result.data.data.cart;
+                this.$page.props.auth.user = result.data.data.user;
                 this.$emit('change-cart', this.cartModel);
             })
             .catch(error => {

@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Client;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Client\Cart\StoreRequest;
 use App\Http\Requests\Client\Cart\UpdateRequest;
-use App\Http\Resources\Cart\CartResource;
 use App\Http\Resources\Cart\CartWithProductResource;
+use App\Http\Resources\User\UserResource;
 use App\Models\Cart;
 use App\Services\CartService;
 use Illuminate\Http\JsonResponse;
@@ -26,7 +26,7 @@ class CartController extends Controller
         $data = $request->validated();
         $cart = CartService::store($data);
         return $cart
-            ? $this->sendSuccessResponse(data: CartWithProductResource::make($cart)->resolve())
+            ? $this->sendSuccessResponse(data: $this->makeSuccessResponse($cart))
             : $this->sendErrorResponse(self::HTTP_STATUS_BAD_REQUEST);
     }
 
@@ -35,7 +35,7 @@ class CartController extends Controller
         $data = $request->validated();
         $cart = CartService::update($cart, $data);
         return $cart
-            ? $this->sendSuccessResponse(data: CartWithProductResource::make($cart)->resolve())
+            ? $this->sendSuccessResponse(data: $this->makeSuccessResponse($cart))
             : $this->sendErrorResponse(self::HTTP_STATUS_BAD_REQUEST);
     }
 
@@ -43,7 +43,15 @@ class CartController extends Controller
     {
         $result = CartService::delete($cart);
         return $result
-            ? $this->sendSuccessResponse()
+            ? $this->sendSuccessResponse(data: $this->makeSuccessResponse())
             : $this->sendErrorResponse(self::HTTP_STATUS_BAD_REQUEST);
+    }
+
+    private function makeSuccessResponse(?Cart $cart = null): array
+    {
+        return [
+            'cart' => $cart ? CartWithProductResource::make($cart)->resolve() : null,
+            'user' => UserResource::make(auth()->user()->refresh())->resolve(),
+        ];
     }
 }

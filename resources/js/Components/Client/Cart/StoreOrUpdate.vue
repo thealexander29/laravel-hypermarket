@@ -48,8 +48,8 @@ export default {
             axios.post(route(this.routes.carts.store), this.cart)
             .then(result => {
                 console.log(result);
-                this.cart = result.data.data;
-                this.$page.props.auth.user.carts_total_sum = this.cart.carts_total_sum;
+                this.cart = result.data.data.cart;
+                this.$page.props.auth.user = result.data.data.user;
             })
             .catch(error => {
                 console.log(error.response);
@@ -78,7 +78,7 @@ export default {
             })
             .then(result => {
                 console.log(result);
-                this.$page.props.auth.user.carts_total_sum = result.data.data.carts_total_sum;
+                this.$page.props.auth.user = result.data.data.user;
             })
             .catch(error => {
                 console.log(error.response);

@@ -22,7 +22,6 @@ class CartWithProductResource extends JsonResource
             'product_image_url' => $this->product_image_url,
             'quantity'          => $this->quantity,
             'total_sum'         => $this->total_sum,
-            'carts_total_sum'   => auth()->user()->refresh()->carts_total_sum,
         ];
     }
 }
