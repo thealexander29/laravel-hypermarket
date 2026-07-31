@@ -11,7 +11,6 @@ export default {
         Link
     },
     props: {
-        value: Object,
         routes: Object,
         cart: Object,
         product: Object,

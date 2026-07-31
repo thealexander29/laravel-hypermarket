@@ -37,11 +37,11 @@
 </template>
 
 <script>
+import ClientCartButtonsDestroyComponent from "@/Components/Client/Cart/Buttons/Destroy.vue";
 import ClientCartIndexImageComponent from "@/Components/Client/Cart/Index/Image.vue";
 import ClientCartIndexProductComponent from "@/Components/Client/Cart/Index/Product.vue";
 import ClientCartIndexTextComponent from "@/Components/Client/Cart/Index/Text.vue";
 import ClientCartUpdateComponent from "@/Components/Client/Cart/Update.vue";
-import ClientCartButtonsDestroyComponent from "@/Components/Client/Cart/Buttons/Destroy.vue";
 
 export default {
     name: 'ClientCartIndexComponent',
