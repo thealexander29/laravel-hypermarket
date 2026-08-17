@@ -52,4 +52,9 @@ class User extends Authenticatable
     {
         return $this->carts->sum('total_sum');
     }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class, 'user_id', 'id');
+    }
 }
