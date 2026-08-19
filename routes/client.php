@@ -13,4 +13,5 @@ Route::name('client.')->middleware('auth')->group(function () {
     Route::get('categories/{category}', [CategoryController::class, 'show'])->name('categories.show');
     Route::resource('carts', CartController::class);
     Route::post('orders', [OrderController::class, 'store'])->name('orders.store');
+    Route::get('orders/{order}/transactions/create', [OrderController::class, 'createTransaction'])->name('orders.transactions.create');
 });
