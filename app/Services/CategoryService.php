@@ -4,7 +4,7 @@ namespace App\Services;
 
 use App\Models\Category;
 use Exception;
-use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 class CategoryService
@@ -62,11 +62,9 @@ class CategoryService
 
     public static function getTree(Category $category): Collection
     {
-        $tree = collect([
-            $category,
-        ]);
-        $categoryChildren = Category::query()->where('parent_id', $category->id)->get();
-        foreach ($categoryChildren as $categoryChild) {
+        $tree = Category::query()->hydrate([]);
+        $tree->push($category);
+        foreach ($category->children as $categoryChild) {
             $tree = $tree->merge(self::getTree($categoryChild));
         }
         return $tree;
@@ -75,10 +73,9 @@ class CategoryService
     public static function getBreadcrumbs(Category $category, bool $withCurrentCategory = false): Collection
     {
         if (empty($category->parent_id)) {
-            return collect();
+            return Category::query()->hydrate([]);
         }
-        $parentCategory = Category::query()->find($category->parent_id);
-        $breadcrumbs = self::getBreadcrumbs($parentCategory)->push($parentCategory);
+        $breadcrumbs = self::getBreadcrumbs($category->parent)->push($category->parent);
         if ($withCurrentCategory) {
             $breadcrumbs->push($category);
         }

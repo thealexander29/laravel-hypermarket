@@ -58,14 +58,15 @@ class ParameterService
     public static function indexByCategories(Collection $categories): Collection
     {
         $allParameterProducts = collect();
-        $categories->pluck('parameterProducts')->each(
+        $categories->load('parameterProducts')->pluck('parameterProducts')->each(
             function (Collection $parameterProducts) use ($allParameterProducts) {
                 $parameterProducts->each(function ($parameterProduct) use ($allParameterProducts) {
                     $allParameterProducts->push($parameterProduct);
                 });
             }
         );
-        $parameters = Parameter::query()->whereIn('id', $allParameterProducts->pluck('parameter_id'))->get();
+        $allParameterIds = $allParameterProducts->pluck('parameter_id')->unique();
+        $parameters = Parameter::query()->whereIn('id', $allParameterIds)->get();
         $allParameterProducts = $allParameterProducts->groupBy('parameter_id');
         foreach ($parameters as $parameter) {
             if (empty($allParameterProducts[$parameter->id])) {

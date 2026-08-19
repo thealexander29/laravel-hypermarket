@@ -4,7 +4,7 @@ namespace App\Services;
 
 use App\Models\Product;
 use Exception;
-use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 class ProductService

@@ -20,7 +20,7 @@ class CategoryController extends Controller
      */
     public function index(): Response|ResponseFactory
     {
-        $categoryCollection = Category::all();
+        $categoryCollection = Category::query()->without(['parent', 'children'])->get();
         $categories = CategoryResource::collection($categoryCollection)->resolve();
         return inertia('Admin/Category/Index', compact('categories'));
     }
@@ -30,7 +30,8 @@ class CategoryController extends Controller
      */
     public function create(): Response|ResponseFactory
     {
-        $categories = CategoryResource::collection(Category::all())->resolve();
+        $categoryCollection = Category::query()->without(['parent', 'children'])->get();
+        $categories = CategoryResource::collection($categoryCollection)->resolve();
         return inertia('Admin/Category/Create', compact('categories'));
     }
 
@@ -60,7 +61,8 @@ class CategoryController extends Controller
      */
     public function edit(Category $category): Response|ResponseFactory
     {
-        $categories = CategoryResource::collection(Category::all()->except($category->id))->resolve();
+        $categoryCollection = Category::query()->without(['parent', 'children'])->get();
+        $categories = CategoryResource::collection($categoryCollection->except($category->id))->resolve();
         $category = CategoryResource::make($category)->resolve();
         return inertia('Admin/Category/Edit', compact('category', 'categories'));
     }

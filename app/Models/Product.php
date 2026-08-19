@@ -51,17 +51,20 @@ class Product extends Model
 
     public function getHasChildrenAttribute(): bool
     {
-        return $this->children()->exists();
+        return $this->children->contains('id', $this->id);
     }
 
     public function getPreviewImageUrlAttribute(): string
     {
-        return $this->images()->first()->url ?? '/storage/no_image.jpg';
+        return $this->images->first()->url ?? '/storage/no_image.jpg';
     }
 
     public function scopeByCategories(Builder $builder, Collection $categories): Builder
     {
-        return $builder->whereIn('category_id', $categories->pluck('id'))->whereNotNull('parent_id');
+        return $builder
+            ->whereIn('category_id', $categories->pluck('id'))
+            ->whereNotNull('parent_id')
+            ->with(['cart', 'images', 'parameters', 'children']);
     }
 
     public function parameterProducts(): HasMany
