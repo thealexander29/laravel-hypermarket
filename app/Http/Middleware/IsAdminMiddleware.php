@@ -16,11 +16,11 @@ class IsAdminMiddleware
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (auth()->user()->is_admin) {
-            return $next($request);
+        if (auth()->user()->is_admin === false) {
+            return response([
+                'message' => 'Forbidden',
+            ], HttpResponse::HTTP_FORBIDDEN);
         }
-        return response([
-            'message' => 'Forbidden',
-        ], HttpResponse::HTTP_FORBIDDEN);
+        return $next($request);
     }
 }

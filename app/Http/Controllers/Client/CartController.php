@@ -10,6 +10,7 @@ use App\Http\Resources\User\UserResource;
 use App\Models\Cart;
 use App\Services\CartService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Response as HttpResponse;
 use Inertia\Response;
 use Inertia\ResponseFactory;
 
@@ -27,7 +28,7 @@ class CartController extends Controller
         $cart = CartService::store($data);
         return $cart
             ? $this->sendSuccessResponse(data: $this->makeSuccessResponse($cart))
-            : $this->sendErrorResponse(self::HTTP_STATUS_BAD_REQUEST);
+            : $this->sendErrorResponse(HttpResponse::HTTP_BAD_REQUEST);
     }
 
     public function update(Cart $cart, UpdateRequest $request): JsonResponse
@@ -36,7 +37,7 @@ class CartController extends Controller
         $cart = CartService::update($cart, $data);
         return $cart
             ? $this->sendSuccessResponse(data: $this->makeSuccessResponse($cart))
-            : $this->sendErrorResponse(self::HTTP_STATUS_BAD_REQUEST);
+            : $this->sendErrorResponse(HttpResponse::HTTP_BAD_REQUEST);
     }
 
     public function destroy(Cart $cart): JsonResponse
@@ -44,7 +45,7 @@ class CartController extends Controller
         $result = CartService::delete($cart);
         return $result
             ? $this->sendSuccessResponse(data: $this->makeSuccessResponse())
-            : $this->sendErrorResponse(self::HTTP_STATUS_BAD_REQUEST);
+            : $this->sendErrorResponse(HttpResponse::HTTP_BAD_REQUEST);
     }
 
     private function makeSuccessResponse(?Cart $cart = null): array

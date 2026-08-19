@@ -9,6 +9,7 @@ use App\Http\Requests\Admin\Parameter\UpdateRequest;
 use App\Http\Resources\Parameter\ParameterResource;
 use App\Models\Parameter;
 use App\Services\ParameterService;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Http\JsonResponse;
 use Inertia\Response;
 use Inertia\ResponseFactory;
@@ -43,7 +44,7 @@ class ParameterController extends Controller
         $parameter = ParameterService::store($data);
         return $parameter
             ? $this->sendSuccessResponse(data: ParameterResource::make($parameter)->resolve())
-            : $this->sendErrorResponse(self::HTTP_STATUS_BAD_REQUEST);
+            : $this->sendErrorResponse(HttpResponse::HTTP_BAD_REQUEST);
     }
 
     /**
@@ -74,7 +75,7 @@ class ParameterController extends Controller
         $parameter = ParameterService::update($parameter, $data);
         return $parameter
             ? $this->sendSuccessResponse(data: ParameterResource::make($parameter)->resolve())
-            : $this->sendErrorResponse(self::HTTP_STATUS_BAD_REQUEST);
+            : $this->sendErrorResponse(HttpResponse::HTTP_BAD_REQUEST);
     }
 
     /**
@@ -85,6 +86,6 @@ class ParameterController extends Controller
         $result = ParameterService::delete($parameter);
         return $result
             ? $this->sendSuccessResponse()
-            : $this->sendErrorResponse(self::HTTP_STATUS_BAD_REQUEST);
+            : $this->sendErrorResponse(HttpResponse::HTTP_BAD_REQUEST);
     }
 }

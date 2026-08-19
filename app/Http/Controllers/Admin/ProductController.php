@@ -17,6 +17,7 @@ use App\Models\ProductGroup;
 use App\Services\ProductService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response as HttpResponse;
 use Inertia\Response;
 use Inertia\ResponseFactory;
 
@@ -63,7 +64,7 @@ class ProductController extends Controller
         $product = ProductService::store($data);
         return $product
             ? $this->sendSuccessResponse(data: ProductFormResource::make($product)->resolve())
-            : $this->sendErrorResponse(self::HTTP_STATUS_BAD_REQUEST);
+            : $this->sendErrorResponse(HttpResponse::HTTP_BAD_REQUEST);
     }
 
     /**
@@ -101,7 +102,7 @@ class ProductController extends Controller
         $product = ProductService::update($product, $data);
         return $product
             ? $this->sendSuccessResponse(data: ProductFormResource::make($product)->resolve())
-            : $this->sendErrorResponse(self::HTTP_STATUS_BAD_REQUEST);
+            : $this->sendErrorResponse(HttpResponse::HTTP_BAD_REQUEST);
     }
 
     /**
@@ -112,7 +113,7 @@ class ProductController extends Controller
         $result = ProductService::delete($product);
         return $result
             ? $this->sendSuccessResponse()
-            : $this->sendErrorResponse(self::HTTP_STATUS_BAD_REQUEST);
+            : $this->sendErrorResponse(HttpResponse::HTTP_BAD_REQUEST);
     }
 
     /**
@@ -123,6 +124,6 @@ class ProductController extends Controller
         $cloneProduct = ProductService::replicate($product);
         return $cloneProduct
             ? to_route('admin.products.edit', $cloneProduct->id)
-            : $this->sendErrorResponse(self::HTTP_STATUS_INTERNAL_SERVER_ERROR);
+            : $this->sendErrorResponse(HttpResponse::HTTP_INTERNAL_SERVER_ERROR);
     }
 }

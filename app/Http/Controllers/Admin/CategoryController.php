@@ -9,6 +9,7 @@ use App\Http\Resources\Category\CategoryResource;
 use App\Models\Category;
 use App\Services\CategoryService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Response as HttpResponse;
 use Inertia\Response;
 use Inertia\ResponseFactory;
 
@@ -42,7 +43,7 @@ class CategoryController extends Controller
         $category = CategoryService::store($data);
         return $category
             ? $this->sendSuccessResponse(data: CategoryResource::make($category)->resolve())
-            : $this->sendErrorResponse(self::HTTP_STATUS_BAD_REQUEST);
+            : $this->sendErrorResponse(HttpResponse::HTTP_BAD_REQUEST);
     }
 
     /**
@@ -73,7 +74,7 @@ class CategoryController extends Controller
         $category = CategoryService::update($category, $data);
         return $category
             ? $this->sendSuccessResponse(data: CategoryResource::make($category)->resolve())
-            : $this->sendErrorResponse(self::HTTP_STATUS_BAD_REQUEST);
+            : $this->sendErrorResponse(HttpResponse::HTTP_BAD_REQUEST);
     }
 
     /**
@@ -84,6 +85,6 @@ class CategoryController extends Controller
         $result = CategoryService::delete($category);
         return $result
             ? $this->sendSuccessResponse()
-            : $this->sendErrorResponse(self::HTTP_STATUS_BAD_REQUEST);
+            : $this->sendErrorResponse(HttpResponse::HTTP_BAD_REQUEST);
     }
 }

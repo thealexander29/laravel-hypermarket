@@ -4,6 +4,7 @@ use App\Http\Controllers\Client\CartController;
 use App\Http\Controllers\Client\CategoryController;
 use App\Http\Controllers\Client\OrderController;
 use App\Http\Controllers\Client\ProductController;
+use App\Http\Middleware\IsPersonalOrderMiddleware;
 use Illuminate\Support\Facades\Route;
 
 Route::name('client.')->middleware('auth')->group(function () {
@@ -13,5 +14,7 @@ Route::name('client.')->middleware('auth')->group(function () {
     Route::get('categories/{category}', [CategoryController::class, 'show'])->name('categories.show');
     Route::resource('carts', CartController::class);
     Route::post('orders', [OrderController::class, 'store'])->name('orders.store');
-    Route::get('orders/{order}/transactions/create', [OrderController::class, 'createTransaction'])->name('orders.transactions.create');
+    Route::group(['middleware' => IsPersonalOrderMiddleware::class], function () {
+        Route::get('orders/{order}/transactions/create', [OrderController::class, 'createTransaction'])->name('orders.transactions.create');
+    });
 });

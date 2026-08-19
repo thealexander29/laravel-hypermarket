@@ -9,6 +9,7 @@ use App\Http\Resources\ProductGroup\ProductGroupResource;
 use App\Models\ProductGroup;
 use App\Services\ProductGroupService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Response as HttpResponse;
 use Inertia\Response;
 use Inertia\ResponseFactory;
 
@@ -41,7 +42,7 @@ class ProductGroupController extends Controller
         $productGroup = ProductGroupService::store($data);
         return $productGroup
             ? $this->sendSuccessResponse(data: ProductGroupResource::make($productGroup)->resolve())
-            : $this->sendErrorResponse(self::HTTP_STATUS_BAD_REQUEST);
+            : $this->sendErrorResponse(HttpResponse::HTTP_BAD_REQUEST);
     }
 
     /**
@@ -71,7 +72,7 @@ class ProductGroupController extends Controller
         $productGroup = ProductGroupService::update($productGroup, $data);
         return $productGroup
             ? $this->sendSuccessResponse(data: ProductGroupResource::make($productGroup)->resolve())
-            : $this->sendErrorResponse(self::HTTP_STATUS_BAD_REQUEST);
+            : $this->sendErrorResponse(HttpResponse::HTTP_BAD_REQUEST);
     }
 
     /**
@@ -82,6 +83,6 @@ class ProductGroupController extends Controller
         $result = ProductGroupService::delete($productGroup);
         return $result
             ? $this->sendSuccessResponse()
-            : $this->sendErrorResponse(self::HTTP_STATUS_BAD_REQUEST);
+            : $this->sendErrorResponse(HttpResponse::HTTP_BAD_REQUEST);
     }
 }
