@@ -28,7 +28,7 @@ class ProductWithGroupedParameterResource extends JsonResource
             'quantity'          => $this->quantity,
             'category_id'       => $this->category_id,
             'product_group_id'  => $this->product_group_id,
-            'group_products'    => ProductResource::collection($this->groupProducts)->resolve(),
+            'group_products'    => ProductResource::collection($this->group_products)->resolve(),
             'parent_id'         => $this->parent_id,
             'has_children'      => $this->has_children,
             'images'            => ImageResource::collection($this->images)->resolve(),

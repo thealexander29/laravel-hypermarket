@@ -10,13 +10,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Collection;
 
 #[ObservedBy(ProductObserver::class)]
 class Product extends Model
 {
     use HasFilter;
+    protected $with = ['images', 'parameters', 'parent', 'children'];
 
     public function category(): BelongsTo
     {
@@ -35,7 +35,7 @@ class Product extends Model
 
     public function parent(): BelongsTo
     {
-        return $this->belongsTo(self::class, 'parent_id', 'id');
+        return $this->belongsTo(self::class, 'parent_id', 'id')->without('children');
     }
 
     public function siblingProducts(): HasMany
@@ -46,7 +46,7 @@ class Product extends Model
 
     public function children(): HasMany
     {
-        return $this->hasMany(Product::class, 'parent_id', 'id');
+        return $this->hasMany(Product::class, 'parent_id', 'id')->without('parent');
     }
 
     public function getHasChildrenAttribute(): bool
@@ -63,8 +63,7 @@ class Product extends Model
     {
         return $builder
             ->whereIn('category_id', $categories->pluck('id'))
-            ->whereNotNull('parent_id')
-            ->with(['cart', 'images', 'parameters', 'children']);
+            ->whereNotNull('parent_id');
     }
 
     public function parameterProducts(): HasMany
@@ -97,10 +96,8 @@ class Product extends Model
             ->get();
     }
 
-    public function cart(): HasOne
+    public function getCartAttribute(): ?Cart
     {
-        return $this->hasOne(Cart::class)
-            ->where('user_id', auth()->user()->id)
-            ->whereNull('order_id');
+        return auth()->user()->carts->where('product_id', $this->id)->first();
     }
 }
