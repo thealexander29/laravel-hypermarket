@@ -7,6 +7,7 @@ use App\Http\Requests\Client\Category\ShowRequest;
 use App\Http\Resources\Category\CategoryResource;
 use App\Http\Resources\Parameter\ParameterWithValuesResource;
 use App\Http\Resources\Product\ProductResource;
+use App\Mappers\Client\CategoryMapper;
 use App\Models\Category;
 use App\Services\CategoryService;
 use App\Services\ParameterService;
@@ -25,21 +26,9 @@ class CategoryController extends Controller
     public function show(Category $category, ShowRequest $request): array|ResponseFactory|Response
     {
         $data = $request->validated();
-        $categoryTree = CategoryService::getTree($category);
-        $products = ProductResource::collection(ProductService::indexByCategories($categoryTree, $data))->resolve();
         if ($request->wantsJson()) {
-            return $products;
+            return CategoryMapper::showAsJson($category, $data);
         }
-        $parameters = ParameterWithValuesResource::collection(ParameterService::indexByCategories($categoryTree))->resolve();
-        $breadcrumbs = CategoryResource::collection(CategoryService::getBreadcrumbs($category))->resolve();
-        $categoryChildren = CategoryResource::collection($category->children)->resolve();
-        $category = CategoryResource::make($category)->resolve();
-        return inertia('Client/Category/Show', compact(
-            'breadcrumbs',
-            'category',
-            'categoryChildren',
-            'parameters',
-            'products',
-        ));
+        return inertia('Client/Category/Show', CategoryMapper::show($category, $data));
     }
 }
