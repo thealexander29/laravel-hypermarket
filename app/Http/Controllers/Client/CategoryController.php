@@ -5,13 +5,9 @@ namespace App\Http\Controllers\Client;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Client\Category\ShowRequest;
 use App\Http\Resources\Category\CategoryResource;
-use App\Http\Resources\Parameter\ParameterWithValuesResource;
-use App\Http\Resources\Product\ProductResource;
 use App\Mappers\Client\CategoryMapper;
 use App\Models\Category;
 use App\Services\CategoryService;
-use App\Services\ParameterService;
-use App\Services\ProductService;
 use Inertia\Response;
 use Inertia\ResponseFactory;
 

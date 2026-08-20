@@ -10,6 +10,7 @@ use App\Http\Resources\Parameter\ParameterResource;
 use App\Http\Resources\Product\ProductFormResource;
 use App\Http\Resources\Product\ProductResource;
 use App\Http\Resources\ProductGroup\ProductGroupResource;
+use App\Mappers\Admin\ProductMapper;
 use App\Models\Category;
 use App\Models\Parameter;
 use App\Models\Product;
@@ -45,14 +46,8 @@ class ProductController extends Controller
      */
     public function create(): Response|ResponseFactory
     {
-        $categories = CategoryResource::collection(Category::all())->resolve();
-        $productGroups = ProductGroupResource::collection(ProductGroup::all())->resolve();
-        $parameters = ParameterResource::collection(Parameter::all())->resolve();
-        return inertia('Admin/Product/Create', compact(
-            'categories',
-            'productGroups',
-            'parameters',
-        ));
+
+        return inertia('Admin/Product/Create', ProductMapper::create());
     }
 
     /**
@@ -81,16 +76,7 @@ class ProductController extends Controller
      */
     public function edit(Product $product): Response|ResponseFactory
     {
-        $categories = CategoryResource::collection(Category::all())->resolve();
-        $productGroups = ProductGroupResource::collection(ProductGroup::all())->resolve();
-        $parameters = ParameterResource::collection(Parameter::all())->resolve();
-        $product = ProductResource::make($product)->resolve();
-        return inertia('Admin/Product/Edit', compact(
-            'product',
-            'categories',
-            'productGroups',
-            'parameters',
-        ));
+        return inertia('Admin/Product/Edit', ProductMapper::edit($product));
     }
 
     /**
