@@ -29,7 +29,7 @@ class ProductController extends Controller
      */
     public function index(): Response|ResponseFactory
     {
-        $productCollection = Product::query()->whereNull('parent_id')->without(['parent', 'children'])->get();
+        $productCollection = Product::query()->whereNull('parent_id')->without(['parent'])->get();
         $products = ProductResource::collection($productCollection)->resolve();
         return inertia('Admin/Product/Index', compact('products'));
     }

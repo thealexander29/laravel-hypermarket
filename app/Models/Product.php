@@ -51,7 +51,7 @@ class Product extends Model
 
     public function getHasChildrenAttribute(): bool
     {
-        return $this->children->contains('id', $this->id);
+        return $this->children->isNotEmpty();
     }
 
     public function getPreviewImageUrlAttribute(): string
