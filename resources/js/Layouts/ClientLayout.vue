@@ -2,7 +2,9 @@
     <section class="w-full p-4 border-b border-gray-100">
         <header class="w-3/4 mx-auto flex justify-between">
             <div>
-                <h1>Гипермаркет</h1>
+                <h1>
+                    <Link :href="route(routes.home.index)">Гипермаркет</Link>
+                </h1>
             </div>
             <div>
                 <Link :href="route(routes.cart.index)" class="flex">
@@ -18,7 +20,9 @@
         <slot/>
     </section>
     <section>
-        <footer></footer>
+        <footer class="w-3/4 mx-auto flex justify-between">
+            <div>ИНН: 744921755198</div>
+        </footer>
     </section>
 </template>
 
@@ -33,6 +37,9 @@ export default {
     data() {
         return {
             routes: {
+                home: {
+                    index: 'client.home.index',
+                },
                 cart: {
                     index: 'client.carts.index',
                 },
