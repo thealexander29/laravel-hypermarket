@@ -20,9 +20,7 @@
         <slot/>
     </section>
     <section>
-        <footer class="w-3/4 mx-auto flex justify-between">
-            <div>ИНН: 744921755198</div>
-        </footer>
+        <footer></footer>
     </section>
 </template>
 
