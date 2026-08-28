@@ -19,6 +19,7 @@ Route::name('client.')->group(function () {
         Route::post('orders', [OrderController::class, 'store'])->name('orders.store');
         Route::group(['middleware' => IsPersonalOrderMiddleware::class], function () {
             Route::get('orders/{order}/transactions/create', [OrderController::class, 'createTransaction'])->name('orders.transactions.create');
+            Route::post('orders/{order}/transactions', [OrderController::class, 'storeTransaction'])->name('orders.transactions.store');
         });
     });
 });

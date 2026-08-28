@@ -11,4 +11,14 @@ class Order extends Model
     {
         return $this->hasMany(Cart::class, 'order_id', 'id');
     }
+
+    public function getTotalSumAttribute(): float
+    {
+        return $this->carts->sum('total_sum');
+    }
+
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(Transaction::class, 'order_id', 'id');
+    }
 }
