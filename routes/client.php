@@ -5,11 +5,13 @@ use App\Http\Controllers\Client\CategoryController;
 use App\Http\Controllers\Client\HomeController;
 use App\Http\Controllers\Client\OrderController;
 use App\Http\Controllers\Client\ProductController;
+use App\Http\Controllers\Client\TransactionController;
 use App\Http\Middleware\IsPersonalOrderMiddleware;
 use Illuminate\Support\Facades\Route;
 
 Route::name('client.')->group(function () {
     Route::get('/', [HomeController::class, 'index'])->name('home.index');
+    Route::post('/transactions/callbacks', [TransactionController::class, 'callback']);
     Route::middleware('auth')->group(function () {
         Route::get('products', [ProductController::class, 'index'])->name('products.index');
         Route::get('products/{product}', [ProductController::class, 'show'])->name('products.show');
