@@ -7,19 +7,19 @@ enum YookassaPaymentStatusEnum: string
     /** Создан и ожидает действий от пользователя */
     case PENDING = 'pending';
     /** Успешно оплачен покупателем, ожидает подтверждения магазином */
-    case PAYMENT_WAITING_FOR_CAPTURE = 'payment.waiting_for_capture';
+    case WAITING_FOR_CAPTURE = 'waiting_for_capture';
     /** Успешно оплачен и подтвержден магазином */
-    case PAYMENT_SUCCEEDED = 'payment.succeeded';
+    case SUCCEEDED = 'succeeded';
     /** Неуспех оплаты или отменен магазином */
-    case PAYMENT_CANCELED = 'payment.canceled';
+    case CANCELED = 'canceled';
 
     public static function valueIdMap(): array
     {
         return [
-            self::PENDING->value                     => PaymentStatusEnum::PENDING->value,
-            self::PAYMENT_WAITING_FOR_CAPTURE->value => PaymentStatusEnum::WAITING->value,
-            self::PAYMENT_SUCCEEDED->value           => PaymentStatusEnum::SUCCEEDED->value,
-            self::PAYMENT_CANCELED->value            => PaymentStatusEnum::CANCELED->value,
+            self::PENDING->value             => PaymentStatusEnum::PENDING->value,
+            self::WAITING_FOR_CAPTURE->value => PaymentStatusEnum::WAITING->value,
+            self::SUCCEEDED->value           => PaymentStatusEnum::SUCCEEDED->value,
+            self::CANCELED->value            => PaymentStatusEnum::CANCELED->value,
         ];
     }
 }

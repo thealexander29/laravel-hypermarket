@@ -41,17 +41,14 @@ class TransactionService
     /**
      * @throws Exception
      */
-    public function processCallback(array $data): void
+    public static function processCallback(array $data): void
     {
-        $event = $data['event'] ?? null;
-        if (empty($event)) {
-            throw new Exception('Empty request event');
-        }
         $objectId = $data['object']['id'] ?? null;
-        if (empty($objectId)) {
-            throw new Exception('Empty request object id');
+        $objectStatus = $data['object']['status'] ?? null;
+        if (empty($objectId) || empty($objectStatus)) {
+            throw new Exception('Empty request object');
         }
-        $paymentStatus = YookassaPaymentStatusEnum::valueIdMap()[$event] ?? PaymentStatusEnum::PENDING->value;
+        $paymentStatus = YookassaPaymentStatusEnum::valueIdMap()[$objectStatus] ?? PaymentStatusEnum::PENDING->value;
         $transaction = Transaction::query()->where('payment_uuid', $objectId)->first();
         if (empty($transaction)) {
             return;
