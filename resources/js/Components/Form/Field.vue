@@ -23,6 +23,7 @@
 </template>
 
 <script>
+import InputEmailComponent from "@/Components/Input/Email.vue";
 import InputFileMultipleComponent from "@/Components/Input/FileMultiple.vue";
 import InputCheckboxComponent from "@/Components/Input/Checkbox.vue";
 import InputParametersComponent from "@/Components/Input/Parameters.vue";
@@ -33,6 +34,7 @@ import InputTextareaComponent from "@/Components/Input/Textarea.vue";
 export default {
     name: 'FormFieldComponent',
     components: {
+        InputEmailComponent,
         InputFileMultipleComponent,
         InputCheckboxComponent,
         InputParametersComponent,
