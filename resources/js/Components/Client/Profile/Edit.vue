@@ -1,5 +1,5 @@
 <template>
-    <div class="w-3/4 mx-auto">
+    <div>
         <div class="mb-4 text-lg">
             <h1>Профиль</h1>
         </div>
