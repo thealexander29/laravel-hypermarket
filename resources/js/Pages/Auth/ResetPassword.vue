@@ -33,12 +33,13 @@ const submit = () => {
 
 <template>
     <GuestLayout>
-        <Head title="Reset Password" />
-
+        <Head title="Сброс пароля" />
+        <div class="text-center mb-4 text-2xl">
+            Сброс пароля
+        </div>
         <form @submit.prevent="submit">
             <div>
                 <InputLabel for="email" value="Email" />
-
                 <TextInput
                     id="email"
                     type="email"
@@ -48,13 +49,10 @@ const submit = () => {
                     autofocus
                     autocomplete="username"
                 />
-
                 <InputError class="mt-2" :message="form.errors.email" />
             </div>
-
             <div class="mt-4">
-                <InputLabel for="password" value="Password" />
-
+                <InputLabel for="password" value="Пароль" />
                 <TextInput
                     id="password"
                     type="password"
@@ -63,16 +61,13 @@ const submit = () => {
                     required
                     autocomplete="new-password"
                 />
-
                 <InputError class="mt-2" :message="form.errors.password" />
             </div>
-
             <div class="mt-4">
                 <InputLabel
                     for="password_confirmation"
-                    value="Confirm Password"
+                    value="Подтверждение пароля"
                 />
-
                 <TextInput
                     id="password_confirmation"
                     type="password"
@@ -81,19 +76,17 @@ const submit = () => {
                     required
                     autocomplete="new-password"
                 />
-
                 <InputError
                     class="mt-2"
                     :message="form.errors.password_confirmation"
                 />
             </div>
-
             <div class="mt-4 flex items-center justify-end">
                 <PrimaryButton
                     :class="{ 'opacity-25': form.processing }"
                     :disabled="form.processing"
                 >
-                    Reset Password
+                    Сбросить пароль
                 </PrimaryButton>
             </div>
         </form>

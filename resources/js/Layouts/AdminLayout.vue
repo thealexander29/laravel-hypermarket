@@ -1,7 +1,11 @@
 <template>
     <section class="w-full p-4 border-b border-gray-100">
         <header>
-            Market Admin
+            <div>
+                <h1>
+                    <Link :href="route(routes.admin.dashboard)">Панель управления</Link>
+                </h1>
+            </div>
         </header>
     </section>
     <section class="flex">
@@ -33,11 +37,12 @@ export default {
     },
     data() {
         return {
-            menus: [
-                {
-                    route: 'dashboard',
-                    title: 'Рабочий стол'
+            routes: {
+                admin: {
+                    dashboard: 'admin.dashboard',
                 },
+            },
+            menus: [
                 {
                     route: 'admin.product-groups.index',
                     title: 'Группы продуктов'

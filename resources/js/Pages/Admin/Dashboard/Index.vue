@@ -1,6 +1,6 @@
 <template>
     <div>
-        dashboard index
+        Добро пожаловать в административный раздел Гипермаркета!
     </div>
 </template>
 

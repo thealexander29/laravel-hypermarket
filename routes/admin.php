@@ -8,11 +8,8 @@ use App\Http\Controllers\Admin\ProductGroupController;
 use App\Http\Middleware\IsAdminMiddleware;
 use Illuminate\Support\Facades\Route;
 
-Route::get('dashboard', [DashboardController::class, 'index'])
-    ->name('dashboard')
-    ->prefix('admin')
-    ->middleware(['auth', IsAdminMiddleware::class]);
 Route::prefix('admin')->name('admin.')->middleware(['auth', IsAdminMiddleware::class])->group(function () {
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::resource('products', ProductController::class);
     Route::resource('parameters', ParameterController::class);
     Route::resource('categories', CategoryController::class);

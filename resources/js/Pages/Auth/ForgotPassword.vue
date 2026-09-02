@@ -23,25 +23,24 @@ const submit = () => {
 
 <template>
     <GuestLayout>
-        <Head title="Forgot Password" />
-
-        <div class="mb-4 text-sm text-gray-600">
-            Forgot your password? No problem. Just let us know your email
-            address and we will email you a password reset link that will allow
-            you to choose a new one.
+        <Head title="Восстановление пароля" />
+        <div class="text-center mb-4 text-2xl">
+            Восстановление пароля
         </div>
-
+        <div class="mb-4 text-sm text-gray-600">
+            Забыли пароль? Без проблем. Просто сообщите нам свой адрес электронной почты,
+            и мы отправим Вам ссылку для сброса пароля, с помощью которой Вы сможете
+            выбрать новый пароль.
+        </div>
         <div
             v-if="status"
             class="mb-4 text-sm font-medium text-green-600"
         >
             {{ status }}
         </div>
-
         <form @submit.prevent="submit">
             <div>
                 <InputLabel for="email" value="Email" />
-
                 <TextInput
                     id="email"
                     type="email"
@@ -54,13 +53,12 @@ const submit = () => {
 
                 <InputError class="mt-2" :message="form.errors.email" />
             </div>
-
             <div class="mt-4 flex items-center justify-end">
                 <PrimaryButton
                     :class="{ 'opacity-25': form.processing }"
                     :disabled="form.processing"
                 >
-                    Email Password Reset Link
+                    Отправить
                 </PrimaryButton>
             </div>
         </form>

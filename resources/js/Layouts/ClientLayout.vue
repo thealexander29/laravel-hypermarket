@@ -3,7 +3,7 @@
         <header class="w-3/4 mx-auto flex justify-between">
             <div>
                 <h1>
-                    <Link :href="route(routes.home.index)">Гипермаркет</Link>
+                    <Link :href="route(routes.dashboard)">Гипермаркет</Link>
                 </h1>
             </div>
             <div class="flex justify-between">
@@ -49,12 +49,10 @@ export default {
     data() {
         return {
             routes: {
+                dashboard: 'dashboard',
                 login: 'login',
                 profile: {
                     edit: 'profile.edit',
-                },
-                home: {
-                    index: 'client.home.index',
                 },
                 cart: {
                     index: 'client.carts.index',
