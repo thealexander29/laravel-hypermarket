@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ProductGroup\StoreRequest;
 use App\Http\Requests\Admin\ProductGroup\UpdateRequest;
 use App\Http\Resources\ProductGroup\ProductGroupResource;
+use App\Mappers\Admin\ProductGroupMapper;
 use App\Models\ProductGroup;
 use App\Services\ProductGroupService;
 use Illuminate\Http\JsonResponse;
@@ -20,9 +21,7 @@ class ProductGroupController extends Controller
      */
     public function index(): Response|ResponseFactory
     {
-        $productGroupCollection = ProductGroup::all();
-        $productGroups = ProductGroupResource::collection($productGroupCollection)->resolve();
-        return inertia('Admin/ProductGroup/Index', compact('productGroups'));
+        return inertia('Admin/ProductGroup/Index', ProductGroupMapper::index());
     }
 
     /**
@@ -50,8 +49,7 @@ class ProductGroupController extends Controller
      */
     public function show(ProductGroup $productGroup): Response|ResponseFactory
     {
-        $productGroup = ProductGroupResource::make($productGroup)->resolve();
-        return inertia('Admin/ProductGroup/Show', compact('productGroup'));
+        return inertia('Admin/ProductGroup/Show', ProductGroupMapper::show($productGroup));
     }
 
     /**
@@ -59,8 +57,7 @@ class ProductGroupController extends Controller
      */
     public function edit(ProductGroup $productGroup): Response|ResponseFactory
     {
-        $productGroup = ProductGroupResource::make($productGroup)->resolve();
-        return inertia('Admin/ProductGroup/Edit', compact('productGroup'));
+        return inertia('Admin/ProductGroup/Edit', ProductGroupMapper::edit($productGroup));
     }
 
     /**

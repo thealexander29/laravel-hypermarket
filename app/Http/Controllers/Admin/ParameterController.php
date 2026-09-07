@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\Parameter\ParameterFilterTypeEnum;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Parameter\StoreRequest;
 use App\Http\Requests\Admin\Parameter\UpdateRequest;
 use App\Http\Resources\Parameter\ParameterResource;
+use App\Mappers\Admin\ParameterMapper;
 use App\Models\Parameter;
 use App\Services\ParameterService;
 use Illuminate\Http\Response as HttpResponse;
@@ -21,9 +21,7 @@ class ParameterController extends Controller
      */
     public function index(): Response|ResponseFactory
     {
-        $parameterCollection = Parameter::all();
-        $parameters = ParameterResource::collection($parameterCollection)->resolve();
-        return inertia('Admin/Parameter/Index', compact('parameters'));
+        return inertia('Admin/Parameter/Index', ParameterMapper::index());
     }
 
     /**
@@ -31,8 +29,7 @@ class ParameterController extends Controller
      */
     public function create(): Response|ResponseFactory
     {
-        $filterTypes = ParameterFilterTypeEnum::collection();
-        return inertia('Admin/Parameter/Create', compact('filterTypes'));
+        return inertia('Admin/Parameter/Create', ParameterMapper::create());
     }
 
     /**
@@ -52,8 +49,7 @@ class ParameterController extends Controller
      */
     public function show(Parameter $parameter): Response|ResponseFactory
     {
-        $parameter = ParameterResource::make($parameter)->resolve();
-        return inertia('Admin/Parameter/Show', compact('parameter'));
+        return inertia('Admin/Parameter/Show', ParameterMapper::show($parameter));
     }
 
     /**
@@ -61,9 +57,7 @@ class ParameterController extends Controller
      */
     public function edit(Parameter $parameter): Response|ResponseFactory
     {
-        $filterTypes = ParameterFilterTypeEnum::collection();
-        $parameter = ParameterResource::make($parameter)->resolve();
-        return inertia('Admin/Parameter/Edit', compact('parameter', 'filterTypes'));
+        return inertia('Admin/Parameter/Edit', ParameterMapper::edit($parameter));
     }
 
     /**

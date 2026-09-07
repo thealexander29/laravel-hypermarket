@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Category\StoreRequest;
 use App\Http\Requests\Admin\Category\UpdateRequest;
 use App\Http\Resources\Category\CategoryResource;
+use App\Mappers\Admin\CategoryMapper;
 use App\Models\Category;
 use App\Services\CategoryService;
 use Illuminate\Http\JsonResponse;
@@ -20,9 +21,7 @@ class CategoryController extends Controller
      */
     public function index(): Response|ResponseFactory
     {
-        $categoryCollection = Category::query()->without(['parent', 'children'])->get();
-        $categories = CategoryResource::collection($categoryCollection)->resolve();
-        return inertia('Admin/Category/Index', compact('categories'));
+        return inertia('Admin/Category/Index', CategoryMapper::index());
     }
 
     /**
@@ -30,9 +29,7 @@ class CategoryController extends Controller
      */
     public function create(): Response|ResponseFactory
     {
-        $categoryCollection = Category::query()->without(['parent', 'children'])->get();
-        $categories = CategoryResource::collection($categoryCollection)->resolve();
-        return inertia('Admin/Category/Create', compact('categories'));
+        return inertia('Admin/Category/Create', CategoryMapper::create());
     }
 
     /**
@@ -52,8 +49,7 @@ class CategoryController extends Controller
      */
     public function show(Category $category): Response|ResponseFactory
     {
-        $category = CategoryResource::make($category)->resolve();
-        return inertia('Admin/Category/Show', compact('category'));
+        return inertia('Admin/Category/Show', CategoryMapper::show($category));
     }
 
     /**
@@ -61,10 +57,7 @@ class CategoryController extends Controller
      */
     public function edit(Category $category): Response|ResponseFactory
     {
-        $categoryCollection = Category::query()->without(['parent', 'children'])->get();
-        $categories = CategoryResource::collection($categoryCollection->except($category->id))->resolve();
-        $category = CategoryResource::make($category)->resolve();
-        return inertia('Admin/Category/Edit', compact('category', 'categories'));
+        return inertia('Admin/Category/Edit', CategoryMapper::edit($category));
     }
 
     /**
