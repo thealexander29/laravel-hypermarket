@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Admin;
 
-use Admin\ParameterTest;
 use App\Enums\Parameter\ParameterFilterTypeEnum;
 use App\Models\Category;
 use App\Models\Image;
