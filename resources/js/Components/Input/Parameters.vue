@@ -4,6 +4,7 @@
             <div class="mr-2">
                 <select v-model="parameterOption.parameterObject"
                         @change.prevent="changeValue"
+                        :name="field.name"
                         class="border border-gray-200 p-2 pr-8"
                 >
                     <option :value="{}" selected>{{ field.placeholder }}</option>

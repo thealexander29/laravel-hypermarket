@@ -1,6 +1,9 @@
 <template>
     <div>
-        <ButtonBackComponent :routeName="routes.index"></ButtonBackComponent>
+        <div class="flex gap-4 mb-4">
+            <ButtonBackComponent :routeName="routes.index"></ButtonBackComponent>
+            <TitleH1Component :title="title"></TitleH1Component>
+        </div>
         <MessageSuccessComponent :success="success" :message="successMessage"></MessageSuccessComponent>
         <FormIndexComponent :data="data"
                             :fields="fields"
@@ -17,15 +20,18 @@
 import ButtonBackComponent from "@/Components/Button/Back.vue";
 import FormIndexComponent from "@/Components/Form/Index.vue";
 import MessageSuccessComponent from "@/Components/Message/Success.vue";
+import TitleH1Component from "@/Components/Title/H1.vue";
 
 export default {
     name: 'AdminEntityCreateComponent',
     components: {
+        TitleH1Component,
         ButtonBackComponent,
         FormIndexComponent,
         MessageSuccessComponent,
     },
     props: {
+        title: String,
         routes: Object,
         fields: Array,
         values: Object,

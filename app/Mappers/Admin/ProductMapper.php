@@ -13,6 +13,14 @@ use App\Models\ProductGroup;
 
 class ProductMapper
 {
+    public static function index(): array
+    {
+        $products = Product::query()->whereNull('parent_id')->without(['parent'])->get();
+        return [
+            'products' => ProductResource::collection($products)->resolve(),
+        ];
+    }
+
     public static function create(): array
     {
         $allCategories = Category::query()->without(['parent', 'children'])->get();
@@ -20,6 +28,13 @@ class ProductMapper
             'categories'    => CategoryResource::collection($allCategories)->resolve(),
             'productGroups' => ProductGroupResource::collection(ProductGroup::all())->resolve(),
             'parameters'    => ParameterResource::collection(Parameter::all())->resolve(),
+        ];
+    }
+
+    public static function show(Product $product): array
+    {
+        return [
+            'product' => ProductResource::make($product)->resolve(),
         ];
     }
 

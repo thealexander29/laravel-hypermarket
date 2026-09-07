@@ -29,7 +29,7 @@ class ParameterService
     {
         try {
             DB::beginTransaction();
-            if ($parameter->update($data) === false) {
+            if ($parameter->update(self::prepareDataForUpdate($data)) === false) {
                 throw new Exception('Не удалось выполнить update');
             }
             DB::commit();
@@ -38,6 +38,13 @@ class ParameterService
             return false;
         }
         return $parameter->fresh();
+    }
+
+    private static function prepareDataForUpdate(array $data): array
+    {
+        return array_merge($data, [
+            'is_show_card' => $data['is_show_card'] ?? false,
+        ]);
     }
 
     public static function delete(Parameter $parameter): bool

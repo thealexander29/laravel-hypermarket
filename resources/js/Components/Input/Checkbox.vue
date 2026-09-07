@@ -2,6 +2,7 @@
     <div class="mb-4">
         <div class="p-2">
             <input type="checkbox"
+                   :name="field.name"
                    :id="`${field.name}-field`"
                    class="mr-2"
                    value="1"

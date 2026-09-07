@@ -2,8 +2,11 @@
 
 namespace App\Enums\Parameter;
 
+use App\Enums\Traits\WithRandom;
+
 enum ParameterFilterTypeEnum: int
 {
+    use WithRandom;
     case INTEGER = 1;
     case SELECT = 2;
     case CHECKBOX = 3;

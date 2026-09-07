@@ -1,7 +1,8 @@
 <template>
     <AdminEntityShowComponent :entity="parameter"
-                         :routes="routes"
-                         :rows="rows"
+                              :routes="routes"
+                              :rows="rows"
+                              :title="title"
     ></AdminEntityShowComponent>
 </template>
 
@@ -20,6 +21,7 @@ export default {
     },
     data() {
         return {
+            title: this.parameter.title,
             routes: {
                 destroy: 'admin.parameters.destroy',
                 edit: 'admin.parameters.edit',

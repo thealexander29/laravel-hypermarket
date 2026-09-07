@@ -1,8 +1,9 @@
 <template>
     <AdminEntityEditComponent :entity="category"
-                         :routes="routes"
-                         :fields="fields"
-                         :values="values"
+                              :routes="routes"
+                              :fields="fields"
+                              :values="values"
+                              :title="title"
     ></AdminEntityEditComponent>
 </template>
 
@@ -22,6 +23,7 @@ export default {
     },
     data() {
         return {
+            title: 'Редактировать категорию',
             routes: {
                 index: 'admin.categories.index',
                 update: 'admin.categories.update',

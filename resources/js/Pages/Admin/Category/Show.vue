@@ -1,7 +1,8 @@
 <template>
     <AdminEntityShowComponent :entity="category"
-                         :routes="routes"
-                         :rows="rows"
+                              :routes="routes"
+                              :rows="rows"
+                              :title="title"
     ></AdminEntityShowComponent>
 </template>
 
@@ -20,6 +21,7 @@ export default {
     },
     data() {
         return {
+            title: this.category.title,
             routes: {
                 destroy: 'admin.categories.destroy',
                 edit: 'admin.categories.edit',
@@ -35,6 +37,12 @@ export default {
                 {
                     key: 'title',
                     title: 'Заголовок',
+                    type: 'text',
+                    component: 'AdminEntityShowTextComponent',
+                },
+                {
+                    key: 'parent_id',
+                    title: 'ID родительской категории',
                     type: 'text',
                     component: 'AdminEntityShowTextComponent',
                 },

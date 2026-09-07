@@ -1,6 +1,9 @@
 <template>
     <div>
-        <ButtonCreateComponent :routeName="routes.create"></ButtonCreateComponent>
+        <div class="flex gap-4 mb-4">
+            <ButtonCreateComponent :routeName="routes.create"></ButtonCreateComponent>
+            <TitleH1Component :title="title"></TitleH1Component>
+        </div>
         <div>
             <table class="border-collapse border border-gray-200 table-auto w-full text-sm">
                 <thead class="bg-gray-100 dark:bg-slate-800">
@@ -42,14 +45,17 @@
 <script>
 import AdminEntityIndexItemComponent from "@/Components/Admin/Entity/Index/Item.vue";
 import ButtonCreateComponent from "@/Components/Button/Create.vue";
+import TitleH1Component from "@/Components/Title/H1.vue";
 
 export default {
     name: 'AdminEntityIndexComponent',
     components: {
+        TitleH1Component,
         AdminEntityIndexItemComponent,
         ButtonCreateComponent,
     },
     props: {
+        title: String,
         entities: Array,
         routes: Object,
         columns: Array,

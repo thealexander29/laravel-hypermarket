@@ -3,6 +3,7 @@
         <AdminEntityShowComponent :entity="product"
                                   :routes="routes"
                                   :rows="rows"
+                                  :title="title"
         ></AdminEntityShowComponent>
         <AdminImageIndexComponent :images="product.images"
                                   :alt="product.title"
@@ -31,6 +32,7 @@ export default {
     },
     data() {
         return {
+            title: this.product.title,
             routes: {
                 destroy: 'admin.products.destroy',
                 edit: 'admin.products.edit',
@@ -99,7 +101,7 @@ export default {
                 },
                 {
                     key: 'parent_id',
-                    title: 'Родительский продукт',
+                    title: 'ID родительского продукта',
                     type: 'text',
                     component: 'AdminEntityShowTextComponent',
                 },

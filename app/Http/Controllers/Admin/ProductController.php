@@ -29,9 +29,7 @@ class ProductController extends Controller
      */
     public function index(): Response|ResponseFactory
     {
-        $productCollection = Product::query()->whereNull('parent_id')->without(['parent'])->get();
-        $products = ProductResource::collection($productCollection)->resolve();
-        return inertia('Admin/Product/Index', compact('products'));
+        return inertia('Admin/Product/Index', ProductMapper::index());
     }
     /**
      * Display a listing of the resource.
@@ -67,8 +65,7 @@ class ProductController extends Controller
      */
     public function show(Product $product): Response|ResponseFactory
     {
-        $product = ProductResource::make($product)->resolve();
-        return inertia('Admin/Product/Show', compact('product'));
+        return inertia('Admin/Product/Show', ProductMapper::show($product));
     }
 
     /**

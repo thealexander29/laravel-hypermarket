@@ -2,6 +2,7 @@
     <div>
         <div class="mb-4">
             <input type="file"
+                   :name="field.name"
                    multiple
                    class="border border-gray-200 p-2 w-1/4"
                    @change.prevent="changeValue"

@@ -2,8 +2,11 @@
 
 namespace App\Enums\Transaction;
 
+use App\Enums\Traits\WithRandom;
+
 enum YookassaPaymentStatusEnum: string
 {
+    use WithRandom;
     /** Создан и ожидает действий от пользователя */
     case PENDING = 'pending';
     /** Успешно оплачен покупателем, ожидает подтверждения магазином */

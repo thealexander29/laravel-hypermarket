@@ -1,7 +1,8 @@
 <template>
     <AdminEntityShowComponent :entity="productGroup"
-                         :routes="routes"
-                         :rows="rows"
+                              :routes="routes"
+                              :rows="rows"
+                              :title="title"
     ></AdminEntityShowComponent>
 </template>
 
@@ -20,6 +21,7 @@ export default {
     },
     data() {
         return {
+            title: this.productGroup.title,
             routes: {
                 destroy: 'admin.product-groups.destroy',
                 edit: 'admin.product-groups.edit',

@@ -1,7 +1,8 @@
 <template>
     <AdminEntityCreateComponent :routes="routes"
-                           :fields="fields"
-                           :values="values"
+                                :fields="fields"
+                                :values="values"
+                                :title="title"
     ></AdminEntityCreateComponent>
 </template>
 
@@ -17,6 +18,7 @@ export default {
     },
     data() {
         return {
+            title: 'Добавить группу продуктов',
             routes: {
                 index: 'admin.product-groups.index',
                 store: 'admin.product-groups.store',

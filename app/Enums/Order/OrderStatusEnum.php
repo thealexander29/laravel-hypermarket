@@ -2,8 +2,11 @@
 
 namespace App\Enums\Order;
 
+use App\Enums\Traits\WithRandom;
+
 enum OrderStatusEnum: int
 {
+    use WithRandom;
     /** Ожидает подтверждения магазином */
     case CREATED = 1;
     /** Подтвержден магазином */

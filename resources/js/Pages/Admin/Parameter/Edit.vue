@@ -1,8 +1,9 @@
 <template>
     <AdminEntityEditComponent :entity="parameter"
-                         :routes="routes"
-                         :fields="fields"
-                         :values="values"
+                              :routes="routes"
+                              :fields="fields"
+                              :values="values"
+                              :title="title"
     ></AdminEntityEditComponent>
 </template>
 
@@ -22,6 +23,7 @@ export default {
     },
     data() {
         return {
+            title: 'Редактировать параметр',
             routes: {
                 index: 'admin.parameters.index',
                 update: 'admin.parameters.update',

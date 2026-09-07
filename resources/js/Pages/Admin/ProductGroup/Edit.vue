@@ -1,8 +1,9 @@
 <template>
     <AdminEntityEditComponent :entity="productGroup"
-                         :routes="routes"
-                         :fields="fields"
-                         :values="values"
+                              :routes="routes"
+                              :fields="fields"
+                              :values="values"
+                              :title="title"
     ></AdminEntityEditComponent>
 </template>
 
@@ -21,6 +22,7 @@ export default {
     },
     data() {
         return {
+            title: 'Редактировать группу продуктов',
             routes: {
                 index: 'admin.product-groups.index',
                 update: 'admin.product-groups.update',

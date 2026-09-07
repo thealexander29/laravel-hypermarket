@@ -1,9 +1,10 @@
 <template>
     <div class="mb-4">
         <textarea v-model="dataModel[field.name]"
-               :placeholder="field.placeholder"
-               class="border border-gray-200 p-2 w-1/4"
-               @change.prevent="changeValue"
+                  :name="field.name"
+                  :placeholder="field.placeholder"
+                  class="border border-gray-200 p-2 w-1/4"
+                  @change.prevent="changeValue"
         ></textarea>
         <ErrorIndexComponent :errors="errors[errorFieldName]"></ErrorIndexComponent>
     </div>

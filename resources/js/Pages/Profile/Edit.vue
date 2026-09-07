@@ -14,7 +14,7 @@ import AuthLogoutComponent from "@/Components/Auth/Logout.vue";
 import ClientProfileEditComponent from "@/Components/Client/Profile/Edit.vue";
 
 export default {
-    name: 'ClientProfileEdit',
+    name: 'ProfileEdit',
     components: {
         AuthLogoutComponent,
         ClientProfileEditComponent,

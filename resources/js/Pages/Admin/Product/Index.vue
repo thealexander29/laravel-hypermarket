@@ -1,7 +1,8 @@
 <template>
     <AdminEntityIndexComponent :entities="products"
-                          :routes="routes"
-                          :columns="columns"
+                               :routes="routes"
+                               :columns="columns"
+                               :title="title"
     ></AdminEntityIndexComponent>
 </template>
 
@@ -20,6 +21,7 @@ export default {
     },
     data() {
         return {
+            title: 'Продукты',
             routes: {
                 create: 'admin.products.create',
                 destroy: 'admin.products.destroy',

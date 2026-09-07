@@ -1,7 +1,8 @@
 <template>
     <AdminEntityCreateComponent :routes="routes"
-                           :fields="fields"
-                           :values="values"
+                                :fields="fields"
+                                :values="values"
+                                :title="title"
     ></AdminEntityCreateComponent>
 </template>
 
@@ -20,6 +21,7 @@ export default {
     },
     data() {
         return {
+            title: 'Добавить параметр',
             routes: {
                 index: 'admin.parameters.index',
                 store: 'admin.parameters.store',

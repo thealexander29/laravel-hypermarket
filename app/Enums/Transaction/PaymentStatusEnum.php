@@ -2,8 +2,11 @@
 
 namespace App\Enums\Transaction;
 
+use App\Enums\Traits\WithRandom;
+
 enum PaymentStatusEnum: int
 {
+    use WithRandom;
     /** Создан и ожидает действий от пользователя */
     case PENDING = 0;
     /** Успешно оплачен покупателем, ожидает подтверждения магазином */

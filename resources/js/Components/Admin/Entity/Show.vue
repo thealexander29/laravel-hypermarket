@@ -1,8 +1,9 @@
 <template>
     <div>
-        <div class="flex items-center">
+        <div class="flex gap-4 mb-4">
             <ButtonBackComponent :routeName="routes.index"></ButtonBackComponent>
             <ButtonShowEditComponent :routeName="routes.edit" :entity="entity"></ButtonShowEditComponent>
+            <TitleH1Component :title="title"></TitleH1Component>
         </div>
         <div>
             <table class="border-collapse table-auto w-full text-sm">
@@ -27,15 +28,18 @@
 import AdminEntityShowTextComponent from "@/Components/Admin/Entity/Show/Text.vue";
 import ButtonBackComponent from "@/Components/Button/Back.vue";
 import ButtonShowEditComponent from "@/Components/Button/Show/Edit.vue";
+import TitleH1Component from "@/Components/Title/H1.vue";
 
 export default {
     name: 'AdminEntityShowComponent',
     components: {
+        TitleH1Component,
         AdminEntityShowTextComponent,
         ButtonBackComponent,
         ButtonShowEditComponent,
     },
     props: {
+        title: String,
         entity: Object,
         routes: Object,
         rows: Array,
