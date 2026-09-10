@@ -1,25 +1,25 @@
 <?php
 
-namespace App\Components;
+namespace App\Components\PaymentMethods;
 
+use App\Components\Payments\YookassaPayment;
 use App\Models\Order;
 use YooKassa\Client;
-use YooKassa\Request\Payments\CreatePaymentResponse;
 
-class Yookassa
+class Yookassa extends AbstractPaymentMethod implements PaymentMethodInterface
 {
     private static Client $client;
 
-    public static function make(): Yookassa
+    public static function make(): self
     {
         self::$client = new Client();
         self::$client->setAuth(config('yookassa.shop_id'), config('yookassa.key'));
-        return new self();
+        return app(self::class);
     }
 
-    public function storePayment(Order $order): CreatePaymentResponse
+    public function storePayment(Order $order): YookassaPayment
     {
-        return self::$client->createPayment([
+        $response = self::$client->createPayment([
             'amount'       => [
                 'value'    => $order->total_sum,
                 'currency' => 'RUB',
@@ -31,5 +31,6 @@ class Yookassa
             'capture'      => true,
             'description'  => "Заказ #{$order->id}",
         ], uniqid('', true));
+        return YookassaPayment::makeFromResponse($response);
     }
 }

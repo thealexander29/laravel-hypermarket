@@ -12,6 +12,13 @@ use App\Services\ProductService;
 
 class CategoryMapper
 {
+    public static function index(): array
+    {
+        return [
+            'categories' => CategoryResource::collection(CategoryService::getMainCategories())->resolve(),
+        ];
+    }
+
     public static function show(Category $category, array $data): array
     {
         $categoryTree = CategoryService::getTree($category);

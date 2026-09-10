@@ -19,7 +19,7 @@ class TransactionFactory extends Factory
             'amount'          => $this->faker->numberBetween(500, 5000),
             'yookassa_amount' => $this->faker->numberBetween(500, 5000),
             'payment_uuid'    => $this->faker->word(),
-            'status'          => PaymentStatusEnum::class::class::random()->value,
+            'status'          => PaymentStatusEnum::random()->value,
         ];
     }
 }

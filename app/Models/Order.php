@@ -14,6 +14,11 @@ class Order extends Model
         return $this->hasMany(Cart::class, 'order_id', 'id');
     }
 
+    public function getDateAddedAttribute(): string
+    {
+        return date('d.m.Y H:i', strtotime($this->created_at));
+    }
+
     public function getTotalSumAttribute(): float
     {
         return $this->carts->sum('total_sum');

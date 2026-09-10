@@ -7,6 +7,7 @@ use App\Http\Requests\Client\Cart\StoreRequest;
 use App\Http\Requests\Client\Cart\UpdateRequest;
 use App\Http\Resources\Cart\CartWithProductResource;
 use App\Http\Resources\User\UserResource;
+use App\Mappers\Client\CartMapper;
 use App\Models\Cart;
 use App\Services\CartService;
 use Illuminate\Http\JsonResponse;
@@ -18,8 +19,7 @@ class CartController extends Controller
 {
     public function index(): ResponseFactory|Response
     {
-        $carts = CartWithProductResource::collection(auth()->user()->carts)->resolve();
-        return inertia('Client/Cart/Index', compact('carts'));
+        return inertia('Client/Cart/Index', CartMapper::index());
     }
 
     public function store(StoreRequest $request): JsonResponse

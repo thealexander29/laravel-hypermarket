@@ -15,9 +15,14 @@ class ShowRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'integer'  => 'nullable|array',
-            'select'   => 'nullable|array',
-            'checkbox' => 'nullable|array',
+            'integer'        => 'nullable|array',
+            'integer.from.*' => 'required|integer',
+            'integer.to.*'   => 'required|integer',
+            'select'         => 'nullable|array',
+            'select.*'       => 'required|string',
+            'checkbox'       => 'nullable|array',
+            'checkbox.*'     => 'required|array',
+            'checkbox.*.*'   => 'required|string',
         ];
     }
 }

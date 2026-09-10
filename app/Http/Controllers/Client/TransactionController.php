@@ -5,19 +5,20 @@ namespace App\Http\Controllers\Client;
 use App\Http\Controllers\Controller;
 use App\Services\TransactionService;
 use Exception;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\Log;
 
 class TransactionController extends Controller
 {
     public function callback(): void
     {
-        $source = file_get_contents('php://input');
-        $requestBody = json_decode($source, true);
-        Log::channel('custom')->info(json_encode($requestBody));
+        $data = request()->json()->all() ?? [];
+        Log::channel('custom')->info(json_encode($data));
         try {
-            TransactionService::processCallback($requestBody);
+            TransactionService::processCallback($data);
         } catch (Exception $e) {
             Log::channel('custom')->error($e->getMessage());
+            abort(HttpResponse::HTTP_BAD_REQUEST, 'Invalid JSON');
         }
     }
 }

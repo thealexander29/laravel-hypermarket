@@ -16,7 +16,7 @@ class OrderFactory extends Factory
     {
         return [
             'user_id' => User::query()->get()->random()->id,
-            'status'  => OrderStatusEnum::class::random()->value,
+            'status'  => OrderStatusEnum::random()->value,
         ];
     }
 }

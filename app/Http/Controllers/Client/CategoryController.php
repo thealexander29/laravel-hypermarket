@@ -4,10 +4,8 @@ namespace App\Http\Controllers\Client;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Client\Category\ShowRequest;
-use App\Http\Resources\Category\CategoryResource;
 use App\Mappers\Client\CategoryMapper;
 use App\Models\Category;
-use App\Services\CategoryService;
 use Inertia\Response;
 use Inertia\ResponseFactory;
 
@@ -15,8 +13,7 @@ class CategoryController extends Controller
 {
     public function index(): ResponseFactory|Response
     {
-        $categories = CategoryResource::collection(CategoryService::getMainCategories())->resolve();
-        return inertia('Client/Category/Index', compact('categories'));
+        return inertia('Client/Category/Index', CategoryMapper::index());
     }
 
     public function show(Category $category, ShowRequest $request): array|ResponseFactory|Response

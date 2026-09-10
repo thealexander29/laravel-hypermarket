@@ -2,8 +2,9 @@
 
 namespace App\Services;
 
-use App\Components\Payment;
-use App\Components\Yookassa;
+use App\Components\PaymentMethods\Yookassa;
+use App\Components\Payments\AbstractPayment;
+use App\Components\Payments\YookassaPayment;
 use App\Enums\Order\OrderStatusEnum;
 use App\Enums\Transaction\PaymentStatusEnum;
 use App\Enums\Transaction\YookassaPaymentStatusEnum;
@@ -16,7 +17,7 @@ class TransactionService
     /**
      * @throws Exception
      */
-    public static function storePayment(Order $order): Payment
+    public static function storePayment(Order $order): AbstractPayment
     {
         return self::storeYookassaPayment($order);
     }
@@ -24,18 +25,18 @@ class TransactionService
     /**
      * @throws Exception
      */
-    public static function storeYookassaPayment(Order $order): Payment
+    public static function storeYookassaPayment(Order $order): YookassaPayment
     {
-        $yookassaPayment = Yookassa::make()->storePayment($order);
-        if ($yookassaPayment?->status !== YookassaPaymentStatusEnum::PENDING->value) {
+        $payment = Yookassa::make()->storePayment($order);
+        if ($payment?->status !== YookassaPaymentStatusEnum::PENDING->value) {
             throw new Exception('Error processing payment');
         }
         $order->transactions()->create([
             'amount'          => $order->total_sum,
-            'yookassa_amount' => $yookassaPayment->amount->value,
-            'payment_uuid'    => $yookassaPayment->id,
+            'yookassa_amount' => $payment->amount,
+            'payment_uuid'    => $payment->uuid,
         ]);
-        return Payment::makeFromYookassa($yookassaPayment);
+        return $payment;
     }
 
     /**
@@ -43,22 +44,34 @@ class TransactionService
      */
     public static function processCallback(array $data): void
     {
+        if (empty($data['object']) || is_array($data['object']) === false) {
+            throw new Exception('Empty request object');
+        }
         $objectId = $data['object']['id'] ?? null;
         $objectStatus = $data['object']['status'] ?? null;
         if (empty($objectId) || empty($objectStatus)) {
-            throw new Exception('Empty request object');
+            throw new Exception('Empty request object data');
+        }
+        if (is_string($objectId) === false || is_string($objectStatus) === false) {
+            throw new Exception('Invalid request object data');
         }
         $paymentStatus = YookassaPaymentStatusEnum::valueIdMap()[$objectStatus] ?? PaymentStatusEnum::PENDING->value;
         $transaction = Transaction::query()->where('payment_uuid', $objectId)->first();
         if (empty($transaction)) {
-            return;
+            throw new Exception('Empty transaction');
         }
         $transaction->update([
             'status' => $paymentStatus,
         ]);
-        if ($paymentStatus === PaymentStatusEnum::SUCCEEDED->value) {
+        $orderStatus = match ($paymentStatus) {
+            PaymentStatusEnum::WAITING->value   => OrderStatusEnum::CREATED->value,
+            PaymentStatusEnum::SUCCEEDED->value => OrderStatusEnum::SUCCEEDED->value,
+            PaymentStatusEnum::CANCELED->value  => OrderStatusEnum::CANCELED->value,
+            default                             => null,
+        };
+        if ($orderStatus !== null) {
             $transaction->order()->update([
-                'status' => OrderStatusEnum::SUCCEEDED->value,
+                'status' => $orderStatus,
             ]);
         }
     }

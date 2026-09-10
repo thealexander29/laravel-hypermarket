@@ -21,7 +21,7 @@ class CartFactory extends Factory
             'user_id'    => User::query()->get()->random()->id,
             'order_id'   => Order::query()->count() > 0 ? Order::query()->get()->random()->id : null,
             'quantity'   => $this->faker->numberBetween(1, 10),
-            'status'     => OrderStatusEnum::class::random()->value,
+            'status'     => OrderStatusEnum::random()->value,
         ];
     }
 }

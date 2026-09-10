@@ -1,17 +1,17 @@
 <template>
     <article class="w-full bg-gray-50 p-4 min-h-screen">
-        <ClientOrderCreateTransactionComponent :order="order"></ClientOrderCreateTransactionComponent>
+        <ClientOrderShowComponent :order="order"></ClientOrderShowComponent>
     </article>
 </template>
 
 <script>
 import ClientLayout from "@/Layouts/ClientLayout.vue";
-import ClientOrderCreateTransactionComponent from "@/Components/Client/Order/CreateTransaction.vue";
+import ClientOrderShowComponent from "@/Components/Client/Order/Show.vue";
 
 export default {
-    name: 'ClientOrderCreateTransaction',
+    name: 'ClientOrderShow',
     components: {
-        ClientOrderCreateTransactionComponent,
+        ClientOrderShowComponent,
     },
     layout: ClientLayout,
     props: {

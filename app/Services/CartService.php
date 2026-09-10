@@ -28,7 +28,7 @@ class CartService
     {
         try {
             DB::beginTransaction();
-            if (CartService::isUserCart($cart) === false || $cart->update($data) === false) {
+            if ($cart->update($data) === false) {
                 throw new Exception('Не удалось выполнить update');
             }
             DB::commit();
@@ -43,7 +43,7 @@ class CartService
     {
         try {
             DB::beginTransaction();
-            if (CartService::isUserCart($cart) === false || $cart->delete() === false) {
+            if ($cart->delete() === false) {
                 throw new Exception('Не удалось выполнить delete');
             }
             DB::commit();
@@ -52,10 +52,5 @@ class CartService
             return false;
         }
         return true;
-    }
-
-    private static function isUserCart(Cart $cart): bool
-    {
-        return $cart->user_id === auth()->user()->id;
     }
 }

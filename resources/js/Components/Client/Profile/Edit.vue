@@ -3,6 +3,7 @@
         <div class="mb-4 text-lg">
             <h1>Профиль</h1>
         </div>
+        <ClientOrderIndexLinkComponent></ClientOrderIndexLinkComponent>
         <MessageSuccessComponent :success="success" :message="successMessage"></MessageSuccessComponent>
         <FormIndexComponent :data="values"
                             :fields="fields"
@@ -16,12 +17,14 @@
 </template>
 
 <script>
+import ClientOrderIndexLinkComponent from "@/Components/Client/Order/IndexLink.vue";
 import FormIndexComponent from "@/Components/Form/Index.vue";
 import MessageSuccessComponent from "@/Components/Message/Success.vue";
 
 export default {
     name: 'ClientProfileEditComponent',
     components: {
+        ClientOrderIndexLinkComponent,
         FormIndexComponent,
         MessageSuccessComponent,
     },

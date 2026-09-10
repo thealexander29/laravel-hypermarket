@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Client;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\Order\OrderWithCartResource;
+use App\Mappers\Client\OrderMapper;
 use App\Models\Order;
 use App\Services\OrderService;
 use App\Services\TransactionService;
@@ -16,28 +16,39 @@ use Inertia\ResponseFactory;
 
 class OrderController extends Controller
 {
+    public function index(): ResponseFactory|Response
+    {
+        return inertia('Client/Order/Index', OrderMapper::index());
+    }
+
     public function store(): RedirectResponse
     {
         $order = OrderService::store();
-        return redirect()->route('client.orders.transactions.create', $order->id);
+        return redirect()->route('client.orders.show', $order->id);
     }
 
-    public function createTransaction(Order $order): ResponseFactory|Response
+    public function show(Order $order): ResponseFactory|Response
     {
-        $order = OrderWithCartResource::make($order)->resolve();
-        return inertia('Client/Order/CreateTransaction', compact('order'));
+        return inertia('Client/Order/Show', OrderMapper::show($order));
     }
 
-    public function storeTransaction(Order $order): RoutingResponseFactory|HttpResponse
+    public function indexTransaction(Order $order): RedirectResponse
+    {
+        return redirect()->route('client.orders.show', $order->id);
+    }
+
+    public function storeTransaction(Order $order): RoutingResponseFactory|HttpResponse|ResponseFactory|Response
     {
         try {
             $payment = TransactionService::storePayment($order);
         } catch (Exception $exception) {
-            abort($exception->getCode(), $exception->getMessage());
+            return inertia('Client/Error/Index', OrderMapper::errorStoreTransaction($order, [
+                'Не удалось оплатить заказ. Попробуйте позже.',
+            ]));
         }
         return response('', HttpResponse::HTTP_CONFLICT)->header(
             'X-Inertia-Location',
-            $payment->url
+            $payment->confirmation_url
         );
     }
 }

@@ -6,21 +6,31 @@ use App\Http\Controllers\Client\HomeController;
 use App\Http\Controllers\Client\OrderController;
 use App\Http\Controllers\Client\ProductController;
 use App\Http\Controllers\Client\TransactionController;
+use App\Http\Middleware\CanChangeCartMiddleware;
+use App\Http\Middleware\CanStoreOrderMiddleware;
 use App\Http\Middleware\IsPersonalOrderMiddleware;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('dashboard');
+Route::post('/transactions/callbacks', [TransactionController::class, 'callback']);
 Route::name('client.')->group(function () {
-    Route::post('/transactions/callbacks', [TransactionController::class, 'callback']);
     Route::middleware('auth')->group(function () {
-        Route::get('products', [ProductController::class, 'index'])->name('products.index');
         Route::get('products/{product}', [ProductController::class, 'show'])->name('products.show');
         Route::get('categories', [CategoryController::class, 'index'])->name('categories.index');
         Route::get('categories/{category}', [CategoryController::class, 'show'])->name('categories.show');
-        Route::resource('carts', CartController::class);
-        Route::post('orders', [OrderController::class, 'store'])->name('orders.store');
+        Route::get('carts', [CartController::class, 'index'])->name('carts.index');
+        Route::post('carts', [CartController::class, 'store'])->name('carts.store');
+        Route::group(['middleware' => CanChangeCartMiddleware::class], function () {
+            Route::patch('carts/{cart}', [CartController::class, 'update'])->name('carts.update');
+            Route::delete('carts/{cart}', [CartController::class, 'destroy'])->name('carts.destroy');
+        });
+        Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
+        Route::group(['middleware' => CanStoreOrderMiddleware::class], function () {
+            Route::post('orders', [OrderController::class, 'store'])->name('orders.store');
+        });
         Route::group(['middleware' => IsPersonalOrderMiddleware::class], function () {
-            Route::get('orders/{order}/transactions/create', [OrderController::class, 'createTransaction'])->name('orders.transactions.create');
+            Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+            Route::get('orders/{order}/transactions', [OrderController::class, 'indexTransaction'])->name('orders.transactions.index');
             Route::post('orders/{order}/transactions', [OrderController::class, 'storeTransaction'])->name('orders.transactions.store');
         });
     });

@@ -1,6 +1,6 @@
 <?php
 
-namespace Admin;
+namespace Tests\Feature\Admin;
 
 use App\Enums\Parameter\ParameterFilterTypeEnum;
 use App\Models\Category;
@@ -8,7 +8,6 @@ use App\Models\Parameter;
 use App\Models\Product;
 use App\Models\ProductGroup;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Feature\Admin\ProductTest;
 use Tests\TestCase;
 use Tests\Traits\EntityTrait;
 

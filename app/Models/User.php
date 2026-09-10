@@ -55,6 +55,6 @@ class User extends Authenticatable
 
     public function orders(): HasMany
     {
-        return $this->hasMany(Order::class, 'user_id', 'id');
+        return $this->hasMany(Order::class, 'user_id', 'id')->orderByDesc('id');
     }
 }
