@@ -26,9 +26,6 @@ class ProductFilter extends AbstractFilter
     protected function filterIntegerFrom(Builder $builder, array $parameterValues): void
     {
         foreach ($parameterValues as $parameterId => $value) {
-            if ($value === null) {
-                continue;
-            }
             $builder->whereHas(
                 self::PARAMETER_RELATION,
                 function (Builder $parameterProductsBuilder) use ($parameterId, $value) {
@@ -42,9 +39,6 @@ class ProductFilter extends AbstractFilter
     protected function filterIntegerTo(Builder $builder, array $parameterValues): void
     {
         foreach ($parameterValues as $parameterId => $value) {
-            if ($value === null) {
-                continue;
-            }
             $builder->whereHas(
                 self::PARAMETER_RELATION,
                 function (Builder $parameterProductsBuilder) use ($parameterId, $value) {

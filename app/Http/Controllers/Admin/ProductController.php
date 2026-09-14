@@ -25,12 +25,13 @@ class ProductController extends Controller
     {
         return inertia('Admin/Product/Index', ProductMapper::index());
     }
+
     /**
-     * Display a listing of the resource.
+     * Display a listing of the resource children.
      */
     public function indexChild(Product $product): array
     {
-        return ProductResource::collection($product->children)->resolve();
+        return ProductMapper::indexChild($product);
     }
 
     /**
@@ -38,7 +39,6 @@ class ProductController extends Controller
      */
     public function create(): Response|ResponseFactory
     {
-
         return inertia('Admin/Product/Create', ProductMapper::create());
     }
 

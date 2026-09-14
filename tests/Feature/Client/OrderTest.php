@@ -148,6 +148,75 @@ class OrderTest extends TestCase
         $this->assertDatabaseCount(self::DATABASE, 0);
     }
 
+    public function test_an_order_show_can_be_viewed_by_user(): void
+    {
+        $this->withoutExceptionHandling();
+        $user = User::factory()->create();
+        $order = Order::factory()->create([
+            'user_id' => $user->id,
+        ]);
+        $response = $this->actingAs($user)->get($this->getShowUri($order->id));
+        $response->assertOk();
+        $response->assertSeeHtml($order->id);
+    }
+
+    public function test_an_order_show_cannot_be_viewed_by_guest(): void
+    {
+        $user = User::factory()->create();
+        $order = Order::factory()->create([
+            'user_id' => $user->id,
+        ]);
+        $response = $this->get($this->getShowUri($order->id));
+        $response->assertRedirect($this->getLoginUri());
+    }
+
+    public function test_an_order_show_cannot_be_viewed_by_another_user(): void
+    {
+        $user = User::factory()->create();
+        $anotherUser = User::factory()->create();
+        $order = Order::factory()->create([
+            'user_id' => $user->id,
+        ]);
+        $response = $this->actingAs($anotherUser)->get($this->getShowUri($order->id));
+        $response->assertForbidden();
+    }
+
+    public function test_an_order_show_with_relations_can_be_viewed_by_user(): void
+    {
+        $this->withoutExceptionHandling();
+        $user = User::factory()->create();
+        $order = Order::factory()->create([
+            'user_id' => $user->id,
+        ]);
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create();
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => $order->id,
+        ]);
+        $response = $this->actingAs($user)->get($this->getShowUri($order->id));
+        $response->assertOk();
+        $response->assertSeeHtml($order->id);
+        $response->assertSeeHtml($order->carts->pluck('product_title')->toArray());
+        $response->assertSeeHtml($order->total_sum);
+    }
+
+    public function test_an_order_show_with_invalid_type_of_id_cannot_be_viewed(): void
+    {
+        $user = User::factory()->create();
+        $response = $this->actingAs($user)->get($this->getShowUri('test'));
+        $response->assertNotFound();
+    }
+
+    public function test_an_order_show_show_with_invalid_value_of_id_cannot_be_viewed(): void
+    {
+        $user = User::factory()->create();
+        $response = $this->actingAs($user)->get($this->getShowUri(10));
+        $response->assertNotFound();
+    }
+
     public function test_an_order_transaction_index_cannot_be_viewed_by_user(): void
     {
         $user = User::factory()->create();
@@ -229,7 +298,42 @@ class OrderTest extends TestCase
         $this->assertDatabaseCount(TransactionTest::DATABASE, 0);
     }
 
-    public function test_an_order_transaction_with_invalid_type_of_id_cannot_be_stored(): void
+    public function test_an_order_transaction_with_invalid_payment_cannot_be_stored(): void
+    {
+        $user = User::factory()->create();
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        Product::factory(3)->create();
+        $products = Product::all();
+        $order = Order::factory()->create([
+            'user_id' => $user->id,
+            'status' => OrderStatusEnum::CREATED->value,
+        ]);
+        foreach ($products as $product) {
+            Cart::factory()->create([
+                'user_id'    => $user->id,
+                'product_id' => $product->id,
+                'order_id'   => $order->id,
+            ]);
+        }
+        $paymentUuid = '23d93cac-000f-5000-8000-126628f15141';
+        $payment = new YookassaPayment([
+            'uuid'             => $paymentUuid,
+            'status'           => 'test',
+            'amount'           => $order->total_sum,
+            'currency'         => 'RUB',
+            'confirmation_url' => "https://yoomoney.ru/api-pages/v2/payment-confirm/epl?orderId={$paymentUuid}",
+        ]);
+        $this->partialMock(Yookassa::class, function (MockInterface $mock) use ($order, $payment) {
+            $mock->shouldReceive('storePayment')->once()->andReturn($payment);
+        });
+        $response = $this->actingAs($user)->post($this->getStoreTransactionUri($order->id));
+        $response->assertOk();
+        $this->assertDatabaseCount(TransactionTest::DATABASE, 0);
+        $response->assertSeeHtml(str_replace('/', '\/', $this->getShowUri($order->id)));
+    }
+
+    public function test_an_order_transaction_with_Finvalid_type_of_id_cannot_be_stored(): void
     {
         $user = User::factory()->create();
         $response = $this->actingAs($user)->post($this->getStoreTransactionUri('test'));

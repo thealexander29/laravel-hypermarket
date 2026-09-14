@@ -13,13 +13,17 @@ use Illuminate\Http\Testing\File;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 use Tests\Traits\EntityTrait;
+use function Laravel\Prompts\select;
 
 class ProductTest extends TestCase
 {
     use EntityTrait;
     use RefreshDatabase;
     public const string DATABASE = 'products';
+    public const string IMAGES_DATABASE = 'images';
+    public const string PARAMETER_PRODUCT_DATABASE = 'parameter_product';
     protected const string INDEX_URI = '/admin/products';
+    protected const string INDEX_CHILD_URI = '/admin/products/{id}/children';
     protected const string CREATE_URI = '/admin/products/create';
     protected const string STORE_URI = '/admin/products';
     protected const string EDIT_URI_TEMPLATE = '/admin/products/{id}/edit';
@@ -28,6 +32,11 @@ class ProductTest extends TestCase
     protected const string DELETE_URI_TEMPLATE = '/admin/products/{id}';
     protected const string REPLICATE_URI_TEMPLATE = '/admin/products/{id}/replicate';
     protected const string IMAGES_PATH = 'images/';
+
+    protected function getIndexChildUri(int|string $id): string
+    {
+        return str_replace('{id}', $id, self::INDEX_CHILD_URI);
+    }
 
     protected function getReplicateUri(int|string $id): string
     {
@@ -64,6 +73,59 @@ class ProductTest extends TestCase
     {
         $response = $this->actingAsUser()->get($this->getIndexUri());
         $response->assertForbidden();
+    }
+
+    public function test_a_product_index_child_can_be_viewed_by_admin(): void
+    {
+        $this->withoutExceptionHandling();
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $parentProduct = Product::factory()->create();
+        Product::factory(10)->create([
+            'parent_id' => $parentProduct->id,
+        ]);
+        $products = Product::query()->where('parent_id', $parentProduct->id)->get();
+        $response = $this->actingAsAdmin()->get($this->getIndexChildUri($parentProduct->id));
+        $response->assertOk();
+        $response->assertSeeHtml($products->pluck('id')->toArray());
+        $response->assertSeeHtml($products->pluck('title')->toArray());
+        foreach ($products->pluck('preview_image_url')->toArray() as $previewImageUrl) {
+            $response->assertSeeHtml(str_replace('/', '\/', $previewImageUrl));
+        }
+        $response->assertSeeHtml($products->pluck('article')->toArray());
+        $response->assertSeeHtml($products->pluck('price')->toArray());
+        $response->assertSeeHtml($products->pluck('old_price')->toArray());
+        $response->assertSeeHtml($products->pluck('quantity')->toArray());
+    }
+
+    public function test_a_product_index_child_cannot_be_viewed_by_guest(): void
+    {
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $parentProduct = Product::factory()->create();
+        $response = $this->get($this->getIndexChildUri($parentProduct->id));
+        $response->assertRedirect($this->getLoginUri());
+    }
+
+    public function test_a_product_index_child_cannot_be_viewed_by_user(): void
+    {
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $parentProduct = Product::factory()->create();
+        $response = $this->actingAsUser()->get($this->getIndexChildUri($parentProduct->id));
+        $response->assertForbidden();
+    }
+
+    public function test_a_product_index_child_with_invalid_type_of_id_cannot_be_viewed(): void
+    {
+        $response = $this->actingAsAdmin()->get($this->getIndexChildUri('test'));
+        $response->assertNotFound();
+    }
+
+    public function test_a_product_index_child_with_invalid_value_of_id_cannot_be_viewed(): void
+    {
+        $response = $this->actingAsAdmin()->get($this->getIndexChildUri(10));
+        $response->assertNotFound();
     }
 
     public function test_a_product_create_can_be_viewed_by_admin(): void
@@ -2114,6 +2176,22 @@ class ProductTest extends TestCase
         $this->assertDatabaseCount(self::DATABASE, 1);
     }
 
+    public function test_a_product_with_relation_to_the_image_can_be_deleted(): void
+    {
+        $this->withoutExceptionHandling();
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create();
+        Image::factory()->create(['product_id' => $product->id]);
+        $this->assertDatabaseCount(self::DATABASE, 1);
+        $this->assertDatabaseCount(self::IMAGES_DATABASE, 1);
+        $response = $this->actingAsAdmin()->delete($this->getDeleteUri($product->id));
+        $response->assertOk();
+        $response->assertJsonFragment(['status' => self::STATUS_SUCCESS_PHRASE]);
+        $this->assertDatabaseCount(self::DATABASE, 0);
+        $this->assertDatabaseCount(self::IMAGES_DATABASE, 0);
+    }
+
     public function test_a_product_with_relation_to_the_parent_can_be_deleted(): void
     {
         $this->withoutExceptionHandling();
@@ -2188,5 +2266,33 @@ class ProductTest extends TestCase
         $response = $this->actingAsUser()->post($this->getReplicateUri($product->id));
         $response->assertForbidden();
         $this->assertDatabaseCount(self::DATABASE, 1);
+    }
+
+    public function test_a_product_with_relations_can_be_replicated(): void
+    {
+        $this->withoutExceptionHandling();
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $createdProduct = Product::factory()->create();
+        $product = Product::query()->find($createdProduct->id);
+        $file = File::create('test_image.jpg');
+        $filePath = Storage::disk(self::STORAGE_DISK)->put('/images', $file);
+        Image::factory()->create([
+            'product_id' => $product->id,
+            'path'       => $filePath,
+        ]);
+        $parameter = Parameter::factory()->create();
+        $product->parameters()->attach($parameter->id, [
+            'value' => 'Test value',
+        ]);
+        $this->assertDatabaseCount(self::DATABASE, 1);
+        $this->assertDatabaseCount(self::IMAGES_DATABASE, 1);
+        $this->assertDatabaseCount(self::PARAMETER_PRODUCT_DATABASE, 1);
+        $response = $this->actingAsAdmin()->post($this->getReplicateUri($product->id));
+        $this->assertDatabaseCount(self::DATABASE, 2);
+        $this->assertDatabaseCount(self::IMAGES_DATABASE, 2);
+        $this->assertDatabaseCount(self::PARAMETER_PRODUCT_DATABASE, 2);
+        $replicatedProduct = Product::query()->find(2);
+        $response->assertRedirect($this->getEditUri($replicatedProduct->id));
     }
 }

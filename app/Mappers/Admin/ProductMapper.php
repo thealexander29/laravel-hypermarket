@@ -20,6 +20,10 @@ class ProductMapper
             'products' => ProductResource::collection($products)->resolve(),
         ];
     }
+    public static function indexChild(Product $product): array
+    {
+        return ProductResource::collection($product->children)->resolve();
+    }
 
     public static function create(): array
     {
