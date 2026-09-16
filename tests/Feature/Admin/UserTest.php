@@ -602,8 +602,9 @@ class UserTest extends TestCase
         $this->assertNotEmpty($user->roles);
         $data = [
             'user'     => [
-                'name'  => $user->name,
-                'email' => $user->email,
+                'name'     => $user->name,
+                'email'    => $user->email,
+                'password' => null,
             ],
             'role_ids' => null,
         ];

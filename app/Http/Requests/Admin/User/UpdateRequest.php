@@ -29,6 +29,9 @@ class UpdateRequest extends FormRequest
     protected function passedValidation(): UpdateRequest
     {
         $validatedData = $this->validated();
+        if (empty($validatedData['user']['password'])) {
+            unset($validatedData['user']['password']);
+        }
         return $this->merge([
             'user'     => $validatedData['user'],
             'role_ids' => $validatedData['role_ids'] ?? [],
