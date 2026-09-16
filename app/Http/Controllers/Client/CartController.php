@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Client\Cart\StoreRequest;
 use App\Http\Requests\Client\Cart\UpdateRequest;
 use App\Http\Resources\Cart\CartWithProductResource;
-use App\Http\Resources\User\UserResource;
+use App\Http\Resources\User\UserWithCartResource;
 use App\Mappers\Client\CartMapper;
 use App\Models\Cart;
 use App\Services\CartService;
@@ -52,7 +52,7 @@ class CartController extends Controller
     {
         return [
             'cart' => $cart ? CartWithProductResource::make($cart)->resolve() : null,
-            'user' => UserResource::make(auth()->user()->refresh())->resolve(),
+            'user' => UserWithCartResource::make(auth()->user()->refresh())->resolve(),
         ];
     }
 }

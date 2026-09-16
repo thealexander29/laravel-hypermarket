@@ -23,22 +23,28 @@
 </template>
 
 <script>
-import InputEmailComponent from "@/Components/Input/Email.vue";
-import InputFileMultipleComponent from "@/Components/Input/FileMultiple.vue";
 import InputCheckboxComponent from "@/Components/Input/Checkbox.vue";
+import InputEmailComponent from "@/Components/Input/Email.vue";
+import InputHiddenComponent from "@/Components/Input/Hidden.vue";
+import InputFileMultipleComponent from "@/Components/Input/FileMultiple.vue";
 import InputParametersComponent from "@/Components/Input/Parameters.vue";
+import InputPasswordComponent from "@/Components/Input/Password.vue";
 import InputSelectComponent from "@/Components/Input/Select.vue";
+import InputSelectMultipleComponent from "@/Components/Input/SelectMultiple.vue";
 import InputTextComponent from "@/Components/Input/Text.vue";
 import InputTextareaComponent from "@/Components/Input/Textarea.vue";
 
 export default {
     name: 'FormFieldComponent',
     components: {
-        InputEmailComponent,
-        InputFileMultipleComponent,
         InputCheckboxComponent,
+        InputEmailComponent,
+        InputHiddenComponent,
+        InputFileMultipleComponent,
         InputParametersComponent,
+        InputPasswordComponent,
         InputSelectComponent,
+        InputSelectMultipleComponent,
         InputTextComponent,
         InputTextareaComponent,
     },

@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Product\StoreRequest;
 use App\Http\Requests\Admin\Product\UpdateRequest;
 use App\Http\Resources\Product\ProductFormResource;
-use App\Http\Resources\Product\ProductResource;
 use App\Mappers\Admin\ProductMapper;
 use App\Models\Product;
 use App\Services\ProductService;

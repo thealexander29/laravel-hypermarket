@@ -59,6 +59,10 @@ export default {
                     route: 'admin.parameters.index',
                     title: 'Параметры'
                 },
+                {
+                    route: 'admin.users.index',
+                    title: 'Пользователи'
+                },
             ],
         }
     },

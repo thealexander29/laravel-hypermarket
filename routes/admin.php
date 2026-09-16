@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ParameterController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductGroupController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Middleware\IsAdminMiddleware;
 use Illuminate\Support\Facades\Route;
 
@@ -17,4 +18,5 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', IsAdminMiddleware::c
         ->parameters(['product-groups' => 'productGroup']);
     Route::get('/products/{product}/children', [ProductController::class, 'indexChild'])->name('products.children.index');
     Route::post('/products/{product}/replicate', [ProductController::class, 'replicate'])->name('products.replicate');
+    Route::resource('users', UserController::class);
 });

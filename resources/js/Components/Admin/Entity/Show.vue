@@ -26,6 +26,7 @@
 
 <script>
 import AdminEntityShowTextComponent from "@/Components/Admin/Entity/Show/Text.vue";
+import AdminEntityShowEntitiesComponent from "@/Components/Admin/Entity/Show/Entities.vue";
 import ButtonBackComponent from "@/Components/Button/Back.vue";
 import ButtonShowEditComponent from "@/Components/Button/Show/Edit.vue";
 import TitleH1Component from "@/Components/Title/H1.vue";
@@ -35,6 +36,7 @@ export default {
     components: {
         TitleH1Component,
         AdminEntityShowTextComponent,
+        AdminEntityShowEntitiesComponent,
         ButtonBackComponent,
         ButtonShowEditComponent,
     },

@@ -13,7 +13,6 @@ use Illuminate\Http\Testing\File;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 use Tests\Traits\EntityTrait;
-use function Laravel\Prompts\select;
 
 class ProductTest extends TestCase
 {

@@ -2,7 +2,7 @@
 
 namespace App\Http\Middleware;
 
-use App\Http\Resources\User\UserResource;
+use App\Http\Resources\User\UserWithCartResource;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -34,7 +34,7 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'auth' => [
-                'user' => $user ? UserResource::make($user)->resolve() : null,
+                'user' => $user ? UserWithCartResource::make($user)->resolve() : null,
             ],
         ];
     }
