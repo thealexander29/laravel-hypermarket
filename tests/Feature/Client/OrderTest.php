@@ -50,6 +50,9 @@ class OrderTest extends TestCase
         $response->assertSeeHtml($orders->pluck('id')->toArray());
         $response->assertSeeHtml($orders->pluck('date_added')->toArray());
         $response->assertSeeHtml($orders->pluck('total_sum')->toArray());
+        foreach ($orders as $order) {
+            $response->assertSeeHtml(htmlspecialchars(json_encode("{$order->status_title}")));
+        }
     }
 
     public function test_an_order_index_cannot_be_viewed_by_guest(): void
@@ -107,7 +110,7 @@ class OrderTest extends TestCase
         foreach ($orders as $order) {
             $carts = Cart::query()->where('order_id', $order->id)->get();
             $response->assertSeeHtml($order->date_added);
-            $response->assertSeeHtml($order->date_added);
+            $response->assertSeeHtml(htmlspecialchars(json_encode("{$order->status_title}")));
             $this->assertEquals($order->total_sum, $carts->sum('total_sum'));
         }
     }
@@ -158,6 +161,8 @@ class OrderTest extends TestCase
         $response = $this->actingAs($user)->get($this->getShowUri($order->id));
         $response->assertOk();
         $response->assertSeeHtml($order->id);
+        $response->assertSeeHtml($order->date_added);
+        $response->assertSeeHtml(htmlspecialchars(json_encode("{$order->status_title}")));
     }
 
     public function test_an_order_show_cannot_be_viewed_by_guest(): void

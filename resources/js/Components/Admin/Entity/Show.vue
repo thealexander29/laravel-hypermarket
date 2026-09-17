@@ -1,8 +1,12 @@
 <template>
     <div>
         <div class="flex gap-4 mb-4">
-            <ButtonBackComponent :routeName="routes.index"></ButtonBackComponent>
-            <ButtonShowEditComponent :routeName="routes.edit" :entity="entity"></ButtonShowEditComponent>
+            <template v-if="routes.index">
+                <ButtonBackComponent :routeName="routes.index"></ButtonBackComponent>
+            </template>
+            <template v-if="routes.edit">
+                <ButtonShowEditComponent :routeName="routes.edit" :entity="entity"></ButtonShowEditComponent>
+            </template>
             <TitleH1Component :title="title"></TitleH1Component>
         </div>
         <div>

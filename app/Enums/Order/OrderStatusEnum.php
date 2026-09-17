@@ -13,4 +13,13 @@ enum OrderStatusEnum: int
     case SUCCEEDED = 2;
     /** Отменен магазином */
     case CANCELED = 3;
+
+    public static function titles(): array
+    {
+        return [
+            self::CREATED->value   => 'Ожидает подтверждения',
+            self::SUCCEEDED->value => 'Подтвержден',
+            self::CANCELED->value  => 'Отменен',
+        ];
+    }
 }

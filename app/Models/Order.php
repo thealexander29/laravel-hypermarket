@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Order\OrderStatusEnum;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -27,5 +28,10 @@ class Order extends Model
     public function transactions(): HasMany
     {
         return $this->hasMany(Transaction::class, 'order_id', 'id');
+    }
+
+    public function getStatusTitleAttribute(): ?string
+    {
+        return OrderStatusEnum::titles()[$this->status] ?? null;
     }
 }

@@ -15,9 +15,12 @@ class OrderResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id'         => $this->id,
-            'date_added' => $this->date_added,
-            'total_sum'  => $this->total_sum,
+            'id'           => $this->id,
+            'user_id'      => $this->user_id,
+            'date_added'   => $this->date_added,
+            'status'       => $this->status,
+            'status_title' => $this->status_title,
+            'total_sum'    => $this->total_sum,
         ];
     }
 }

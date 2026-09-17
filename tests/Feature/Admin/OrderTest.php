@@ -1,0 +1,107 @@
+<?php
+
+namespace Tests\Feature\Admin;
+
+use App\Models\Cart;
+use App\Models\Category;
+use App\Models\Order;
+use App\Models\Product;
+use App\Models\ProductGroup;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+use Tests\Traits\EntityTrait;
+
+class OrderTest extends TestCase
+{
+    use EntityTrait;
+    use RefreshDatabase;
+    public const string DATABASE = 'orders';
+    protected const string INDEX_URI = '/admin/orders';
+    protected const string STORE_URI = '/admin/orders';
+    protected const string SHOW_URI_TEMPLATE = '/admin/orders/{id}';
+
+    public function test_a_order_index_can_be_viewed_by_admin(): void
+    {
+        $this->withoutExceptionHandling();
+        User::factory()->create();
+        Order::factory(10)->create();
+        $orders = Order::all();
+        $response = $this->actingAsAdmin()->get($this->getIndexUri());
+        $response->assertOk();
+        $response->assertSeeHtml($orders->pluck('id')->toArray());
+        $response->assertSeeHtml($orders->pluck('date_added')->toArray());
+        $response->assertSeeHtml($orders->pluck('status')->toArray());
+        foreach ($orders as $order) {
+            $response->assertSeeHtml(htmlspecialchars(json_encode("{$order->status_title}")));
+        }
+    }
+
+    public function test_a_order_index_cannot_be_viewed_by_guest(): void
+    {
+        $response = $this->get($this->getIndexUri());
+        $response->assertRedirect($this->getLoginUri());
+    }
+
+    public function test_a_order_index_cannot_be_viewed_by_order(): void
+    {
+        $response = $this->actingAsUser()->get($this->getIndexUri());
+        $response->assertForbidden();
+    }
+
+    public function test_a_order_show_can_be_viewed_by_admin(): void
+    {
+        $this->withoutExceptionHandling();
+        $user = User::factory()->create();
+        $order = Order::factory()->create();
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create();
+        $product2 = Product::factory()->create();
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => $order->id,
+        ]);
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product2->id,
+            'order_id'   => $order->id,
+        ]);
+        $response = $this->actingAsAdmin()->get($this->getShowUri($order->id));
+        $response->assertOk();
+        $response->assertSeeHtml($order->id);
+        $response->assertSeeHtml($order->date_added);
+        $response->assertSeeHtml($order->status);
+        $response->assertSeeHtml(htmlspecialchars(json_encode("{$order->status_title}")));
+        $response->assertSeeHtml($order->carts->pluck('product_title')->toArray());
+    }
+
+    public function test_a_order_show_cannot_be_viewed_by_guest(): void
+    {
+        User::factory()->create();
+        $order = Order::factory()->create();
+        $response = $this->get($this->getShowUri($order->id));
+        $response->assertRedirect($this->getLoginUri());
+    }
+
+    public function test_a_order_show_cannot_be_viewed_by_order(): void
+    {
+        User::factory()->create();
+        $order = Order::factory()->create();
+        $response = $this->actingAsUser()->get($this->getShowUri($order->id));
+        $response->assertForbidden();
+    }
+
+    public function test_a_order_show_with_invalid_type_of_id_cannot_be_viewed(): void
+    {
+        $response = $this->actingAsAdmin()->get($this->getShowUri('test'));
+        $response->assertNotFound();
+    }
+
+    public function test_a_order_show_with_invalid_value_of_id_cannot_be_viewed(): void
+    {
+        $response = $this->actingAsAdmin()->get($this->getShowUri(10));
+        $response->assertNotFound();
+    }
+}

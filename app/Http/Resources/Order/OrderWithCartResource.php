@@ -16,9 +16,13 @@ class OrderWithCartResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id'        => $this->id,
-            'carts'     => CartWithProductResource::collection($this->carts)->resolve(),
-            'total_sum' => $this->total_sum,
+            'id'           => $this->id,
+            'user_id'      => $this->user_id,
+            'date_added'   => $this->date_added,
+            'status'       => $this->status,
+            'status_title' => $this->status_title,
+            'carts'        => CartWithProductResource::collection($this->carts)->resolve(),
+            'total_sum'    => $this->total_sum,
         ];
     }
 }

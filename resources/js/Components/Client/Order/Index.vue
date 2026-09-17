@@ -74,16 +74,19 @@ export default {
                     is_link: true,
                 },
                 {
-                    key: 'total_sum',
-                    title: 'Сумма',
-                    type: 'text',
-                    is_link: true,
-                },
-                {
                     key: 'date_added',
                     title: 'Дата создания',
                     type: 'text',
-                    is_link: true,
+                },
+                {
+                    key: 'status_title',
+                    title: 'Статус заказа',
+                    type: 'text',
+                },
+                {
+                    key: 'total_sum',
+                    title: 'Стоимость заказа',
+                    type: 'text',
                 },
             ],
         }

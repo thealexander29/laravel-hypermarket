@@ -44,6 +44,10 @@ export default {
             },
             menus: [
                 {
+                    route: 'admin.orders.index',
+                    title: 'Заказы'
+                },
+                {
                     route: 'admin.product-groups.index',
                     title: 'Группы продуктов'
                 },

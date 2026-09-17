@@ -10,14 +10,14 @@
         </template>
         <td :class="columnClass">
             <div class="flex items-center justify-center">
-                <template v-if="withChildren && isChild === false">
+                <template v-if="routes.replicate && withChildren && isChild === false">
                     <ButtonIndexReplicateComponent :routeName="routes.replicate"
                                                    :entity="entity"
                     ></ButtonIndexReplicateComponent>
                 </template>
                 <template v-if="routes.edit">
                     <ButtonIndexEditComponent :routeName="routes.edit"
-                                             :entity="entity"
+                                              :entity="entity"
                     ></ButtonIndexEditComponent>
                 </template>
                 <template v-if="routes.destroy">

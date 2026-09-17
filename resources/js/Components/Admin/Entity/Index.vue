@@ -1,7 +1,9 @@
 <template>
     <div>
         <div class="flex gap-4 mb-4">
-            <ButtonCreateComponent :routeName="routes.create"></ButtonCreateComponent>
+            <template v-if="routes.create">
+                <ButtonCreateComponent :routeName="routes.create"></ButtonCreateComponent>
+            </template>
             <TitleH1Component :title="title"></TitleH1Component>
         </div>
         <div>

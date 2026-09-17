@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\Models;
 
+use App\Enums\Order\OrderStatusEnum;
 use App\Models\Cart;
 use App\Models\Category;
 use App\Models\Order;
@@ -88,5 +89,15 @@ class OrderTest extends TestCase
         ]);
         $transactions = Transaction::query()->where('order_id', $order->id)->get();
         $this->assertEquals($transactions, $order->transactions);
+    }
+
+    public function test_an_order_can_get_status_title_attribute(): void
+    {
+        $user = User::factory()->create();
+        $order = Order::factory()->create([
+            'user_id' => $user->id,
+            'status'  => OrderStatusEnum::SUCCEEDED->value,
+        ]);
+        $this->assertEquals(OrderStatusEnum::titles()[OrderStatusEnum::SUCCEEDED->value], $order->status_title);
     }
 }
