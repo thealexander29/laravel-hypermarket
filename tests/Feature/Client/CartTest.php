@@ -21,7 +21,7 @@ class CartTest extends TestCase
     protected const string STORE_URI = '/carts';
     protected const string SHOW_URI_TEMPLATE = '/carts/{id}';
     protected const string UPDATE_URI_TEMPLATE = '/carts/{id}';
-    protected const string DELETE_URI_TEMPLATE = '/carts/{id}';
+    protected const string DESTROY_URI_TEMPLATE = '/carts/{id}';
 
     public function test_a_cart_index_can_be_viewed_by_user(): void
     {
@@ -438,7 +438,7 @@ class CartTest extends TestCase
         $response->assertNotFound();
     }
 
-    public function test_a_cart_can_be_deleted_by_user(): void
+    public function test_a_cart_can_be_destroyed_by_user(): void
     {
         $this->withoutExceptionHandling();
         $user = User::factory()->create();
@@ -451,13 +451,13 @@ class CartTest extends TestCase
             'order_id'   => null,
         ]);
         $this->assertDatabaseCount(self::DATABASE, 1);
-        $response = $this->actingAs($user)->delete($this->getDeleteUri($cart->id));
+        $response = $this->actingAs($user)->delete($this->getDestroyUri($cart->id));
         $response->assertOk();
         $this->assertDatabaseCount(self::DATABASE, 0);
         $response->assertJsonFragment(['status' => self::STATUS_SUCCESS_PHRASE]);
     }
 
-    public function test_a_cart_cannot_be_deleted_by_guest(): void
+    public function test_a_cart_cannot_be_destroyed_by_guest(): void
     {
         $user = User::factory()->create();
         Category::factory()->create();
@@ -468,12 +468,12 @@ class CartTest extends TestCase
             'product_id' => $product->id,
             'order_id'   => null,
         ]);
-        $response = $this->delete($this->getDeleteUri($cart->id));
+        $response = $this->delete($this->getDestroyUri($cart->id));
         $response->assertRedirect($this->getLoginUri());
         $this->assertDatabaseCount(self::DATABASE, 1);
     }
 
-    public function test_a_cart_cannot_be_deleted_by_another_user(): void
+    public function test_a_cart_cannot_be_destroyed_by_another_user(): void
     {
         $user = User::factory()->create();
         $anotherUser = User::factory()->create();
@@ -485,12 +485,12 @@ class CartTest extends TestCase
             'product_id' => $product->id,
             'order_id'   => null,
         ]);
-        $response = $this->actingAs($anotherUser)->delete($this->getDeleteUri($cart->id));
+        $response = $this->actingAs($anotherUser)->delete($this->getDestroyUri($cart->id));
         $response->assertForbidden();
         $this->assertDatabaseCount(self::DATABASE, 1);
     }
 
-    public function test_a_cart_with_not_empty_order_id_cannot_be_deleted(): void
+    public function test_a_cart_with_not_empty_order_id_cannot_be_destroyed(): void
     {
         $user = User::factory()->create();
         Category::factory()->create();
@@ -504,22 +504,22 @@ class CartTest extends TestCase
             'product_id' => $product->id,
             'order_id'   => $order->id,
         ]);
-        $response = $this->actingAs($user)->delete($this->getDeleteUri($cart->id));
+        $response = $this->actingAs($user)->delete($this->getDestroyUri($cart->id));
         $response->assertBadRequest();
         $this->assertDatabaseCount(self::DATABASE, 1);
     }
 
-    public function test_a_cart_with_invalid_type_of_id_cannot_be_deleted(): void
+    public function test_a_cart_with_invalid_type_of_id_cannot_be_destroyed(): void
     {
         $user = User::factory()->create();
-        $response = $this->actingAs($user)->delete($this->getDeleteUri('test'));
+        $response = $this->actingAs($user)->delete($this->getDestroyUri('test'));
         $response->assertNotFound();
     }
 
-    public function test_a_cart_with_invalid_value_of_id_cannot_be_deleted(): void
+    public function test_a_cart_with_invalid_value_of_id_cannot_be_destroyed(): void
     {
         $user = User::factory()->create();
-        $response = $this->actingAs($user)->delete($this->getDeleteUri(10));
+        $response = $this->actingAs($user)->delete($this->getDestroyUri(10));
         $response->assertNotFound();
     }
 }

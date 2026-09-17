@@ -22,7 +22,7 @@ class ParameterTest extends TestCase
     protected const string EDIT_URI_TEMPLATE = '/admin/parameters/{id}/edit';
     protected const string SHOW_URI_TEMPLATE = '/admin/parameters/{id}';
     protected const string UPDATE_URI_TEMPLATE = '/admin/parameters/{id}';
-    protected const string DELETE_URI_TEMPLATE = '/admin/parameters/{id}';
+    protected const string DESTROY_URI_TEMPLATE = '/admin/parameters/{id}';
 
     public function test_a_parameter_index_can_be_viewed_by_admin(): void
     {
@@ -502,34 +502,34 @@ class ParameterTest extends TestCase
         $response->assertNotFound();
     }
 
-    public function test_a_parameter_can_be_deleted_by_admin(): void
+    public function test_a_parameter_can_be_destroyed_by_admin(): void
     {
         $this->withoutExceptionHandling();
         $parameter = Parameter::factory()->create();
         $this->assertDatabaseCount(self::DATABASE, 1);
-        $response = $this->actingAsAdmin()->delete($this->getDeleteUri($parameter->id));
+        $response = $this->actingAsAdmin()->delete($this->getDestroyUri($parameter->id));
         $response->assertOk();
         $this->assertDatabaseCount(self::DATABASE, 0);
         $response->assertJsonFragment(['status' => self::STATUS_SUCCESS_PHRASE]);
     }
 
-    public function test_a_parameter_cannot_be_deleted_by_guest(): void
+    public function test_a_parameter_cannot_be_destroyed_by_guest(): void
     {
         $parameter = Parameter::factory()->create();
-        $response = $this->delete($this->getDeleteUri($parameter->id));
+        $response = $this->delete($this->getDestroyUri($parameter->id));
         $response->assertRedirect($this->getLoginUri());
         $this->assertDatabaseCount(self::DATABASE, 1);
     }
 
-    public function test_a_parameter_cannot_be_deleted_by_user(): void
+    public function test_a_parameter_cannot_be_destroyed_by_user(): void
     {
         $parameter = Parameter::factory()->create();
-        $response = $this->actingAsUser()->delete($this->getDeleteUri($parameter->id));
+        $response = $this->actingAsUser()->delete($this->getDestroyUri($parameter->id));
         $response->assertForbidden();
         $this->assertDatabaseCount(self::DATABASE, 1);
     }
 
-    public function test_a_parameter_with_relation_to_the_product_cannot_be_deleted(): void
+    public function test_a_parameter_with_relation_to_the_product_cannot_be_destroyed(): void
     {
         $parameter = Parameter::factory()->create();
         Category::factory()->create();
@@ -538,21 +538,21 @@ class ParameterTest extends TestCase
         $product->parameters()->attach($parameter->id, [
             'value' => 'Test value',
         ]);
-        $response = $this->actingAsAdmin()->delete($this->getDeleteUri($parameter->id));
+        $response = $this->actingAsAdmin()->delete($this->getDestroyUri($parameter->id));
         $response->assertBadRequest();
         $this->assertDatabaseCount(self::DATABASE, 1);
         $this->assertDatabaseCount(ProductTest::DATABASE, 1);
     }
 
-    public function test_a_parameter_with_invalid_type_of_id_cannot_be_deleted(): void
+    public function test_a_parameter_with_invalid_type_of_id_cannot_be_destroyed(): void
     {
-        $response = $this->actingAsAdmin()->delete($this->getDeleteUri('test'));
+        $response = $this->actingAsAdmin()->delete($this->getDestroyUri('test'));
         $response->assertNotFound();
     }
 
-    public function test_a_parameter_with_invalid_value_of_id_cannot_be_deleted(): void
+    public function test_a_parameter_with_invalid_value_of_id_cannot_be_destroyed(): void
     {
-        $response = $this->actingAsAdmin()->delete($this->getDeleteUri(10));
+        $response = $this->actingAsAdmin()->delete($this->getDestroyUri(10));
         $response->assertNotFound();
     }
 }

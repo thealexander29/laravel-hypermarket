@@ -4,7 +4,6 @@ namespace Tests\Traits;
 
 trait EntityTrait
 {
-
     protected function getIndexUri(): string
     {
         return self::INDEX_URI;
@@ -35,8 +34,8 @@ trait EntityTrait
         return str_replace('{id}', $id, self::UPDATE_URI_TEMPLATE);
     }
 
-    protected function getDeleteUri(int|string $id): string
+    protected function getDestroyUri(int|string $id): string
     {
-        return str_replace('{id}', $id, self::DELETE_URI_TEMPLATE);
+        return str_replace('{id}', $id, self::DESTROY_URI_TEMPLATE);
     }
 }

@@ -20,7 +20,7 @@ class ProductGroupTest extends TestCase
     protected const string EDIT_URI_TEMPLATE = '/admin/product-groups/{id}/edit';
     protected const string SHOW_URI_TEMPLATE = '/admin/product-groups/{id}';
     protected const string UPDATE_URI_TEMPLATE = '/admin/product-groups/{id}';
-    protected const string DELETE_URI_TEMPLATE = '/admin/product-groups/{id}';
+    protected const string DESTROY_URI_TEMPLATE = '/admin/product-groups/{id}';
 
     public function test_a_product_group_index_can_be_viewed_by_admin(): void
     {
@@ -284,53 +284,53 @@ class ProductGroupTest extends TestCase
         $response->assertNotFound();
     }
 
-    public function test_a_product_group_can_be_deleted_by_admin(): void
+    public function test_a_product_group_can_be_destroyed_by_admin(): void
     {
         $this->withoutExceptionHandling();
         $productGroup = ProductGroup::factory()->create();
         $this->assertDatabaseCount(self::DATABASE, 1);
-        $response = $this->actingAsAdmin()->delete($this->getDeleteUri($productGroup->id));
+        $response = $this->actingAsAdmin()->delete($this->getDestroyUri($productGroup->id));
         $response->assertOk();
         $this->assertDatabaseCount(self::DATABASE, 0);
         $response->assertJsonFragment(['status' => self::STATUS_SUCCESS_PHRASE]);
     }
 
-    public function test_a_product_group_cannot_be_deleted_by_guest(): void
+    public function test_a_product_group_cannot_be_destroyed_by_guest(): void
     {
         $productGroup = ProductGroup::factory()->create();
-        $response = $this->delete($this->getDeleteUri($productGroup->id));
+        $response = $this->delete($this->getDestroyUri($productGroup->id));
         $response->assertRedirect($this->getLoginUri());
         $this->assertDatabaseCount(self::DATABASE, 1);
     }
 
-    public function test_a_product_group_cannot_be_deleted_by_user(): void
+    public function test_a_product_group_cannot_be_destroyed_by_user(): void
     {
         $productGroup = ProductGroup::factory()->create();
-        $response = $this->actingAsUser()->delete($this->getDeleteUri($productGroup->id));
+        $response = $this->actingAsUser()->delete($this->getDestroyUri($productGroup->id));
         $response->assertForbidden();
         $this->assertDatabaseCount(self::DATABASE, 1);
     }
 
-    public function test_a_product_group_with_relation_to_the_product_cannot_be_deleted(): void
+    public function test_a_product_group_with_relation_to_the_product_cannot_be_destroyed(): void
     {
         $productGroup = ProductGroup::factory()->create();
         Category::factory()->create();
         Product::factory()->create(['product_group_id' => $productGroup->id]);
-        $response = $this->actingAsAdmin()->delete($this->getDeleteUri($productGroup->id));
+        $response = $this->actingAsAdmin()->delete($this->getDestroyUri($productGroup->id));
         $response->assertBadRequest();
         $this->assertDatabaseCount(self::DATABASE, 1);
         $this->assertDatabaseCount(ProductTest::DATABASE, 1);
     }
 
-    public function test_a_product_group_with_invalid_type_of_id_cannot_be_deleted(): void
+    public function test_a_product_group_with_invalid_type_of_id_cannot_be_destroyed(): void
     {
-        $response = $this->actingAsAdmin()->delete($this->getDeleteUri('test'));
+        $response = $this->actingAsAdmin()->delete($this->getDestroyUri('test'));
         $response->assertNotFound();
     }
 
-    public function test_a_product_group_with_invalid_value_of_id_cannot_be_deleted(): void
+    public function test_a_product_group_with_invalid_value_of_id_cannot_be_destroyed(): void
     {
-        $response = $this->actingAsAdmin()->delete($this->getDeleteUri(10));
+        $response = $this->actingAsAdmin()->delete($this->getDestroyUri(10));
         $response->assertNotFound();
     }
 }

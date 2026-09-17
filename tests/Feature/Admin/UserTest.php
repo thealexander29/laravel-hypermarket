@@ -26,7 +26,7 @@ class UserTest extends TestCase
     protected const string EDIT_URI_TEMPLATE = '/admin/users/{id}/edit';
     protected const string SHOW_URI_TEMPLATE = '/admin/users/{id}';
     protected const string UPDATE_URI_TEMPLATE = '/admin/users/{id}';
-    protected const string DELETE_URI_TEMPLATE = '/admin/users/{id}';
+    protected const string DESTROY_URI_TEMPLATE = '/admin/users/{id}';
 
     public function test_a_user_index_can_be_viewed_by_admin(): void
     {
@@ -882,36 +882,36 @@ class UserTest extends TestCase
         $response->assertNotFound();
     }
 
-    public function test_a_user_can_be_deleted_by_admin(): void
+    public function test_a_user_can_be_destroyed_by_admin(): void
     {
         $this->withoutExceptionHandling();
         $actingUser = $this->makeAdminUser();
         $user = User::factory()->create();
         $this->assertDatabaseCount(self::DATABASE, 2);
-        $response = $this->actingAs($actingUser)->delete($this->getDeleteUri($user->id));
+        $response = $this->actingAs($actingUser)->delete($this->getDestroyUri($user->id));
         $response->assertOk();
         $this->assertDatabaseCount(self::DATABASE, 1);
         $response->assertJsonFragment(['status' => self::STATUS_SUCCESS_PHRASE]);
     }
 
-    public function test_a_user_cannot_be_deleted_by_guest(): void
+    public function test_a_user_cannot_be_destroyed_by_guest(): void
     {
         $user = User::factory()->create();
-        $response = $this->delete($this->getDeleteUri($user->id));
+        $response = $this->delete($this->getDestroyUri($user->id));
         $response->assertRedirect($this->getLoginUri());
         $this->assertDatabaseCount(self::DATABASE, 1);
     }
 
-    public function test_a_user_cannot_be_deleted_by_user(): void
+    public function test_a_user_cannot_be_destroyed_by_user(): void
     {
         $actingUser = $this->makeUser();
         $user = User::factory()->create();
-        $response = $this->actingAs($actingUser)->delete($this->getDeleteUri($user->id));
+        $response = $this->actingAs($actingUser)->delete($this->getDestroyUri($user->id));
         $response->assertForbidden();
         $this->assertDatabaseCount(self::DATABASE, 2);
     }
 
-    public function test_a_user_with_relation_to_the_role_can_be_deleted(): void
+    public function test_a_user_with_relation_to_the_role_can_be_destroyed(): void
     {
         $this->withoutExceptionHandling();
         $actingUser = $this->makeAdminUser();
@@ -919,13 +919,13 @@ class UserTest extends TestCase
         $role = Role::factory()->create();
         $user->roles()->attach($role->id);
         $this->assertDatabaseCount(self::DATABASE, 2);
-        $response = $this->actingAs($actingUser)->delete($this->getDeleteUri($user->id));
+        $response = $this->actingAs($actingUser)->delete($this->getDestroyUri($user->id));
         $response->assertOk();
         $response->assertJsonFragment(['status' => self::STATUS_SUCCESS_PHRASE]);
         $this->assertDatabaseCount(self::DATABASE, 1);
     }
 
-    public function test_a_user_with_relation_to_the_cart_cannot_be_deleted(): void
+    public function test_a_user_with_relation_to_the_cart_cannot_be_destroyed(): void
     {
         $actingUser = $this->makeAdminUser();
         $user = User::factory()->create();
@@ -936,32 +936,32 @@ class UserTest extends TestCase
             'user_id'    => $user->id,
             'product_id' => $product->id,
         ]);
-        $response = $this->actingAs($actingUser)->delete($this->getDeleteUri($user->id));
+        $response = $this->actingAs($actingUser)->delete($this->getDestroyUri($user->id));
         $response->assertBadRequest();
         $this->assertDatabaseCount(self::DATABASE, 2);
     }
 
-    public function test_a_user_with_relation_to_the_order_cannot_be_deleted(): void
+    public function test_a_user_with_relation_to_the_order_cannot_be_destroyed(): void
     {
         $actingUser = $this->makeAdminUser();
         $user = User::factory()->create();
         Order::factory()->create([
             'user_id' => $user->id,
         ]);
-        $response = $this->actingAs($actingUser)->delete($this->getDeleteUri($user->id));
+        $response = $this->actingAs($actingUser)->delete($this->getDestroyUri($user->id));
         $response->assertBadRequest();
         $this->assertDatabaseCount(self::DATABASE, 2);
     }
 
-    public function test_a_user_with_invalid_type_of_id_cannot_be_deleted(): void
+    public function test_a_user_with_invalid_type_of_id_cannot_be_destroyed(): void
     {
-        $response = $this->actingAsAdmin()->delete($this->getDeleteUri('test'));
+        $response = $this->actingAsAdmin()->delete($this->getDestroyUri('test'));
         $response->assertNotFound();
     }
 
-    public function test_a_user_with_invalid_value_of_id_cannot_be_deleted(): void
+    public function test_a_user_with_invalid_value_of_id_cannot_be_destroyed(): void
     {
-        $response = $this->actingAsAdmin()->delete($this->getDeleteUri(10));
+        $response = $this->actingAsAdmin()->delete($this->getDestroyUri(10));
         $response->assertNotFound();
     }
 }

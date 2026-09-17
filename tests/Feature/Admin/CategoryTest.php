@@ -20,7 +20,7 @@ class CategoryTest extends TestCase
     protected const string EDIT_URI_TEMPLATE = '/admin/categories/{id}/edit';
     protected const string SHOW_URI_TEMPLATE = '/admin/categories/{id}';
     protected const string UPDATE_URI_TEMPLATE = '/admin/categories/{id}';
-    protected const string DELETE_URI_TEMPLATE = '/admin/categories/{id}';
+    protected const string DESTROY_URI_TEMPLATE = '/admin/categories/{id}';
 
     public function test_a_category_index_can_be_viewed_by_admin(): void
     {
@@ -416,62 +416,62 @@ class CategoryTest extends TestCase
         $response->assertNotFound();
     }
 
-    public function test_a_category_can_be_deleted_by_admin(): void
+    public function test_a_category_can_be_destroyed_by_admin(): void
     {
         $this->withoutExceptionHandling();
         $category = Category::factory()->create();
         $this->assertDatabaseCount(self::DATABASE, 1);
-        $response = $this->actingAsAdmin()->delete($this->getDeleteUri($category->id));
+        $response = $this->actingAsAdmin()->delete($this->getDestroyUri($category->id));
         $response->assertOk();
         $this->assertDatabaseCount(self::DATABASE, 0);
         $response->assertJsonFragment(['status' => self::STATUS_SUCCESS_PHRASE]);
     }
 
-    public function test_a_category_cannot_be_deleted_by_guest(): void
+    public function test_a_category_cannot_be_destroyed_by_guest(): void
     {
         $category = Category::factory()->create();
-        $response = $this->delete($this->getDeleteUri($category->id));
+        $response = $this->delete($this->getDestroyUri($category->id));
         $response->assertRedirect($this->getLoginUri());
         $this->assertDatabaseCount(self::DATABASE, 1);
     }
 
-    public function test_a_category_cannot_be_deleted_by_user(): void
+    public function test_a_category_cannot_be_destroyed_by_user(): void
     {
         $category = Category::factory()->create();
-        $response = $this->actingAsUser()->delete($this->getDeleteUri($category->id));
+        $response = $this->actingAsUser()->delete($this->getDestroyUri($category->id));
         $response->assertForbidden();
         $this->assertDatabaseCount(self::DATABASE, 1);
     }
 
-    public function test_a_category_with_relation_to_the_parent_cannot_be_deleted(): void
+    public function test_a_category_with_relation_to_the_parent_cannot_be_destroyed(): void
     {
         $category = Category::factory()->create();
         Category::factory()->create(['parent_id' => $category->id]);
-        $response = $this->actingAsAdmin()->delete($this->getDeleteUri($category->id));
+        $response = $this->actingAsAdmin()->delete($this->getDestroyUri($category->id));
         $response->assertBadRequest();
         $this->assertDatabaseCount(self::DATABASE, 2);
     }
 
-    public function test_a_category_with_relation_to_the_product_cannot_be_deleted(): void
+    public function test_a_category_with_relation_to_the_product_cannot_be_destroyed(): void
     {
         $category = Category::factory()->create();
         ProductGroup::factory()->create();
         Product::factory()->create(['category_id' => $category->id]);
-        $response = $this->actingAsAdmin()->delete($this->getDeleteUri($category->id));
+        $response = $this->actingAsAdmin()->delete($this->getDestroyUri($category->id));
         $response->assertBadRequest();
         $this->assertDatabaseCount(self::DATABASE, 1);
         $this->assertDatabaseCount(ProductTest::DATABASE, 1);
     }
 
-    public function test_a_category_with_invalid_type_of_id_cannot_be_deleted(): void
+    public function test_a_category_with_invalid_type_of_id_cannot_be_destroyed(): void
     {
-        $response = $this->actingAsAdmin()->delete($this->getDeleteUri('test'));
+        $response = $this->actingAsAdmin()->delete($this->getDestroyUri('test'));
         $response->assertNotFound();
     }
 
-    public function test_a_category_with_invalid_value_of_id_cannot_be_deleted(): void
+    public function test_a_category_with_invalid_value_of_id_cannot_be_destroyed(): void
     {
-        $response = $this->actingAsAdmin()->delete($this->getDeleteUri(10));
+        $response = $this->actingAsAdmin()->delete($this->getDestroyUri(10));
         $response->assertNotFound();
     }
 }
