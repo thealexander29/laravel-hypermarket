@@ -3,6 +3,7 @@
 namespace Tests\Unit\Models;
 
 use App\Enums\Order\OrderStatusEnum;
+use App\Enums\Transaction\PaymentStatusEnum;
 use App\Models\Cart;
 use App\Models\Category;
 use App\Models\Order;
@@ -85,7 +86,7 @@ class OrderTest extends TestCase
             'user_id' => $user->id,
         ]);
         Transaction::factory(2)->create([
-            'order_id'   => $order->id,
+            'order_id' => $order->id,
         ]);
         $transactions = Transaction::query()->where('order_id', $order->id)->get();
         $this->assertEquals($transactions, $order->transactions);
@@ -99,5 +100,171 @@ class OrderTest extends TestCase
             'status'  => OrderStatusEnum::SUCCEEDED->value,
         ]);
         $this->assertEquals(OrderStatusEnum::titles()[OrderStatusEnum::SUCCEEDED->value], $order->status_title);
+    }
+
+    public function test_an_order_can_is_completed_attribute(): void
+    {
+        $user = User::factory()->create();
+        $order = Order::factory()->create([
+            'user_id' => $user->id,
+            'status'  => OrderStatusEnum::SUCCEEDED->value,
+        ]);
+        $order2 = Order::factory()->create([
+            'user_id' => $user->id,
+            'status'  => OrderStatusEnum::CREATED->value,
+        ]);
+        $this->assertTrue($order->is_completed);
+        $this->assertFalse($order2->is_completed);
+    }
+
+    public function test_an_order_can_is_canceled_attribute(): void
+    {
+        $user = User::factory()->create();
+        $order = Order::factory()->create([
+            'user_id' => $user->id,
+            'status'  => OrderStatusEnum::CANCELED->value,
+        ]);
+        $order2 = Order::factory()->create([
+            'user_id' => $user->id,
+            'status'  => OrderStatusEnum::CREATED->value,
+        ]);
+        $this->assertTrue($order->is_canceled);
+        $this->assertFalse($order2->is_canceled);
+    }
+
+    public function test_an_order_can_get_paid_amount_attribute(): void
+    {
+        $user = User::factory()->create();
+        $order = Order::factory()->create([
+            'user_id' => $user->id,
+        ]);
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create(['price' => 1000]);
+        $product2 = Product::factory()->create(['price' => 500]);
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => $order->id,
+            'quantity'   => 1,
+        ]);
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product2->id,
+            'order_id'   => $order->id,
+            'quantity'   => 2,
+        ]);
+        Transaction::factory()->create([
+            'order_id' => $order->id,
+            'amount'   => 600,
+            'status'   => PaymentStatusEnum::SUCCEEDED->value,
+        ]);
+        Transaction::factory()->create([
+            'order_id' => $order->id,
+            'amount'   => 500,
+            'status'   => PaymentStatusEnum::WAITING->value,
+        ]);
+        Transaction::factory()->create([
+            'order_id' => $order->id,
+            'amount'   => 400,
+            'status'   => PaymentStatusEnum::PENDING->value,
+        ]);
+        Transaction::factory()->create([
+            'order_id' => $order->id,
+            'amount'   => 300,
+            'status'   => PaymentStatusEnum::CANCELED->value,
+        ]);
+        $this->assertEquals(1100, $order->paid_amount);
+    }
+
+    public function test_an_order_can_get_need_to_pay_amount_attribute(): void
+    {
+        $user = User::factory()->create();
+        $order = Order::factory()->create([
+            'user_id' => $user->id,
+        ]);
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create(['price' => 1000]);
+        $product2 = Product::factory()->create(['price' => 500]);
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => $order->id,
+            'quantity'   => 1,
+        ]);
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product2->id,
+            'order_id'   => $order->id,
+            'quantity'   => 2,
+        ]);
+        Transaction::factory()->create([
+            'order_id' => $order->id,
+            'amount'   => 600,
+            'status'   => PaymentStatusEnum::SUCCEEDED->value,
+        ]);
+        Transaction::factory()->create([
+            'order_id' => $order->id,
+            'amount'   => 500,
+            'status'   => PaymentStatusEnum::WAITING->value,
+        ]);
+        Transaction::factory()->create([
+            'order_id' => $order->id,
+            'amount'   => 400,
+            'status'   => PaymentStatusEnum::PENDING->value,
+        ]);
+        Transaction::factory()->create([
+            'order_id' => $order->id,
+            'amount'   => 300,
+            'status'   => PaymentStatusEnum::CANCELED->value,
+        ]);
+        $this->assertEquals(900, $order->need_to_pay_amount);
+    }
+
+    public function test_an_order_can_get_can_pay_attribute(): void
+    {
+        $user = User::factory()->create();
+        $order = Order::factory()->create([
+            'user_id' => $user->id,
+            'status'  => OrderStatusEnum::CREATED->value,
+        ]);
+        $order2 = Order::factory()->create([
+            'user_id' => $user->id,
+            'status'  => OrderStatusEnum::SUCCEEDED->value,
+        ]);
+        $order3 = Order::factory()->create([
+            'user_id' => $user->id,
+            'status'  => OrderStatusEnum::CREATED->value,
+        ]);
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create(['price' => 1000]);
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => $order->id,
+            'quantity'   => 1,
+        ]);
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => $order2->id,
+            'quantity'   => 1,
+        ]);
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => $order3->id,
+            'quantity'   => 1,
+        ]);
+        Transaction::factory()->create([
+            'order_id' => $order3->id,
+            'amount'   => 1000,
+            'status'   => PaymentStatusEnum::SUCCEEDED->value,
+        ]);
+        $this->assertTrue($order->can_pay);
+        $this->assertFalse($order2->can_pay);
+        $this->assertFalse($order3->can_pay);
     }
 }

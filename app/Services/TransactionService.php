@@ -27,12 +27,15 @@ class TransactionService
      */
     public static function storeYookassaPayment(Order $order): YookassaPayment
     {
+        if ($order->can_pay === false) {
+            throw new Exception('Order cannot pay');
+        }
         $payment = Yookassa::make()->storePayment($order);
         if ($payment?->status !== YookassaPaymentStatusEnum::PENDING->value) {
             throw new Exception('Error processing payment');
         }
         $order->transactions()->create([
-            'amount'          => $order->total_sum,
+            'amount'          => $order->need_to_pay_amount,
             'yookassa_amount' => $payment->amount,
             'payment_uuid'    => $payment->uuid,
         ]);

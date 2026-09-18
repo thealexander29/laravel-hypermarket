@@ -21,7 +21,7 @@ class Yookassa extends AbstractPaymentMethod implements PaymentMethodInterface
     {
         $response = self::$client->createPayment([
             'amount'       => [
-                'value'    => $order->total_sum,
+                'value'    => $order->need_to_pay_amount,
                 'currency' => 'RUB',
             ],
             'confirmation' => [

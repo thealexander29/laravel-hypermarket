@@ -5,6 +5,7 @@ namespace Tests\Feature\Client;
 use App\Components\PaymentMethods\Yookassa;
 use App\Components\Payments\YookassaPayment;
 use App\Enums\Order\OrderStatusEnum;
+use App\Enums\Transaction\PaymentStatusEnum;
 use App\Models\Cart;
 use App\Models\Category;
 use App\Models\Order;
@@ -49,7 +50,6 @@ class OrderTest extends TestCase
         $response->assertOk();
         $response->assertSeeHtml($orders->pluck('id')->toArray());
         $response->assertSeeHtml($orders->pluck('date_added')->toArray());
-        $response->assertSeeHtml($orders->pluck('total_sum')->toArray());
         foreach ($orders as $order) {
             $response->assertSeeHtml(htmlspecialchars(json_encode("{$order->status_title}")));
         }
@@ -104,14 +104,34 @@ class OrderTest extends TestCase
                     'order_id'   => $order->id,
                 ]);
             }
+            Transaction::factory()->create([
+                'order_id'        => $order->id,
+                'amount'          => $order->need_to_pay_amount - 10,
+                'yookassa_amount' => $order->need_to_pay_amount - 10,
+                'status'          => PaymentStatusEnum::SUCCEEDED->value,
+            ]);
+            Transaction::factory()->create([
+                'order_id'        => $order->id,
+                'amount'          => 10,
+                'yookassa_amount' => 10,
+                'status'          => PaymentStatusEnum::PENDING->value,
+            ]);
         }
         $response = $this->actingAs($user)->get($this->getIndexUri());
         $response->assertOk();
         foreach ($orders as $order) {
             $carts = Cart::query()->where('order_id', $order->id)->get();
+            $transactions = Transaction::query()
+                ->where('order_id', $order->id)
+                ->whereIn('status', PaymentStatusEnum::paid())
+                ->get();
             $response->assertSeeHtml($order->date_added);
             $response->assertSeeHtml(htmlspecialchars(json_encode("{$order->status_title}")));
-            $this->assertEquals($order->total_sum, $carts->sum('total_sum'));
+            $response->assertSeeHtml($order->total_sum);
+            $response->assertSeeHtml($order->need_to_pay_amount);
+            $this->assertEquals($carts->sum('total_sum'), $order->total_sum);
+            $this->assertEquals($transactions->sum('amount'), $order->paid_amount);
+            $this->assertEquals(10, $order->need_to_pay_amount);
         }
     }
 
@@ -201,11 +221,25 @@ class OrderTest extends TestCase
             'product_id' => $product->id,
             'order_id'   => $order->id,
         ]);
+        Transaction::factory()->create([
+            'order_id'        => $order->id,
+            'amount'          => $order->need_to_pay_amount,
+            'yookassa_amount' => $order->need_to_pay_amount,
+            'status'          => PaymentStatusEnum::SUCCEEDED->value,
+        ]);
         $response = $this->actingAs($user)->get($this->getShowUri($order->id));
         $response->assertOk();
         $response->assertSeeHtml($order->id);
         $response->assertSeeHtml($order->carts->pluck('product_title')->toArray());
         $response->assertSeeHtml($order->total_sum);
+        $response->assertSeeHtml($order->transactions->pluck('payment_uuid')->toArray());
+        $carts = Cart::query()->where('order_id', $order->id)->get();
+        $this->assertEquals($carts->sum('total_sum'), $order->total_sum);
+        $transactions = Transaction::query()
+            ->where('order_id', $order->id)
+            ->whereIn('status', PaymentStatusEnum::paid())
+            ->get();
+        $this->assertEquals($transactions->sum('amount'), $order->paid_amount);
     }
 
     public function test_an_order_show_with_invalid_type_of_id_cannot_be_viewed(): void
@@ -250,10 +284,11 @@ class OrderTest extends TestCase
         ProductGroup::factory()->create();
         Product::factory(3)->create();
         $products = Product::all();
-        $order = Order::factory()->create([
+        $createdOrder = Order::factory()->create([
             'user_id' => $user->id,
             'status' => OrderStatusEnum::CREATED->value,
         ]);
+        $order = Order::query()->find($createdOrder->id);
         foreach ($products as $product) {
             Cart::factory()->create([
                 'user_id'    => $user->id,
@@ -265,7 +300,7 @@ class OrderTest extends TestCase
         $payment = new YookassaPayment([
             'uuid'             => $paymentUuid,
             'status'           => 'pending',
-            'amount'           => $order->total_sum,
+            'amount'           => $order->need_to_pay_amount,
             'currency'         => 'RUB',
             'confirmation_url' => "https://yoomoney.ru/api-pages/v2/payment-confirm/epl?orderId={$paymentUuid}",
         ]);
@@ -276,8 +311,8 @@ class OrderTest extends TestCase
         $response->assertConflict();
         $this->assertDatabaseCount(TransactionTest::DATABASE, 1);
         $transaction = Transaction::query()->first();
-        $this->assertEquals($order->total_sum, $transaction->amount);
-        $this->assertEquals($order->total_sum, $transaction->yookassa_amount);
+        $this->assertEquals($order->need_to_pay_amount, $transaction->amount);
+        $this->assertEquals($order->need_to_pay_amount, $transaction->yookassa_amount);
         $this->assertEquals($paymentUuid, $transaction->payment_uuid);
     }
 
@@ -303,6 +338,39 @@ class OrderTest extends TestCase
         $this->assertDatabaseCount(TransactionTest::DATABASE, 0);
     }
 
+    public function test_an_order_transaction_with_order_is_paid_cannot_be_stored(): void
+    {
+        $user = User::factory()->create();
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        Product::factory(3)->create();
+        $products = Product::all();
+        $createdOrder = Order::factory()->create([
+            'user_id' => $user->id,
+            'status'  => OrderStatusEnum::SUCCEEDED->value,
+        ]);
+        $order = Order::query()->find($createdOrder->id);
+        foreach ($products as $product) {
+            Cart::factory()->create([
+                'user_id'    => $user->id,
+                'product_id' => $product->id,
+                'order_id'   => $order->id,
+            ]);
+        }
+        $paymentUuid = '23d93cac-000f-5000-8000-126628f15141';
+        Transaction::factory()->create([
+            'order_id'        => $order->id,
+            'amount'          => $order->need_to_pay_amount,
+            'yookassa_amount' => $order->need_to_pay_amount,
+            'payment_uuid'    => $paymentUuid,
+            'status'          => PaymentStatusEnum::SUCCEEDED->value,
+        ]);
+        $response = $this->actingAs($user)->post($this->getStoreTransactionUri($order->id));
+        $response->assertOk();
+        $this->assertDatabaseCount(TransactionTest::DATABASE, 1);
+        $response->assertSeeHtml(str_replace('/', '\/', $this->getShowUri($order->id)));
+    }
+
     public function test_an_order_transaction_with_invalid_payment_cannot_be_stored(): void
     {
         $user = User::factory()->create();
@@ -325,7 +393,7 @@ class OrderTest extends TestCase
         $payment = new YookassaPayment([
             'uuid'             => $paymentUuid,
             'status'           => 'test',
-            'amount'           => $order->total_sum,
+            'amount'           => $order->need_to_pay_amount,
             'currency'         => 'RUB',
             'confirmation_url' => "https://yoomoney.ru/api-pages/v2/payment-confirm/epl?orderId={$paymentUuid}",
         ]);
@@ -338,7 +406,7 @@ class OrderTest extends TestCase
         $response->assertSeeHtml(str_replace('/', '\/', $this->getShowUri($order->id)));
     }
 
-    public function test_an_order_transaction_with_Finvalid_type_of_id_cannot_be_stored(): void
+    public function test_an_order_transaction_with_invalid_type_of_id_cannot_be_stored(): void
     {
         $user = User::factory()->create();
         $response = $this->actingAs($user)->post($this->getStoreTransactionUri('test'));

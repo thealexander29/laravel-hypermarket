@@ -88,6 +88,16 @@ export default {
                     title: 'Стоимость заказа',
                     type: 'text',
                 },
+                {
+                    key: 'paid_amount',
+                    title: 'Оплачено',
+                    type: 'text',
+                },
+                {
+                    key: 'need_to_pay_amount',
+                    title: 'К оплате',
+                    type: 'text',
+                },
             ],
         }
     },

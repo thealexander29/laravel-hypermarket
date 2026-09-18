@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductGroup;
+use App\Models\Transaction;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -31,10 +32,12 @@ class OrderTest extends TestCase
         $response->assertOk();
         $response->assertSeeHtml($orders->pluck('id')->toArray());
         $response->assertSeeHtml($orders->pluck('date_added')->toArray());
-        $response->assertSeeHtml($orders->pluck('status')->toArray());
         foreach ($orders as $order) {
             $response->assertSeeHtml(htmlspecialchars(json_encode("{$order->status_title}")));
         }
+        $response->assertSeeHtml($orders->pluck('total_sum')->toArray());
+        $response->assertSeeHtml($orders->pluck('paid_amount')->toArray());
+        $response->assertSeeHtml($orders->pluck('need_to_pay_amount')->toArray());
     }
 
     public function test_a_order_index_cannot_be_viewed_by_guest(): void
@@ -68,13 +71,28 @@ class OrderTest extends TestCase
             'product_id' => $product2->id,
             'order_id'   => $order->id,
         ]);
+        Transaction::factory(2)->create([
+            'order_id' => $order->id,
+        ]);
         $response = $this->actingAsAdmin()->get($this->getShowUri($order->id));
         $response->assertOk();
         $response->assertSeeHtml($order->id);
         $response->assertSeeHtml($order->date_added);
         $response->assertSeeHtml($order->status);
         $response->assertSeeHtml(htmlspecialchars(json_encode("{$order->status_title}")));
-        $response->assertSeeHtml($order->carts->pluck('product_title')->toArray());
+        $response->assertSeeHtml($order->total_sum);
+        $response->assertSeeHtml($order->paid_amount);
+        $response->assertSeeHtml($order->need_to_pay_amount);
+        foreach ($order->carts as $cart) {
+            $response->assertSeeHtml($cart->product_title);
+            $response->assertSeeHtml($cart->total_sum);
+        }
+        foreach ($order->transactions as $transaction) {
+            $response->assertSeeHtml($transaction->payment_uuid);
+            $response->assertSeeHtml($transaction->date_added);
+            $response->assertSeeHtml($transaction->amount);
+            $response->assertSeeHtml(htmlspecialchars(json_encode("{$transaction->status_title}")));
+        }
     }
 
     public function test_a_order_show_cannot_be_viewed_by_guest(): void

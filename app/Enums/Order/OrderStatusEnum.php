@@ -22,4 +22,18 @@ enum OrderStatusEnum: int
             self::CANCELED->value  => 'Отменен',
         ];
     }
+
+    public static function completed(): array
+    {
+        return [
+            self::SUCCEEDED->value,
+        ];
+    }
+
+    public static function canceled(): array
+    {
+        return [
+            self::CANCELED->value,
+        ];
+    }
 }

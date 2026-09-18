@@ -45,12 +45,6 @@ export default {
                     component: 'AdminEntityIndexTextComponent',
                 },
                 {
-                    key: 'status',
-                    title: 'ID статуса заказа',
-                    type: 'text',
-                    component: 'AdminEntityIndexTextComponent',
-                },
-                {
                     key: 'status_title',
                     title: 'Статус заказа',
                     type: 'text',
@@ -59,6 +53,18 @@ export default {
                 {
                     key: 'total_sum',
                     title: 'Стоимость заказа',
+                    type: 'text',
+                    component: 'AdminEntityIndexTextComponent',
+                },
+                {
+                    key: 'paid_amount',
+                    title: 'Оплачено',
+                    type: 'text',
+                    component: 'AdminEntityIndexTextComponent',
+                },
+                {
+                    key: 'need_to_pay_amount',
+                    title: 'К оплате',
                     type: 'text',
                     component: 'AdminEntityIndexTextComponent',
                 },

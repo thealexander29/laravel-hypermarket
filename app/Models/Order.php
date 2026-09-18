@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Order\OrderStatusEnum;
+use App\Enums\Transaction\PaymentStatusEnum;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -33,5 +34,32 @@ class Order extends Model
     public function getStatusTitleAttribute(): ?string
     {
         return OrderStatusEnum::titles()[$this->status] ?? null;
+    }
+
+    public function getIsCompletedAttribute(): bool
+    {
+        return in_array($this->status, OrderStatusEnum::completed(), true);
+    }
+
+    public function getIsCanceledAttribute(): bool
+    {
+        return in_array($this->status, OrderStatusEnum::canceled(), true);
+    }
+
+    public function getPaidAmountAttribute(): float
+    {
+        return $this->transactions()->whereIn('status', PaymentStatusEnum::paid())->sum('amount');
+    }
+
+    public function getNeedToPayAmountAttribute(): float
+    {
+        return max(0, $this->total_sum - $this->paid_amount);
+    }
+
+    public function getCanPayAttribute(): bool
+    {
+        return $this->is_completed === false
+            && $this->is_canceled === false
+            && $this->need_to_pay_amount > 0;
     }
 }
