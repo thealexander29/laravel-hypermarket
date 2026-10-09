@@ -53,4 +53,18 @@ class CartService
         }
         return true;
     }
+
+    public static function syncCarts(): void
+    {
+        foreach (auth()->user()->carts as $cart) {
+            $productQuantity = $cart->product->quantity;
+            if ($cart->quantity <= $productQuantity) {
+                continue;
+            }
+            $cart->update([
+                'quantity' => $productQuantity,
+            ]);
+            $cart->fresh();
+        }
+    }
 }

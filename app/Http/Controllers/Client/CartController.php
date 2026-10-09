@@ -5,8 +5,6 @@ namespace App\Http\Controllers\Client;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Client\Cart\StoreRequest;
 use App\Http\Requests\Client\Cart\UpdateRequest;
-use App\Http\Resources\Cart\CartWithProductResource;
-use App\Http\Resources\User\UserWithCartResource;
 use App\Mappers\Client\CartMapper;
 use App\Models\Cart;
 use App\Services\CartService;
@@ -19,6 +17,7 @@ class CartController extends Controller
 {
     public function index(): ResponseFactory|Response
     {
+        CartService::syncCarts();
         return inertia('Client/Cart/Index', CartMapper::index());
     }
 
@@ -27,7 +26,7 @@ class CartController extends Controller
         $data = $request->validated();
         $cart = CartService::store($data);
         return $cart
-            ? $this->sendSuccessResponse(data: $this->makeSuccessResponse($cart))
+            ? $this->sendSuccessResponse(data: CartMapper::store($cart))
             : $this->sendErrorResponse(HttpResponse::HTTP_BAD_REQUEST);
     }
 
@@ -36,7 +35,7 @@ class CartController extends Controller
         $data = $request->validated();
         $cart = CartService::update($cart, $data);
         return $cart
-            ? $this->sendSuccessResponse(data: $this->makeSuccessResponse($cart))
+            ? $this->sendSuccessResponse(data: CartMapper::update($cart))
             : $this->sendErrorResponse(HttpResponse::HTTP_BAD_REQUEST);
     }
 
@@ -44,15 +43,7 @@ class CartController extends Controller
     {
         $result = CartService::delete($cart);
         return $result
-            ? $this->sendSuccessResponse(data: $this->makeSuccessResponse())
+            ? $this->sendSuccessResponse(data: CartMapper::destroy())
             : $this->sendErrorResponse(HttpResponse::HTTP_BAD_REQUEST);
-    }
-
-    private function makeSuccessResponse(?Cart $cart = null): array
-    {
-        return [
-            'cart' => $cart ? CartWithProductResource::make($cart)->resolve() : null,
-            'user' => UserWithCartResource::make(auth()->user()->refresh())->resolve(),
-        ];
     }
 }

@@ -2,15 +2,24 @@
 
 namespace App\Services;
 
+use App\Exceptions\Order\OrderStoreException;
 use App\Models\Order;
 use Exception;
 use Illuminate\Support\Facades\DB;
 
 class OrderService
 {
-    public static function store(): Order|false
+    /**
+     * @throws \Throwable
+     * @throws OrderStoreException
+     */
+    public static function store(): Order
     {
         try {
+            if (OrderService::canStore() === false) {
+                CartService::syncCarts();
+                throw new OrderStoreException('Некоторые товары на складе закончились. Состав заказа был изменен.');
+            }
             DB::beginTransaction();
             $order = auth()->user()->orders()->create();
             if (empty($order)) {
@@ -18,10 +27,22 @@ class OrderService
             }
             auth()->user()->carts()->update(['order_id' => $order->id]);
             DB::commit();
+        } catch (OrderStoreException $exception) {
+            throw new OrderStoreException($exception->getMessage());
         } catch (Exception $exception) {
             DB::rollBack();
-            return false;
+            throw new OrderStoreException('Не удалось создать заказ по техническим причинам.');
         }
-        return $order;
+        return $order->fresh();
+    }
+
+    public static function canStore(): bool
+    {
+        foreach (auth()->user()->carts as $cart) {
+            if ($cart->quantity > $cart->product->quantity) {
+                return false;
+            }
+        }
+        return true;
     }
 }

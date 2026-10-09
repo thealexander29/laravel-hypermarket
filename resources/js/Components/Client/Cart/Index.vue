@@ -36,16 +36,19 @@
                     </tbody>
                 </table>
             </div>
-            <ClientOrderCreateComponent :routes="routes"></ClientOrderCreateComponent>
+            <div class="text-right">
+                <div class="mb-4">
+                    Итого: {{ this.$page.props.auth?.user?.carts_total_sum }}
+                </div>
+                <div>
+                    <Link :href="route(routes.orders.create)"
+                          class="inline-block py-2 px-3 bg-indigo-800 border border-indigo-900 text-center text-white"
+                    >Перейти к оформлению заказа</Link>
+                </div>
+            </div>
         </template>
         <template v-else>
-            <div class="bg-white border-gray-200 border p-4">
-                <span>Добавьте товары в корзину, перейдите в </span>
-                <Link :href="route(routes.categories.index)"
-                      class="text-indigo-600"
-                >каталог</Link>
-                <span>.</span>
-            </div>
+            <ClientCartEmptyComponent></ClientCartEmptyComponent>
         </template>
     </div>
 </template>
@@ -58,10 +61,12 @@ import ClientCartIndexTextComponent from "@/Components/Client/Cart/Index/Text.vu
 import ClientCartUpdateComponent from "@/Components/Client/Cart/Update.vue";
 import ClientOrderCreateComponent from "@/Components/Client/Order/Create.vue";
 import {Link} from "@inertiajs/vue3";
+import ClientCartEmptyComponent from "@/Components/Client/Cart/Empty.vue";
 
 export default {
     name: 'ClientCartIndexComponent',
     components: {
+        ClientCartEmptyComponent,
         ClientCartButtonsDestroyComponent,
         ClientCartIndexImageComponent,
         ClientCartIndexProductComponent,
@@ -72,20 +77,18 @@ export default {
     },
     props: {
         carts: Array,
+        user: Object,
     },
     data() {
         return {
             routes: {
-                categories: {
-                    index: 'client.categories.index',
-                },
                 carts: {
                     store: 'client.carts.store',
                     update: 'client.carts.update',
                     destroy: 'client.carts.destroy',
                 },
                 orders: {
-                    store: 'client.orders.store',
+                    create: 'client.orders.create',
                 },
                 products: {
                     show: 'client.products.show',
@@ -129,6 +132,9 @@ export default {
                 },
             ],
         }
+    },
+    mounted() {
+        this.$page.props.auth.user = this.user;
     },
     methods: {
         setCart(cart, index) {

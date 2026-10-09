@@ -8,6 +8,7 @@ use App\Components\Payments\YookassaPayment;
 use App\Enums\Order\OrderStatusEnum;
 use App\Enums\Transaction\PaymentStatusEnum;
 use App\Enums\Transaction\YookassaPaymentStatusEnum;
+use App\Exceptions\Order\OrderStoreTransactionException;
 use App\Models\Order;
 use App\Models\Transaction;
 use Exception;
@@ -15,11 +16,15 @@ use Exception;
 class TransactionService
 {
     /**
-     * @throws Exception
+     * @throws OrderStoreTransactionException
      */
     public static function storePayment(Order $order): AbstractPayment
     {
-        return self::storeYookassaPayment($order);
+        try {
+            return self::storeYookassaPayment($order);
+        } catch (Exception $exception) {
+            throw new OrderStoreTransactionException('Не удалось оплатить заказ. Попробуйте позже.');
+        }
     }
 
     /**

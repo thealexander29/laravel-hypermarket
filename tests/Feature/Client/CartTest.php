@@ -29,10 +29,19 @@ class CartTest extends TestCase
         $user = User::factory()->create();
         Category::factory()->create();
         ProductGroup::factory()->create();
-        Product::factory(5)->create();
-        Cart::factory(5)->create([
-            'user_id'  => $user->id,
-            'order_id' => null,
+        $product = Product::factory()->create(['quantity' => 10]);
+        $product2 = Product::factory()->create(['quantity' => 10]);
+        Cart::factory()->create([
+            'product_id' => $product->id,
+            'user_id'    => $user->id,
+            'order_id'   => null,
+            'quantity'   => 1,
+        ]);
+        Cart::factory()->create([
+            'product_id' => $product2->id,
+            'user_id'    => $user->id,
+            'order_id'   => null,
+            'quantity'   => 2,
         ]);
         $carts = Cart::all();
         $response = $this->actingAs($user)->get($this->getIndexUri());
@@ -120,6 +129,34 @@ class CartTest extends TestCase
         foreach ($cartsWithOrder as $cartWithOrder) {
             $response->assertDontSeeHtml($cartWithOrder->product_title);
         }
+    }
+
+    public function test_a_cart_index_with_not_enough_available_quantity_can_be_viewed(): void
+    {
+        $this->withoutExceptionHandling();
+        $user = User::factory()->create();
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create(['quantity' => 10]);
+        $product2 = Product::factory()->create(['quantity' => 2]);
+        $cart = Cart::factory()->create([
+            'product_id' => $product->id,
+            'user_id'    => $user->id,
+            'order_id'   => null,
+            'quantity'   => 5,
+        ]);
+        $cart2 = Cart::factory()->create([
+            'product_id' => $product2->id,
+            'user_id'    => $user->id,
+            'order_id'   => null,
+            'quantity'   => 3,
+        ]);
+        $response = $this->actingAs($user)->get($this->getIndexUri());
+        $response->assertOk();
+        $updatedCart = Cart::query()->find($cart->id);
+        $updatedCart2 = Cart::query()->find($cart2->id);
+        $this->assertEquals(5, $updatedCart->quantity);
+        $this->assertEquals(2, $updatedCart2->quantity);
     }
 
     public function test_a_cart_can_be_stored_by_user(): void

@@ -25,6 +25,7 @@ Route::name('client.')->group(function () {
             Route::delete('carts/{cart}', [CartController::class, 'destroy'])->name('carts.destroy');
         });
         Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
+        Route::get('orders/create', [OrderController::class, 'create'])->name('orders.create');
         Route::group(['middleware' => CanStoreOrderMiddleware::class], function () {
             Route::post('orders', [OrderController::class, 'store'])->name('orders.store');
         });

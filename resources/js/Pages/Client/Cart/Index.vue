@@ -1,6 +1,8 @@
 <template>
     <article class="w-full bg-gray-50 p-4 min-h-screen">
-        <ClientCartIndexComponent :carts="carts"></ClientCartIndexComponent>
+        <ClientCartIndexComponent :carts="carts"
+                                  :user="user"
+        ></ClientCartIndexComponent>
     </article>
 </template>
 
@@ -16,6 +18,7 @@ export default {
     layout: ClientLayout,
     props: {
         carts: Array,
+        user: Object,
     }
 }
 </script>

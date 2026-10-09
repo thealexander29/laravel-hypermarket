@@ -1,27 +1,47 @@
 <template>
-    <div class="text-right">
-        <div class="mb-4">
-            Итого: {{ this.$page.props.auth?.user?.carts_total_sum }}
-        </div>
-        <div>
-            <Link method="post"
-                  :href="route(routes.orders.store)"
-                  class="inline-block py-2 px-3 bg-indigo-800 border border-indigo-900 text-center text-white"
-            >Оформить</Link>
-        </div>
+    <div class="w-3/4 mx-auto">
+        <template v-if="carts.length === 0">
+            <ClientCartEmptyComponent></ClientCartEmptyComponent>
+        </template>
+        <template v-else-if="order === null">
+            <ClientOrderCreateFormComponent :carts="carts"
+                                            :user="user"
+                                            @store-order="(newOrder) => setOrder(newOrder)"
+            ></ClientOrderCreateFormComponent>
+        </template>
+        <template v-else>
+            <ClientOrderCreateSuccessComponent :order="order"></ClientOrderCreateSuccessComponent>
+        </template>
     </div>
 </template>
 
 <script>
-import {Link} from "@inertiajs/vue3";
+import ClientCartEmptyComponent from "@/Components/Client/Cart/Empty.vue";
+import ClientOrderCreateSuccessComponent from "@/Components/Client/Order/Create/Success.vue";
+import ClientOrderCreateFormComponent from "@/Components/Client/Order/Create/Form.vue";
+import FormIndexComponent from "@/Components/Form/Index.vue";
 
 export default {
     name: 'ClientOrderCreateComponent',
     components: {
-        Link,
+        FormIndexComponent,
+        ClientOrderCreateFormComponent,
+        ClientOrderCreateSuccessComponent,
+        ClientCartEmptyComponent,
     },
     props: {
-        routes: Object,
+        carts: Array,
+        user: Object,
+    },
+    data() {
+        return {
+            order: null,
+        }
+    },
+    methods: {
+        setOrder(order) {
+            this.order = order;
+        }
     }
 }
 </script>

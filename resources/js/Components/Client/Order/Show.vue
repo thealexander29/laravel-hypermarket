@@ -1,5 +1,5 @@
 <template>
-    <div class="w-3/4 mx-auto">
+    <div>
         <div class="mb-4 border-b border-gray-500">
             <div class="mb-2 text-lg">
                 Заказ #{{ order.id }}
@@ -22,7 +22,7 @@
             Итого к оплате: {{ order.need_to_pay_amount }}
         </div>
         <div class="flex justify-between">
-            <ClientOrderButtonBackComponent :routes="routes"></ClientOrderButtonBackComponent>
+            <ClientOrderShowBackComponent :routes="routes"></ClientOrderShowBackComponent>
             <template v-if="order.can_pay">
                 <ClientOrderTransactionCreateComponent :routes="routes"
                                                        :order="order"
@@ -34,16 +34,16 @@
 
 <script>
 import {Link} from "@inertiajs/vue3";
-import ClientOrderButtonBackComponent from "@/Components/Client/Order/Button/Back.vue";
 import ClientOrderCartIndexComponent from "@/Components/Client/Order/Cart/Index.vue";
+import ClientOrderShowBackComponent from "@/Components/Client/Order/Show/Back.vue";
 import ClientOrderTransactionCreateComponent from "@/Components/Client/Order/Transaction/Create.vue";
 import ClientOrderTransactionIndexComponent from "@/Components/Client/Order/Transaction/Index.vue";
 
 export default {
     name: 'ClientOrderShowComponent',
     components: {
-        ClientOrderButtonBackComponent,
         ClientOrderCartIndexComponent,
+        ClientOrderShowBackComponent,
         ClientOrderTransactionCreateComponent,
         ClientOrderTransactionIndexComponent,
         Link,

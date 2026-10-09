@@ -24,6 +24,7 @@ class OrderTest extends TestCase
     use RefreshDatabase;
     public const string DATABASE = 'orders';
     protected const string INDEX_URI = '/orders';
+    protected const string CREATE_URI = '/orders/create';
     protected const string STORE_URI = '/orders';
     protected const string SHOW_URI_TEMPLATE = '/orders/{id}';
     protected const string INDEX_TRANSACTION_URI_TEMPLATE = '/orders/{id}/transactions';
@@ -135,6 +136,49 @@ class OrderTest extends TestCase
         }
     }
 
+    public function test_an_order_create_can_be_viewed_by_user(): void
+    {
+        $this->withoutExceptionHandling();
+        $user = User::factory()->create();
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create(['quantity' => 10]);
+        $product2 = Product::factory()->create(['quantity' => 10]);
+        Cart::factory()->create([
+            'product_id' => $product->id,
+            'user_id'    => $user->id,
+            'order_id'   => null,
+            'quantity'   => 1,
+        ]);
+        Cart::factory()->create([
+            'product_id' => $product2->id,
+            'user_id'    => $user->id,
+            'order_id'   => null,
+            'quantity'   => 2,
+        ]);
+        $carts = Cart::all();
+        $response = $this->actingAs($user)->get($this->getCreateUri());
+        $response->assertOk();
+        $response->assertSeeHtml($carts->pluck('id')->toArray());
+        $response->assertSeeHtml($carts->pluck('product_title')->toArray());
+        $response->assertSeeHtml($carts->pluck('quantity')->toArray());
+        $response->assertSeeHtml($carts->pluck('total_sum')->toArray());
+    }
+
+    public function test_an_order_create_cannot_be_viewed_by_guest(): void
+    {
+        $response = $this->get($this->getCreateUri());
+        $response->assertRedirect($this->getLoginUri());
+    }
+
+    public function test_an_order_create_with_empty_carts_can_be_viewed(): void
+    {
+        $this->withoutExceptionHandling();
+        $user = User::factory()->create();
+        $response = $this->actingAs($user)->get($this->getCreateUri());
+        $response->assertOk();
+    }
+
     public function test_an_order_can_be_stored_by_user(): void
     {
         $this->withoutExceptionHandling();
@@ -150,7 +194,7 @@ class OrderTest extends TestCase
         $response = $this->actingAs($user)->post($this->getStoreUri());
         $this->assertDatabaseCount(self::DATABASE, 1);
         $order = Order::query()->first();
-        $response->assertRedirect($this->getShowUri($order->id));
+        $response->assertOk();
         $updatedCart = Cart::query()->find($cart->id);
         $this->assertEquals($updatedCart->order_id, $order->id);
     }
@@ -166,6 +210,23 @@ class OrderTest extends TestCase
     public function test_an_order_with_empty_cart_cannot_be_stored(): void
     {
         $user = User::factory()->create();
+        $response = $this->actingAs($user)->post($this->getStoreUri());
+        $response->assertBadRequest();
+        $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_an_order_with_not_enough_available_cart_quantity_cannot_be_stored(): void
+    {
+        $user = User::factory()->create();
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create(['quantity' => 2]);
+        Cart::factory()->create([
+            'product_id' => $product->id,
+            'user_id'    => $user->id,
+            'order_id'   => null,
+            'quantity'   => 3,
+        ]);
         $response = $this->actingAs($user)->post($this->getStoreUri());
         $response->assertBadRequest();
         $this->assertDatabaseCount(self::DATABASE, 0);

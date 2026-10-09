@@ -1,6 +1,8 @@
 <template>
     <article class="w-full bg-gray-50 p-4 min-h-screen">
-        <ClientOrderShowComponent :order="order"></ClientOrderShowComponent>
+        <div class="w-3/4 mx-auto">
+            <ClientOrderShowComponent :order="order"></ClientOrderShowComponent>
+        </div>
     </article>
 </template>
 
