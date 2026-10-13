@@ -17,7 +17,7 @@ class CartController extends Controller
 {
     public function index(): ResponseFactory|Response
     {
-        CartService::syncCarts();
+        CartService::syncQuantity();
         return inertia('Client/Cart/Index', CartMapper::index());
     }
 

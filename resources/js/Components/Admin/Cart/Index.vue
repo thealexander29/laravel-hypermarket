@@ -5,7 +5,7 @@
             <div class="mr-2"
                  :data-cart-id="cart.id"
             >
-                {{ cart.product_title }} ({{ cart.quantity }} шт.) - {{ cart.total_sum }}
+                {{ cart.title }} (арт. {{ cart.article }}) {{ cart.quantity }} шт. - {{ cart.total_sum }}
             </div>
         </div>
     </div>

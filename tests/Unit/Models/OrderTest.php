@@ -41,11 +41,19 @@ class OrderTest extends TestCase
             'user_id'    => $user->id,
             'product_id' => $product->id,
             'order_id'   => $order->id,
+            'article'    => $product->article,
+            'title'      => $product->title,
+            'price'      => $product->price,
+            'old_price'  => $product->old_price,
         ]);
         Cart::factory()->create([
             'user_id'    => $user->id,
             'product_id' => $product2->id,
             'order_id'   => $order->id,
+            'article'    => $product2->article,
+            'title'      => $product2->title,
+            'price'      => $product2->price,
+            'old_price'  => $product2->old_price,
         ]);
         $carts = Cart::query()->where('order_id', $order->id)->get();
         $this->assertEquals($carts, $order->carts);
@@ -74,6 +82,10 @@ class OrderTest extends TestCase
             'user_id'    => $user->id,
             'product_id' => $product->id,
             'order_id'   => $order->id,
+            'article'    => $product->article,
+            'title'      => $product->title,
+            'price'      => $product->price,
+            'old_price'  => $product->old_price,
             'quantity'   => 2,
         ]);
         $this->assertEquals(200, $order->total_sum);
@@ -146,12 +158,20 @@ class OrderTest extends TestCase
             'user_id'    => $user->id,
             'product_id' => $product->id,
             'order_id'   => $order->id,
+            'article'    => $product->article,
+            'title'      => $product->title,
+            'price'      => $product->price,
+            'old_price'  => $product->old_price,
             'quantity'   => 1,
         ]);
         Cart::factory()->create([
             'user_id'    => $user->id,
             'product_id' => $product2->id,
             'order_id'   => $order->id,
+            'article'    => $product2->article,
+            'title'      => $product2->title,
+            'price'      => $product2->price,
+            'old_price'  => $product2->old_price,
             'quantity'   => 2,
         ]);
         Transaction::factory()->create([
@@ -191,12 +211,20 @@ class OrderTest extends TestCase
             'user_id'    => $user->id,
             'product_id' => $product->id,
             'order_id'   => $order->id,
+            'article'    => $product->article,
+            'title'      => $product->title,
+            'price'      => $product->price,
+            'old_price'  => $product->old_price,
             'quantity'   => 1,
         ]);
         Cart::factory()->create([
             'user_id'    => $user->id,
             'product_id' => $product2->id,
             'order_id'   => $order->id,
+            'article'    => $product2->article,
+            'title'      => $product2->title,
+            'price'      => $product2->price,
+            'old_price'  => $product2->old_price,
             'quantity'   => 2,
         ]);
         Transaction::factory()->create([
@@ -244,18 +272,30 @@ class OrderTest extends TestCase
             'user_id'    => $user->id,
             'product_id' => $product->id,
             'order_id'   => $order->id,
+            'article'    => $product->article,
+            'title'      => $product->title,
+            'price'      => $product->price,
+            'old_price'  => $product->old_price,
             'quantity'   => 1,
         ]);
         Cart::factory()->create([
             'user_id'    => $user->id,
             'product_id' => $product->id,
             'order_id'   => $order2->id,
+            'article'    => $product->article,
+            'title'      => $product->title,
+            'price'      => $product->price,
+            'old_price'  => $product->old_price,
             'quantity'   => 1,
         ]);
         Cart::factory()->create([
             'user_id'    => $user->id,
             'product_id' => $product->id,
             'order_id'   => $order3->id,
+            'article'    => $product->article,
+            'title'      => $product->title,
+            'price'      => $product->price,
+            'old_price'  => $product->old_price,
             'quantity'   => 1,
         ]);
         Transaction::factory()->create([

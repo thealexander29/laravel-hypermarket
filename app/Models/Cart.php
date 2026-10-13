@@ -26,6 +26,6 @@ class Cart extends Model
 
     public function getTotalSumAttribute(): float
     {
-        return $this->product->price * $this->quantity;
+        return ($this->price ?? $this->product->price) * $this->quantity;
     }
 }

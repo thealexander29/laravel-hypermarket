@@ -65,11 +65,19 @@ class OrderTest extends TestCase
             'user_id'    => $user->id,
             'product_id' => $product->id,
             'order_id'   => $order->id,
+            'article'    => $product->article,
+            'title'      => $product->title,
+            'price'      => $product->price,
+            'old_price'  => $product->old_price,
         ]);
         Cart::factory()->create([
             'user_id'    => $user->id,
             'product_id' => $product2->id,
             'order_id'   => $order->id,
+            'article'    => $product2->article,
+            'title'      => $product2->title,
+            'price'      => $product2->price,
+            'old_price'  => $product2->old_price,
         ]);
         Transaction::factory(2)->create([
             'order_id' => $order->id,
@@ -84,7 +92,8 @@ class OrderTest extends TestCase
         $response->assertSeeHtml($order->paid_amount);
         $response->assertSeeHtml($order->need_to_pay_amount);
         foreach ($order->carts as $cart) {
-            $response->assertSeeHtml($cart->product_title);
+            $response->assertSeeHtml($cart->article);
+            $response->assertSeeHtml($cart->title);
             $response->assertSeeHtml($cart->total_sum);
         }
         foreach ($order->transactions as $transaction) {

@@ -17,7 +17,7 @@ class OrderService
     {
         try {
             if (OrderService::canStore() === false) {
-                CartService::syncCarts();
+                CartService::syncQuantity();
                 throw new OrderStoreException('Некоторые товары на складе закончились. Состав заказа был изменен.');
             }
             DB::beginTransaction();
@@ -25,7 +25,7 @@ class OrderService
             if (empty($order)) {
                 throw new Exception('Не удалось выполнить store');
             }
-            auth()->user()->carts()->update(['order_id' => $order->id]);
+            CartService::setOrder($order);
             DB::commit();
         } catch (OrderStoreException $exception) {
             throw new OrderStoreException($exception->getMessage());

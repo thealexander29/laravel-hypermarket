@@ -4,7 +4,7 @@
             Состав заказа:
         </div>
         <div v-for="cart in order.carts" class="mb-2">
-            {{ cart.product_title }} ({{ cart.quantity }} шт.) - {{ cart.total_sum }}
+            {{ cart.title }} (арт. {{ cart.article }}) {{ cart.quantity }} шт. - {{ cart.total_sum }}
         </div>
     </div>
 </template>

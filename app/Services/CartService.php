@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Cart;
+use App\Models\Order;
 use Exception;
 use Illuminate\Support\Facades\DB;
 
@@ -54,7 +55,7 @@ class CartService
         return true;
     }
 
-    public static function syncCarts(): void
+    public static function syncQuantity(): void
     {
         foreach (auth()->user()->carts as $cart) {
             $productQuantity = $cart->product->quantity;
@@ -65,6 +66,20 @@ class CartService
                 'quantity' => $productQuantity,
             ]);
             $cart->fresh();
+        }
+    }
+
+    public static function setOrder(Order $order): void
+    {
+        foreach (auth()->user()->carts as $cart) {
+            $product = $cart->product;
+            $cart->update([
+                'order_id'  => $order->id,
+                'article'   => $product->article,
+                'title'     => $product->title,
+                'price'     => $product->price,
+                'old_price' => $product->old_price,
+            ]);
         }
     }
 }

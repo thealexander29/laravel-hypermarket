@@ -197,6 +197,10 @@ class OrderTest extends TestCase
         $response->assertOk();
         $updatedCart = Cart::query()->find($cart->id);
         $this->assertEquals($updatedCart->order_id, $order->id);
+        $this->assertEquals($updatedCart->article, $product->article);
+        $this->assertEquals($updatedCart->title, $product->title);
+        $this->assertEquals($updatedCart->price, $product->price);
+        $this->assertEquals($updatedCart->old_price, $product->old_price);
     }
 
     public function test_an_order_cannot_be_stored_by_guest(): void
@@ -281,6 +285,10 @@ class OrderTest extends TestCase
             'user_id'    => $user->id,
             'product_id' => $product->id,
             'order_id'   => $order->id,
+            'article'    => $product->article,
+            'title'      => $product->title,
+            'price'      => $product->price,
+            'old_price'  => $product->old_price,
         ]);
         Transaction::factory()->create([
             'order_id'        => $order->id,
@@ -296,6 +304,10 @@ class OrderTest extends TestCase
         $response->assertSeeHtml($order->transactions->pluck('payment_uuid')->toArray());
         $carts = Cart::query()->where('order_id', $order->id)->get();
         $this->assertEquals($carts->sum('total_sum'), $order->total_sum);
+        foreach ($carts as $cart) {
+            $response->assertSeeHtml($cart->article);
+            $response->assertSeeHtml($cart->title);
+        }
         $transactions = Transaction::query()
             ->where('order_id', $order->id)
             ->whereIn('status', PaymentStatusEnum::paid())

@@ -16,10 +16,16 @@ class CartFactory extends Factory
 {
     public function definition(): array
     {
+        $product = Product::query()->get()->random();
+        $orderId = Order::query()->count() > 0 ? Order::query()->get()->random()->id : null;
         return [
-            'product_id' => Product::query()->get()->random()->id,
+            'product_id' => $product->id,
             'user_id'    => User::query()->get()->random()->id,
-            'order_id'   => Order::query()->count() > 0 ? Order::query()->get()->random()->id : null,
+            'order_id'   => $orderId,
+            'article'    => $orderId ? $product->article : null,
+            'title'      => $orderId ? $product->title : null,
+            'price'      => $orderId ? $product->price : null,
+            'old_price'  => $orderId ? $product->old_price : null,
             'quantity'   => $this->faker->numberBetween(1, 10),
             'status'     => OrderStatusEnum::random()->value,
         ];

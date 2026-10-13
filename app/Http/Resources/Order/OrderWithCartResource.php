@@ -2,7 +2,7 @@
 
 namespace App\Http\Resources\Order;
 
-use App\Http\Resources\Cart\CartWithProductResource;
+use App\Http\Resources\Cart\OrderCartResource;
 use App\Http\Resources\Transaction\TransactionResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -22,7 +22,7 @@ class OrderWithCartResource extends JsonResource
             'date_added'         => $this->date_added,
             'status'             => $this->status,
             'status_title'       => $this->status_title,
-            'carts'              => CartWithProductResource::collection($this->carts)->resolve(),
+            'carts'              => OrderCartResource::collection($this->carts)->resolve(),
             'total_sum'          => $this->total_sum,
             'transactions'       => TransactionResource::collection($this->transactions)->resolve(),
             'paid_amount'        => $this->paid_amount,
