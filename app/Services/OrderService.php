@@ -2,10 +2,15 @@
 
 namespace App\Services;
 
+use App\Enums\Cart\CartStatusEnum;
+use App\Exceptions\Cart\CartReserveException;
 use App\Exceptions\Order\OrderStoreException;
+use App\Models\Cart;
 use App\Models\Order;
 use Exception;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class OrderService
 {
@@ -44,5 +49,88 @@ class OrderService
             }
         }
         return true;
+    }
+
+    public static function getToReserve(): Collection
+    {
+        $carts = Cart::query()
+            ->where('status', CartStatusEnum::NOT_RESERVED)
+            ->whereNotNull('order_id')
+            ->get();
+        return Order::query()->whereIn('id', $carts->pluck('order_id')->toArray())->get();
+    }
+
+    /**
+     * @throws \Throwable
+     */
+    public static function reserve(Order $order): bool
+    {
+        try {
+            OrderService::reserveCarts($order);
+        } catch (CartReserveException $exception) {
+            Log::channel('order')->error($exception->getMessage());
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * @throws \Throwable
+     * @throws CartReserveException
+     */
+    public static function reserveCarts(Order $order): void
+    {
+        try {
+            $carts = $order->carts()->where('status', CartStatusEnum::NOT_RESERVED)->get();
+            foreach ($carts as $cart) {
+                if (CartService::canReserve($cart) === false) {
+                    throw new CartReserveException('Недостаточно товара в наличии');
+                }
+            }
+            foreach ($carts as $cart) {
+                CartService::runReserve($cart);
+            }
+        } catch (CartReserveException $exception) {
+            throw new CartReserveException($exception->getMessage());
+        }
+    }
+
+    public static function getToCancelReserve(): Collection
+    {
+        $carts = Cart::query()
+            ->where('status', CartStatusEnum::RESERVED)
+            ->whereNotNull('order_id')
+            ->get();
+        return Order::query()->whereIn('id', $carts->pluck('order_id')->toArray())->get();
+    }
+
+    /**
+     * @throws \Throwable
+     */
+    public static function cancelReserve(Order $order): bool
+    {
+        try {
+            OrderService::cancelReserveCarts($order);
+        } catch (CartReserveException $exception) {
+            Log::channel('order')->error($exception->getMessage());
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * @throws \Throwable
+     * @throws CartReserveException
+     */
+    public static function cancelReserveCarts(Order $order): void
+    {
+        try {
+            $carts = $order->carts()->where('status', CartStatusEnum::RESERVED)->get();
+            foreach ($carts as $cart) {
+                CartService::cancelReserve($cart);
+            }
+        } catch (CartReserveException $exception) {
+            throw new CartReserveException($exception->getMessage());
+        }
     }
 }

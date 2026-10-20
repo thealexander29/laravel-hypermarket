@@ -15,14 +15,17 @@ class OrderCartResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id'         => $this->id,
-            'product_id' => $this->product_id,
-            'article'    => $this->article,
-            'title'      => $this->title,
-            'price'      => $this->price,
-            'old_price'  => $this->old_price,
-            'quantity'   => $this->quantity,
-            'total_sum'  => $this->total_sum,
+            'id'           => $this->id,
+            'product_id'   => $this->product_id,
+            'article'      => $this->article,
+            'title'        => $this->title,
+            'price'        => $this->price,
+            'old_price'    => $this->old_price,
+            'quantity'     => $this->quantity,
+            'total_sum'    => $this->total_sum,
+            'status'       => $this->status,
+            'status_title' => $this->status_title,
+            'is_reserved'  => $this->is_reserved,
         ];
     }
 }

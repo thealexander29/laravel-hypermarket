@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\Models;
 
+use App\Enums\Cart\CartStatusEnum;
 use App\Enums\Order\OrderStatusEnum;
 use App\Enums\Transaction\PaymentStatusEnum;
 use App\Models\Cart;
@@ -306,5 +307,73 @@ class OrderTest extends TestCase
         $this->assertTrue($order->can_pay);
         $this->assertFalse($order2->can_pay);
         $this->assertFalse($order3->can_pay);
+    }
+
+    public function test_an_order_can_get_is_reserved_attribute(): void
+    {
+        $user = User::factory()->create();
+        $order = Order::factory()->create([
+            'user_id' => $user->id,
+            'status'  => OrderStatusEnum::CREATED->value,
+        ]);
+        $order2 = Order::factory()->create([
+            'user_id' => $user->id,
+            'status'  => OrderStatusEnum::CREATED->value,
+        ]);
+        $order3 = Order::factory()->create([
+            'user_id' => $user->id,
+            'status'  => OrderStatusEnum::CREATED->value,
+        ]);
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create();
+        $product2 = Product::factory()->create();
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => $order->id,
+            'article'    => $product->article,
+            'title'      => $product->title,
+            'price'      => $product->price,
+            'old_price'  => $product->old_price,
+            'quantity'   => 1,
+            'status'     => CartStatusEnum::RESERVED->value,
+        ]);
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product2->id,
+            'order_id'   => $order2->id,
+            'article'    => $product2->article,
+            'title'      => $product2->title,
+            'price'      => $product2->price,
+            'old_price'  => $product2->old_price,
+            'quantity'   => 1,
+            'status'     => CartStatusEnum::NOT_RESERVED->value,
+        ]);
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => $order3->id,
+            'article'    => $product->article,
+            'title'      => $product->title,
+            'price'      => $product->price,
+            'old_price'  => $product->old_price,
+            'quantity'   => 1,
+            'status'     => CartStatusEnum::RESERVED->value,
+        ]);
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product2->id,
+            'order_id'   => $order3->id,
+            'article'    => $product2->article,
+            'title'      => $product2->title,
+            'price'      => $product2->price,
+            'old_price'  => $product2->old_price,
+            'quantity'   => 1,
+            'status'     => CartStatusEnum::NOT_RESERVED->value,
+        ]);
+        $this->assertTrue($order->is_reserved);
+        $this->assertFalse($order2->is_reserved);
+        $this->assertFalse($order3->is_reserved);
     }
 }

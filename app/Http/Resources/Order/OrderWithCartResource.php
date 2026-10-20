@@ -28,6 +28,7 @@ class OrderWithCartResource extends JsonResource
             'paid_amount'        => $this->paid_amount,
             'need_to_pay_amount' => $this->need_to_pay_amount,
             'can_pay'            => $this->can_pay,
+            'is_reserved'        => $this->is_reserved,
         ];
     }
 }

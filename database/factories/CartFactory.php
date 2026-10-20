@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Enums\Order\OrderStatusEnum;
+use App\Enums\Cart\CartStatusEnum;
 use App\Models\Cart;
 use App\Models\Order;
 use App\Models\Product;
@@ -27,7 +27,7 @@ class CartFactory extends Factory
             'price'      => $orderId ? $product->price : null,
             'old_price'  => $orderId ? $product->old_price : null,
             'quantity'   => $this->faker->numberBetween(1, 10),
-            'status'     => OrderStatusEnum::random()->value,
+            'status'     => CartStatusEnum::random()->value,
         ];
     }
 }

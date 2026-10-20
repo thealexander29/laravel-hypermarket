@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Enums\Cart\CartStatusEnum;
+use App\Exceptions\Cart\CartReserveException;
 use App\Models\Cart;
 use App\Models\Order;
 use Exception;
@@ -80,6 +82,58 @@ class CartService
                 'price'     => $product->price,
                 'old_price' => $product->old_price,
             ]);
+        }
+    }
+
+    public static function canReserve(Cart $cart): bool
+    {
+        return $cart->quantity <= $cart->product->quantity;
+    }
+
+    /**
+     * @throws \Throwable
+     * @throws CartReserveException
+     */
+    public static function runReserve(Cart $cart): void
+    {
+        try {
+            if (CartService::canReserve($cart) === false) {
+                throw new CartReserveException('Недостаточно товара в наличии');
+            }
+            DB::beginTransaction();
+            $cart->product()->update([
+                'quantity' => $cart->product->quantity - $cart->quantity,
+            ]);
+            $cart->update([
+                'status' => CartStatusEnum::RESERVED->value,
+            ]);
+            DB::commit();
+        } catch (CartReserveException $exception) {
+            throw new CartReserveException($exception->getMessage());
+        } catch (Exception $exception) {
+            DB::rollBack();
+            throw new CartReserveException('Не удалось зарезервировать товар');
+        }
+    }
+
+    /**
+     * @throws \Throwable
+     * @throws CartReserveException
+     */
+    public static function cancelReserve(Cart $cart): void
+    {
+        try {
+            DB::beginTransaction();
+            $cart->product()->update([
+                'quantity' => $cart->product->quantity + $cart->quantity,
+            ]);
+            $cart->update([
+                'status' => CartStatusEnum::NOT_RESERVED->value,
+            ]);
+            DB::commit();
+        } catch (Exception $exception) {
+            DB::rollBack();
+            throw new CartReserveException('Не удалось зарезервировать товар');
         }
     }
 }

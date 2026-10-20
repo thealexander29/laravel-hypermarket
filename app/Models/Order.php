@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Cart\CartStatusEnum;
 use App\Enums\Order\OrderStatusEnum;
 use App\Enums\Transaction\PaymentStatusEnum;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -61,5 +62,10 @@ class Order extends Model
         return $this->is_completed === false
             && $this->is_canceled === false
             && $this->need_to_pay_amount > 0;
+    }
+
+    public function getIsReservedAttribute(): bool
+    {
+        return $this->carts()->where('status', CartStatusEnum::NOT_RESERVED)->count() === 0;
     }
 }

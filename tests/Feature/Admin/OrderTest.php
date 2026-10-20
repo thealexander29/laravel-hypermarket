@@ -91,10 +91,12 @@ class OrderTest extends TestCase
         $response->assertSeeHtml($order->total_sum);
         $response->assertSeeHtml($order->paid_amount);
         $response->assertSeeHtml($order->need_to_pay_amount);
+        $response->assertSeeHtml($order->is_reserved);
         foreach ($order->carts as $cart) {
             $response->assertSeeHtml($cart->article);
             $response->assertSeeHtml($cart->title);
             $response->assertSeeHtml($cart->total_sum);
+            $response->assertSeeHtml($cart->is_reserved);
         }
         foreach ($order->transactions as $transaction) {
             $response->assertSeeHtml($transaction->payment_uuid);

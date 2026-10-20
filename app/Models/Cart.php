@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Cart\CartStatusEnum;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -27,5 +28,15 @@ class Cart extends Model
     public function getTotalSumAttribute(): float
     {
         return ($this->price ?? $this->product->price) * $this->quantity;
+    }
+
+    public function getStatusTitleAttribute(): ?string
+    {
+        return CartStatusEnum::titles()[$this->status] ?? null;
+    }
+
+    public function getIsReservedAttribute(): bool
+    {
+        return in_array($this->status, CartStatusEnum::reserved(), true);
     }
 }

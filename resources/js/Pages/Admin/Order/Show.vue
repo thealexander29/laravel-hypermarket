@@ -82,6 +82,12 @@ export default {
                     type: 'text',
                     component: 'AdminEntityShowTextComponent',
                 },
+                {
+                    key: 'is_reserved',
+                    title: 'Зарезервирован',
+                    type: 'boolean',
+                    component: 'AdminEntityShowBooleanComponent',
+                },
             ],
         }
     },
