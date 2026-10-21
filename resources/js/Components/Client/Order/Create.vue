@@ -4,6 +4,7 @@
             <ClientCartEmptyComponent></ClientCartEmptyComponent>
         </template>
         <template v-else-if="order === null">
+            <div class="mb-2 text-lg">Оформление заказа</div>
             <ClientOrderCreateFormComponent :carts="carts"
                                             :user="user"
                                             @store-order="(newOrder) => setOrder(newOrder)"

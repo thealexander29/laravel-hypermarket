@@ -139,6 +139,7 @@ class CartTest extends TestCase
         ProductGroup::factory()->create();
         $product = Product::factory()->create(['quantity' => 10]);
         $product2 = Product::factory()->create(['quantity' => 2]);
+        $product3 = Product::factory()->create(['quantity' => 0]);
         $cart = Cart::factory()->create([
             'product_id' => $product->id,
             'user_id'    => $user->id,
@@ -151,12 +152,20 @@ class CartTest extends TestCase
             'order_id'   => null,
             'quantity'   => 3,
         ]);
+        $cart3 = Cart::factory()->create([
+            'product_id' => $product3->id,
+            'user_id'    => $user->id,
+            'order_id'   => null,
+            'quantity'   => 1,
+        ]);
         $response = $this->actingAs($user)->get($this->getIndexUri());
         $response->assertOk();
         $updatedCart = Cart::query()->find($cart->id);
         $updatedCart2 = Cart::query()->find($cart2->id);
+        $updatedCart3 = Cart::query()->find($cart3->id);
         $this->assertEquals(5, $updatedCart->quantity);
         $this->assertEquals(2, $updatedCart2->quantity);
+        $this->assertEmpty($updatedCart3);
     }
 
     public function test_a_cart_can_be_stored_by_user(): void

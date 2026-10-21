@@ -61,6 +61,10 @@ class CartService
     {
         foreach (auth()->user()->carts as $cart) {
             $productQuantity = $cart->product->quantity;
+            if ($productQuantity === 0) {
+                $cart->delete();
+                continue;
+            }
             if ($cart->quantity <= $productQuantity) {
                 continue;
             }

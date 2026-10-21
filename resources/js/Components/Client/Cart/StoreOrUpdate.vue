@@ -7,22 +7,27 @@
                                        @change-cart="(updatedCart) => setCart(updatedCart)"
             ></ClientCartUpdateComponent>
         </template>
-        <template v-else>
+        <template v-else-if="product.quantity > 0">
             <ClientCartStoreComponent :routes="routes"
                                       :product="product"
                                       @change-cart="(createdCart) => setCart(createdCart)"
             ></ClientCartStoreComponent>
         </template>
+        <template v-else>
+            <ClientCartNotAvailableComponent></ClientCartNotAvailableComponent>
+        </template>
     </div>
 </template>
 
 <script>
-import ClientCartUpdateComponent from "@/Components/Client/Cart/Update.vue";
+import ClientCartNotAvailableComponent from "@/Components/Client/Cart/NotAvailable.vue";
 import ClientCartStoreComponent from "@/Components/Client/Cart/Store.vue";
+import ClientCartUpdateComponent from "@/Components/Client/Cart/Update.vue";
 
 export default {
     name: 'ClientCartStoreOrUpdateComponent',
     components: {
+        ClientCartNotAvailableComponent,
         ClientCartStoreComponent,
         ClientCartUpdateComponent,
     },
