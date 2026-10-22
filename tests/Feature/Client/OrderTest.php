@@ -108,13 +108,13 @@ class OrderTest extends TestCase
             Transaction::factory()->create([
                 'order_id'        => $order->id,
                 'amount'          => $order->need_to_pay_amount - 10,
-                'yookassa_amount' => $order->need_to_pay_amount - 10,
+                'external_amount' => $order->need_to_pay_amount - 10,
                 'status'          => PaymentStatusEnum::SUCCEEDED->value,
             ]);
             Transaction::factory()->create([
                 'order_id'        => $order->id,
                 'amount'          => 10,
-                'yookassa_amount' => 10,
+                'external_amount' => 10,
                 'status'          => PaymentStatusEnum::PENDING->value,
             ]);
         }
@@ -293,7 +293,7 @@ class OrderTest extends TestCase
         Transaction::factory()->create([
             'order_id'        => $order->id,
             'amount'          => $order->need_to_pay_amount,
-            'yookassa_amount' => $order->need_to_pay_amount,
+            'external_amount' => $order->need_to_pay_amount,
             'status'          => PaymentStatusEnum::SUCCEEDED->value,
         ]);
         $response = $this->actingAs($user)->get($this->getShowUri($order->id));
@@ -385,7 +385,7 @@ class OrderTest extends TestCase
         $this->assertDatabaseCount(TransactionTest::DATABASE, 1);
         $transaction = Transaction::query()->first();
         $this->assertEquals($order->need_to_pay_amount, $transaction->amount);
-        $this->assertEquals($order->need_to_pay_amount, $transaction->yookassa_amount);
+        $this->assertEquals($order->need_to_pay_amount, $transaction->external_amount);
         $this->assertEquals($paymentUuid, $transaction->payment_uuid);
     }
 
@@ -434,7 +434,7 @@ class OrderTest extends TestCase
         Transaction::factory()->create([
             'order_id'        => $order->id,
             'amount'          => $order->need_to_pay_amount,
-            'yookassa_amount' => $order->need_to_pay_amount,
+            'external_amount' => $order->need_to_pay_amount,
             'payment_uuid'    => $paymentUuid,
             'status'          => PaymentStatusEnum::SUCCEEDED->value,
         ]);

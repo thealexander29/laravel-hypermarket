@@ -51,7 +51,7 @@ class TransactionTest extends TestCase
         $transaction = Transaction::factory()->create([
             'order_id'        => $order->id,
             'amount'          => $order->total_sum,
-            'yookassa_amount' => $order->total_sum,
+            'external_amount' => $order->total_sum,
             'payment_uuid'    => $paymentUuid,
             'status'          => PaymentStatusEnum::PENDING->value,
         ]);

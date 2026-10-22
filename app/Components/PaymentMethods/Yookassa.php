@@ -2,6 +2,7 @@
 
 namespace App\Components\PaymentMethods;
 
+use App\Components\Payments\PaymentInterface;
 use App\Components\Payments\YookassaPayment;
 use App\Models\Order;
 use YooKassa\Client;
@@ -17,7 +18,7 @@ class Yookassa extends AbstractPaymentMethod implements PaymentMethodInterface
         return app(self::class);
     }
 
-    public function storePayment(Order $order): YookassaPayment
+    public function storePayment(Order $order): PaymentInterface
     {
         $response = self::$client->createPayment([
             'amount'       => [
