@@ -8,6 +8,7 @@ use App\Enums\Transaction\YookassaPaymentStatusEnum;
 use App\Models\Cart;
 use App\Models\Category;
 use App\Models\Order;
+use App\Models\PaymentMethod;
 use App\Models\Product;
 use App\Models\ProductGroup;
 use App\Models\Transaction;
@@ -40,6 +41,7 @@ class TransactionTest extends TestCase
             'user_id' => $user->id,
             'status' => OrderStatusEnum::CREATED->value,
         ]);
+        $paymentMethod = PaymentMethod::factory()->create();
         foreach ($products as $product) {
             Cart::factory()->create([
                 'user_id'    => $user->id,
@@ -49,11 +51,12 @@ class TransactionTest extends TestCase
         }
         $paymentUuid = '23d93cac-000f-5000-8000-126628f15141';
         $transaction = Transaction::factory()->create([
-            'order_id'        => $order->id,
-            'amount'          => $order->total_sum,
-            'external_amount' => $order->total_sum,
-            'payment_uuid'    => $paymentUuid,
-            'status'          => PaymentStatusEnum::PENDING->value,
+            'order_id'          => $order->id,
+            'payment_method_id' => $paymentMethod->id,
+            'amount'            => $order->total_sum,
+            'external_amount'   => $order->total_sum,
+            'payment_uuid'      => $paymentUuid,
+            'status'            => PaymentStatusEnum::PENDING->value,
         ]);
         $data = [
             'object' => [
@@ -133,9 +136,11 @@ class TransactionTest extends TestCase
         $order = Order::factory()->create([
             'user_id' => $user->id,
         ]);
+        $paymentMethod = PaymentMethod::factory()->create();
         $transaction = Transaction::factory()->create([
-            'order_id' => $order->id,
-            'status'   => PaymentStatusEnum::PENDING->value,
+            'order_id'          => $order->id,
+            'payment_method_id' => $paymentMethod->id,
+            'status'            => PaymentStatusEnum::PENDING->value,
         ]);
         $data = [
             'object' => [
@@ -153,9 +158,11 @@ class TransactionTest extends TestCase
         $order = Order::factory()->create([
             'user_id' => $user->id,
         ]);
+        $paymentMethod = PaymentMethod::factory()->create();
         $transaction = Transaction::factory()->create([
-            'order_id' => $order->id,
-            'status'   => PaymentStatusEnum::PENDING->value,
+            'order_id'          => $order->id,
+            'payment_method_id' => $paymentMethod->id,
+            'status'            => PaymentStatusEnum::PENDING->value,
         ]);
         $data = [
             'object' => [
@@ -174,9 +181,11 @@ class TransactionTest extends TestCase
         $order = Order::factory()->create([
             'user_id' => $user->id,
         ]);
+        $paymentMethod = PaymentMethod::factory()->create();
         $transaction = Transaction::factory()->create([
-            'order_id' => $order->id,
-            'status'   => PaymentStatusEnum::SUCCEEDED->value,
+            'order_id'          => $order->id,
+            'payment_method_id' => $paymentMethod->id,
+            'status'            => PaymentStatusEnum::SUCCEEDED->value,
         ]);
         $data = [
             'object' => [

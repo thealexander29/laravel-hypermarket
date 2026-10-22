@@ -5,10 +5,12 @@ namespace Tests\Feature\Client;
 use App\Components\PaymentMethods\Yookassa;
 use App\Components\Payments\YookassaPayment;
 use App\Enums\Order\OrderStatusEnum;
+use App\Enums\PaymentMethod\PaymentMethodEnum;
 use App\Enums\Transaction\PaymentStatusEnum;
 use App\Models\Cart;
 use App\Models\Category;
 use App\Models\Order;
+use App\Models\PaymentMethod;
 use App\Models\Product;
 use App\Models\ProductGroup;
 use App\Models\Transaction;
@@ -96,6 +98,7 @@ class OrderTest extends TestCase
         Order::factory(3)->create([
             'user_id' => $user->id,
         ]);
+        $paymentMethod = PaymentMethod::factory()->create();
         $orders = Order::all();
         foreach ($orders as $order) {
             foreach ($products as $product) {
@@ -106,16 +109,18 @@ class OrderTest extends TestCase
                 ]);
             }
             Transaction::factory()->create([
-                'order_id'        => $order->id,
-                'amount'          => $order->need_to_pay_amount - 10,
-                'external_amount' => $order->need_to_pay_amount - 10,
-                'status'          => PaymentStatusEnum::SUCCEEDED->value,
+                'order_id'          => $order->id,
+                'payment_method_id' => $paymentMethod->id,
+                'amount'            => $order->need_to_pay_amount - 10,
+                'external_amount'   => $order->need_to_pay_amount - 10,
+                'status'            => PaymentStatusEnum::SUCCEEDED->value,
             ]);
             Transaction::factory()->create([
-                'order_id'        => $order->id,
-                'amount'          => 10,
-                'external_amount' => 10,
-                'status'          => PaymentStatusEnum::PENDING->value,
+                'order_id'          => $order->id,
+                'payment_method_id' => $paymentMethod->id,
+                'amount'            => 10,
+                'external_amount'   => 10,
+                'status'            => PaymentStatusEnum::PENDING->value,
             ]);
         }
         $response = $this->actingAs($user)->get($this->getIndexUri());
@@ -290,11 +295,13 @@ class OrderTest extends TestCase
             'price'      => $product->price,
             'old_price'  => $product->old_price,
         ]);
+        $paymentMethod = PaymentMethod::factory()->create();
         Transaction::factory()->create([
-            'order_id'        => $order->id,
-            'amount'          => $order->need_to_pay_amount,
-            'external_amount' => $order->need_to_pay_amount,
-            'status'          => PaymentStatusEnum::SUCCEEDED->value,
+            'order_id'          => $order->id,
+            'payment_method_id' => $paymentMethod->id,
+            'amount'            => $order->need_to_pay_amount,
+            'external_amount'   => $order->need_to_pay_amount,
+            'status'            => PaymentStatusEnum::SUCCEEDED->value,
         ]);
         $response = $this->actingAs($user)->get($this->getShowUri($order->id));
         $response->assertOk();
@@ -361,6 +368,9 @@ class OrderTest extends TestCase
             'user_id' => $user->id,
             'status' => OrderStatusEnum::CREATED->value,
         ]);
+        PaymentMethod::factory()->create([
+            'code' => PaymentMethodEnum::YOOKASSA->value,
+        ]);
         $order = Order::query()->find($createdOrder->id);
         foreach ($products as $product) {
             Cart::factory()->create([
@@ -399,6 +409,9 @@ class OrderTest extends TestCase
         $order = Order::factory()->create([
             'user_id' => $user->id,
         ]);
+        PaymentMethod::factory()->create([
+            'code' => PaymentMethodEnum::YOOKASSA->value,
+        ]);
         foreach ($products as $product) {
             Cart::factory()->create([
                 'user_id'    => $user->id,
@@ -423,6 +436,7 @@ class OrderTest extends TestCase
             'status'  => OrderStatusEnum::SUCCEEDED->value,
         ]);
         $order = Order::query()->find($createdOrder->id);
+        $paymentMethod = PaymentMethod::factory()->create();
         foreach ($products as $product) {
             Cart::factory()->create([
                 'user_id'    => $user->id,
@@ -432,11 +446,12 @@ class OrderTest extends TestCase
         }
         $paymentUuid = '23d93cac-000f-5000-8000-126628f15141';
         Transaction::factory()->create([
-            'order_id'        => $order->id,
-            'amount'          => $order->need_to_pay_amount,
-            'external_amount' => $order->need_to_pay_amount,
-            'payment_uuid'    => $paymentUuid,
-            'status'          => PaymentStatusEnum::SUCCEEDED->value,
+            'order_id'          => $order->id,
+            'payment_method_id' => $paymentMethod->id,
+            'amount'            => $order->need_to_pay_amount,
+            'external_amount'   => $order->need_to_pay_amount,
+            'payment_uuid'      => $paymentUuid,
+            'status'            => PaymentStatusEnum::SUCCEEDED->value,
         ]);
         $response = $this->actingAs($user)->post($this->getStoreTransactionUri($order->id));
         $response->assertOk();
@@ -455,6 +470,7 @@ class OrderTest extends TestCase
             'user_id' => $user->id,
             'status' => OrderStatusEnum::CREATED->value,
         ]);
+        PaymentMethod::factory()->create();
         foreach ($products as $product) {
             Cart::factory()->create([
                 'user_id'    => $user->id,

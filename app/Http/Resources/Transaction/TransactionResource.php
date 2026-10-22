@@ -17,7 +17,7 @@ class TransactionResource extends JsonResource
         return [
             'id'              => $this->id,
             'amount'          => $this->amount,
-            'yookassa_amount' => $this->yookassa_amount,
+            'external_amount' => $this->external_amount,
             'payment_uuid'    => $this->payment_uuid,
             'status'          => $this->status,
             'status_title'    => $this->status_title,

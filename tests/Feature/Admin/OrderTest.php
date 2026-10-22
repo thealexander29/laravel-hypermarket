@@ -5,6 +5,7 @@ namespace Tests\Feature\Admin;
 use App\Models\Cart;
 use App\Models\Category;
 use App\Models\Order;
+use App\Models\PaymentMethod;
 use App\Models\Product;
 use App\Models\ProductGroup;
 use App\Models\Transaction;
@@ -79,8 +80,10 @@ class OrderTest extends TestCase
             'price'      => $product2->price,
             'old_price'  => $product2->old_price,
         ]);
+        $paymentMethod = PaymentMethod::factory()->create();
         Transaction::factory(2)->create([
-            'order_id' => $order->id,
+            'order_id'          => $order->id,
+            'payment_method_id' => $paymentMethod->id,
         ]);
         $response = $this->actingAsAdmin()->get($this->getShowUri($order->id));
         $response->assertOk();

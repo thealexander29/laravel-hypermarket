@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\PaymentMethod\PaymentMethodEnum;
 use App\Models\PaymentMethod;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -14,7 +15,7 @@ class PaymentMethodFactory extends Factory
     {
         return [
             'title'      => $this->faker->word,
-            'code'       => $this->faker->unique()->word,
+            'code'       => PaymentMethodEnum::random()->value,
             'is_default' => $this->faker->boolean,
         ];
     }

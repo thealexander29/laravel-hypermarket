@@ -6,10 +6,12 @@ use App\Components\PaymentMethods\Yookassa;
 use App\Components\Payments\AbstractPayment;
 use App\Components\Payments\YookassaPayment;
 use App\Enums\Order\OrderStatusEnum;
+use App\Enums\PaymentMethod\PaymentMethodEnum;
 use App\Enums\Transaction\PaymentStatusEnum;
 use App\Enums\Transaction\YookassaPaymentStatusEnum;
 use App\Exceptions\Order\OrderStoreTransactionException;
 use App\Models\Order;
+use App\Models\PaymentMethod;
 use App\Models\Transaction;
 use Exception;
 
@@ -39,10 +41,12 @@ class TransactionService
         if ($payment?->status !== YookassaPaymentStatusEnum::PENDING->value) {
             throw new Exception('Error processing payment');
         }
+        $paymentMethod = PaymentMethod::query()->where('code', PaymentMethodEnum::YOOKASSA->value)->first();
         $order->transactions()->create([
-            'amount'          => $order->need_to_pay_amount,
-            'yookassa_amount' => $payment->amount,
-            'payment_uuid'    => $payment->uuid,
+            'payment_method_id' => $paymentMethod->id,
+            'amount'            => $order->need_to_pay_amount,
+            'external_amount'   => $payment->amount,
+            'payment_uuid'      => $payment->uuid,
         ]);
         return $payment;
     }

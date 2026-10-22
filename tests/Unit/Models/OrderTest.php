@@ -8,6 +8,7 @@ use App\Enums\Transaction\PaymentStatusEnum;
 use App\Models\Cart;
 use App\Models\Category;
 use App\Models\Order;
+use App\Models\PaymentMethod;
 use App\Models\Product;
 use App\Models\ProductGroup;
 use App\Models\Transaction;
@@ -98,8 +99,10 @@ class OrderTest extends TestCase
         $order = Order::factory()->create([
             'user_id' => $user->id,
         ]);
+        $paymentMethod = PaymentMethod::factory()->create();
         Transaction::factory(2)->create([
-            'order_id' => $order->id,
+            'order_id'          => $order->id,
+            'payment_method_id' => $paymentMethod->id,
         ]);
         $transactions = Transaction::query()->where('order_id', $order->id)->get();
         $this->assertEquals($transactions, $order->transactions);
@@ -175,25 +178,30 @@ class OrderTest extends TestCase
             'old_price'  => $product2->old_price,
             'quantity'   => 2,
         ]);
+        $paymentMethod = PaymentMethod::factory()->create();
         Transaction::factory()->create([
-            'order_id' => $order->id,
-            'amount'   => 600,
-            'status'   => PaymentStatusEnum::SUCCEEDED->value,
+            'order_id'          => $order->id,
+            'payment_method_id' => $paymentMethod->id,
+            'amount'            => 600,
+            'status'            => PaymentStatusEnum::SUCCEEDED->value,
         ]);
         Transaction::factory()->create([
-            'order_id' => $order->id,
-            'amount'   => 500,
-            'status'   => PaymentStatusEnum::WAITING->value,
+            'order_id'          => $order->id,
+            'payment_method_id' => $paymentMethod->id,
+            'amount'            => 500,
+            'status'            => PaymentStatusEnum::WAITING->value,
         ]);
         Transaction::factory()->create([
-            'order_id' => $order->id,
-            'amount'   => 400,
-            'status'   => PaymentStatusEnum::PENDING->value,
+            'order_id'          => $order->id,
+            'payment_method_id' => $paymentMethod->id,
+            'amount'            => 400,
+            'status'            => PaymentStatusEnum::PENDING->value,
         ]);
         Transaction::factory()->create([
-            'order_id' => $order->id,
-            'amount'   => 300,
-            'status'   => PaymentStatusEnum::CANCELED->value,
+            'order_id'          => $order->id,
+            'payment_method_id' => $paymentMethod->id,
+            'amount'            => 300,
+            'status'            => PaymentStatusEnum::CANCELED->value,
         ]);
         $this->assertEquals(1100, $order->paid_amount);
     }
@@ -228,25 +236,30 @@ class OrderTest extends TestCase
             'old_price'  => $product2->old_price,
             'quantity'   => 2,
         ]);
+        $paymentMethod = PaymentMethod::factory()->create();
         Transaction::factory()->create([
-            'order_id' => $order->id,
-            'amount'   => 600,
-            'status'   => PaymentStatusEnum::SUCCEEDED->value,
+            'order_id'          => $order->id,
+            'payment_method_id' => $paymentMethod->id,
+            'amount'            => 600,
+            'status'            => PaymentStatusEnum::SUCCEEDED->value,
         ]);
         Transaction::factory()->create([
-            'order_id' => $order->id,
-            'amount'   => 500,
-            'status'   => PaymentStatusEnum::WAITING->value,
+            'order_id'          => $order->id,
+            'payment_method_id' => $paymentMethod->id,
+            'amount'            => 500,
+            'status'            => PaymentStatusEnum::WAITING->value,
         ]);
         Transaction::factory()->create([
-            'order_id' => $order->id,
-            'amount'   => 400,
-            'status'   => PaymentStatusEnum::PENDING->value,
+            'order_id'          => $order->id,
+            'payment_method_id' => $paymentMethod->id,
+            'amount'            => 400,
+            'status'            => PaymentStatusEnum::PENDING->value,
         ]);
         Transaction::factory()->create([
-            'order_id' => $order->id,
-            'amount'   => 300,
-            'status'   => PaymentStatusEnum::CANCELED->value,
+            'order_id'          => $order->id,
+            'payment_method_id' => $paymentMethod->id,
+            'amount'            => 300,
+            'status'            => PaymentStatusEnum::CANCELED->value,
         ]);
         $this->assertEquals(900, $order->need_to_pay_amount);
     }
@@ -299,10 +312,12 @@ class OrderTest extends TestCase
             'old_price'  => $product->old_price,
             'quantity'   => 1,
         ]);
+        $paymentMethod = PaymentMethod::factory()->create();
         Transaction::factory()->create([
-            'order_id' => $order3->id,
-            'amount'   => 1000,
-            'status'   => PaymentStatusEnum::SUCCEEDED->value,
+            'order_id'          => $order3->id,
+            'payment_method_id' => $paymentMethod->id,
+            'amount'            => 1000,
+            'status'            => PaymentStatusEnum::SUCCEEDED->value,
         ]);
         $this->assertTrue($order->can_pay);
         $this->assertFalse($order2->can_pay);

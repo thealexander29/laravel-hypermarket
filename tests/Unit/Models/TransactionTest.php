@@ -4,6 +4,7 @@ namespace Tests\Unit\Models;
 
 use App\Enums\Transaction\PaymentStatusEnum;
 use App\Models\Order;
+use App\Models\PaymentMethod;
 use App\Models\Transaction;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -19,8 +20,10 @@ class TransactionTest extends TestCase
         $order = Order::factory()->create([
             'user_id' => $user->id,
         ]);
+        $paymentMethod = PaymentMethod::factory()->create();
         $transaction = Transaction::factory()->create([
-            'order_id' => $order->id,
+            'order_id'          => $order->id,
+            'payment_method_id' => $paymentMethod->id,
         ]);
         $this->assertInstanceOf(Transaction::class, $transaction);
     }
@@ -32,8 +35,10 @@ class TransactionTest extends TestCase
             'user_id' => $user->id,
         ]);
         $order = Order::query()->find($createdOrder->id);
+        $paymentMethod = PaymentMethod::factory()->create();
         $transaction = Transaction::factory()->create([
-            'order_id' => $order->id,
+            'order_id'          => $order->id,
+            'payment_method_id' => $paymentMethod->id,
         ]);
         $this->assertEquals($order, $transaction->order);
         $this->assertInstanceOf(Order::class, $transaction->order);
@@ -45,9 +50,11 @@ class TransactionTest extends TestCase
         $order = Order::factory()->create([
             'user_id' => $user->id,
         ]);
+        $paymentMethod = PaymentMethod::factory()->create();
         $transaction = Transaction::factory()->create([
-            'order_id'   => $order->id,
-            'created_at' => '2026-01-01 12:00:00',
+            'order_id'          => $order->id,
+            'payment_method_id' => $paymentMethod->id,
+            'created_at'        => '2026-01-01 12:00:00',
         ]);
         $this->assertEquals('01.01.2026 12:00', $transaction->date_added);
     }
@@ -58,9 +65,11 @@ class TransactionTest extends TestCase
         $order = Order::factory()->create([
             'user_id' => $user->id,
         ]);
+        $paymentMethod = PaymentMethod::factory()->create();
         $transaction = Transaction::factory()->create([
-            'order_id' => $order->id,
-            'status' => PaymentStatusEnum::SUCCEEDED->value,
+            'order_id'          => $order->id,
+            'payment_method_id' => $paymentMethod->id,
+            'status'            => PaymentStatusEnum::SUCCEEDED->value,
         ]);
         $this->assertEquals(
             PaymentStatusEnum::titles()[PaymentStatusEnum::SUCCEEDED->value],
@@ -74,13 +83,16 @@ class TransactionTest extends TestCase
         $order = Order::factory()->create([
             'user_id' => $user->id,
         ]);
+        $paymentMethod = PaymentMethod::factory()->create();
         $transaction = Transaction::factory()->create([
-            'order_id' => $order->id,
-            'status'   => PaymentStatusEnum::SUCCEEDED->value,
+            'order_id'          => $order->id,
+            'payment_method_id' => $paymentMethod->id,
+            'status'            => PaymentStatusEnum::SUCCEEDED->value,
         ]);
         $transaction2 = Transaction::factory()->create([
-            'order_id' => $order->id,
-            'status'   => PaymentStatusEnum::PENDING->value,
+            'order_id'          => $order->id,
+            'payment_method_id' => $paymentMethod->id,
+            'status'            => PaymentStatusEnum::PENDING->value,
         ]);
         $this->assertTrue($transaction->is_paid);
         $this->assertFalse($transaction2->is_paid);
@@ -92,13 +104,16 @@ class TransactionTest extends TestCase
         $order = Order::factory()->create([
             'user_id' => $user->id,
         ]);
+        $paymentMethod = PaymentMethod::factory()->create();
         $transaction = Transaction::factory()->create([
-            'order_id' => $order->id,
-            'status'   => PaymentStatusEnum::CANCELED->value,
+            'order_id'          => $order->id,
+            'payment_method_id' => $paymentMethod->id,
+            'status'            => PaymentStatusEnum::CANCELED->value,
         ]);
         $transaction2 = Transaction::factory()->create([
-            'order_id' => $order->id,
-            'status'   => PaymentStatusEnum::PENDING->value,
+            'order_id'          => $order->id,
+            'payment_method_id' => $paymentMethod->id,
+            'status'            => PaymentStatusEnum::PENDING->value,
         ]);
         $this->assertTrue($transaction->is_canceled);
         $this->assertFalse($transaction2->is_canceled);
