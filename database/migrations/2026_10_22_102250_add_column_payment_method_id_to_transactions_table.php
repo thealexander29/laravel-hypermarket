@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::table('transactions', function (Blueprint $table) {
             $table->foreignId('payment_method_id')->nullable()->after('order_id')->index()->constrained('payment_methods');
-            $table->renameColumn('external_amount', 'external_amount');
+            $table->renameColumn('yookassa_amount', 'external_amount');
         });
     }
 
@@ -25,7 +25,7 @@ return new class extends Migration
         Schema::table('transactions', function (Blueprint $table) {
             $table->dropForeign(['payment_method_id']);
             $table->dropColumn('payment_method_id');
-            $table->renameColumn('external_amount', 'external_amount');
+            $table->renameColumn('external_amount', 'yookassa_amount');
         });
     }
 };
