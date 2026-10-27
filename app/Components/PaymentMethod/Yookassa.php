@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Components\PaymentMethods;
+namespace App\Components\PaymentMethod;
 
-use App\Components\Payments\PaymentInterface;
-use App\Components\Payments\YookassaPayment;
+use App\Components\Payment\PaymentInterface;
+use App\Components\Payment\YookassaPayment;
 use App\Models\Order;
 use YooKassa\Client;
 

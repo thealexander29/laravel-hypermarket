@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Components\PaymentMethods;
+namespace App\Components\PaymentMethod;
 
-use App\Components\Payments\PaymentInterface;
+use App\Components\Payment\PaymentInterface;
 use App\Models\Order;
 
 interface PaymentMethodInterface

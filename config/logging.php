@@ -126,10 +126,21 @@ return [
         'emergency' => [
             'path' => storage_path('logs/laravel.log'),
         ],
-
-        'custom' => [
+        'region' => [
             'driver' => 'single',
-            'path'   => storage_path('logs/custom.log'),
+            'path'   => storage_path('logs/region.log'),
+        ],
+        'order' => [
+            'driver' => 'single',
+            'path'   => storage_path('logs/order.log'),
+        ],
+        'transaction' => [
+            'driver' => 'single',
+            'path'   => storage_path('logs/transaction.log'),
+        ],
+        'shipping_CDEK' => [
+            'driver' => 'single',
+            'path'   => storage_path('logs/shipping/CDEK.log'),
         ],
     ],
 

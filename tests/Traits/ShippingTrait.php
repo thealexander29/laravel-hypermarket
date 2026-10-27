@@ -1,0 +1,44 @@
+<?php
+
+namespace Tests\Traits;
+
+trait ShippingTrait
+{
+    protected function makeAllPoints(): array
+    {
+        return [
+            'Москва'          => [
+                [
+                    'uuid'    => 'test-msk-1',
+                    'name'    => 'Test point msk 1',
+                    'region'  => 'Test region msk 1',
+                    'city'    => 'Test city msk 1',
+                    'address' => 'Test address msk 1',
+                ],
+                [
+                    'uuid'    => 'test-msk-2',
+                    'name'    => 'Test point msk 2',
+                    'region'  => 'Test region msk 2',
+                    'city'    => 'Test city msk 2',
+                    'address' => 'Test address msk 2',
+                ],
+            ],
+            'Санкт-Петербург' => [
+                [
+                    'uuid'    => 'test-spb-1',
+                    'name'    => 'Test point spb 1',
+                    'region'  => 'Test region spb 1',
+                    'city'    => 'Test city spb 1',
+                    'address' => 'Test address spb 1',
+                ],
+                [
+                    'uuid'    => 'test-spb-2',
+                    'name'    => 'Test point spb 2',
+                    'region'  => 'Test region spb 2',
+                    'city'    => 'Test city spb 2',
+                    'address' => 'Test address spb 2',
+                ],
+            ],
+        ];
+    }
+}

@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Client;
 
-use App\Components\PaymentMethods\Yookassa;
-use App\Components\Payments\YookassaPayment;
+use App\Components\PaymentMethod\Yookassa;
+use App\Components\Payment\YookassaPayment;
 use App\Enums\Order\OrderStatusEnum;
 use App\Enums\PaymentMethod\PaymentMethodEnum;
 use App\Enums\Transaction\PaymentStatusEnum;

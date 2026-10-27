@@ -1,6 +1,6 @@
 <?php
 
-namespace Console\Commands\Order;
+namespace Tests\Unit\Console\Commands\Order;
 
 use App\Enums\Cart\CartStatusEnum;
 use App\Models\Cart;

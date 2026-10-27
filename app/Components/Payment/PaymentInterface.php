@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Components\Payments;
+namespace App\Components\Payment;
 
 interface PaymentInterface
 {
