@@ -17,6 +17,8 @@ class CDEK extends AbstractShippingMethod implements ShippingMethodInterface
     private const int RESPONSE_CACHE_TTL = 86_400;
     private const string BEARER_TOKEN_CACHE_KEY = 'cdek:bearer_token';
     private const string ALL_POINTS_CACHE_KEY = 'cdek:all_points';
+    private const string CITY_POINTS_CACHE_KEY_TEMPLATE = 'cdek:city_points:{city}';
+    private const string CITIES_CACHE_KEY = 'cdek:cities';
     private const string LOG_CHANNEL = 'shipping_CDEK';
     private static Client $client;
 
@@ -58,6 +60,21 @@ class CDEK extends AbstractShippingMethod implements ShippingMethodInterface
         return $data->access_token;
     }
 
+    private function getAllPointsCacheKey(): string
+    {
+        return self::ALL_POINTS_CACHE_KEY;
+    }
+
+    private function getCityPointsCacheKey(string $city): string
+    {
+        return str_replace('{city}', $city, self::CITY_POINTS_CACHE_KEY_TEMPLATE);
+    }
+
+    private function getCitiesCacheKey(): string
+    {
+        return self::CITIES_CACHE_KEY;
+    }
+
     public function getAllPoints(): array
     {
         $allPoints = [];
@@ -69,10 +86,33 @@ class CDEK extends AbstractShippingMethod implements ShippingMethodInterface
         return $allPoints;
     }
 
+    public function getCityPoints(string $city): array
+    {
+        $cityPoints = [];
+        foreach ($this->getCityPointsAsArray($city) as $key => $point) {
+            $cityPoints[$key] = new CDEKShipping($point);
+        }
+        return $cityPoints;
+    }
+
+    protected function getCityPointsAsArray(string $city): array
+    {
+        return Cache::remember(
+            $this->getCityPointsCacheKey($city),
+            self::RESPONSE_CACHE_TTL,
+            function () use ($city) {
+                $allPoints = $this->getAllPointsAsArray();
+                return $allPoints[$city] ?? [];
+            }
+        );
+    }
+
     protected function getAllPointsAsArray(): array
     {
-        return Cache::remember(self::ALL_POINTS_CACHE_KEY, self::RESPONSE_CACHE_TTL, function () {
-            return $this->loadAllPointsAsArray();
+        return Cache::remember($this->getAllPointsCacheKey(), self::RESPONSE_CACHE_TTL, function () {
+            $allPoints = $this->loadAllPointsAsArray();
+            Cache::put($this->getCitiesCacheKey(), array_keys($allPoints), self::RESPONSE_CACHE_TTL);
+            return $allPoints;
         });
     }
 
@@ -110,14 +150,17 @@ class CDEK extends AbstractShippingMethod implements ShippingMethodInterface
         return $points;
     }
 
-    protected function isValidPoint(stdClass $point): bool
+    private function isValidPoint(stdClass $point): bool
     {
         return empty($point->location->address) === false && empty(trim($point->location->city)) === false;
     }
 
-    public function clearAllPoints(): void
+    private function clearAllPoints(): void
     {
-        Cache::forget(self::ALL_POINTS_CACHE_KEY);
+        foreach (Cache::get($this->getCitiesCacheKey(), []) as $city) {
+            Cache::forget($this->getCityPointsCacheKey($city));
+        }
+        Cache::forget($this->getAllPointsCacheKey());
     }
 
     public function refreshAllPoints(): bool
@@ -137,11 +180,5 @@ class CDEK extends AbstractShippingMethod implements ShippingMethodInterface
                 'sort'   => -1 * count($cityPoints),
             ]);
         }
-    }
-
-    public function getPointsByRegion(string $region): array
-    {
-        $allPoints = $this->getAllPoints();
-        return $allPoints[$region] ?? [];
     }
 }
