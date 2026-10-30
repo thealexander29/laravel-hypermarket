@@ -12,7 +12,7 @@ class HomeTest extends TestCase
     use RefreshDatabase;
     protected const string INDEX_URI = '/';
 
-    public function test_a_dashboard_index_can_be_viewed(): void
+    public function test_a_home_index_can_be_viewed(): void
     {
         $this->withoutExceptionHandling();
         $response = $this->get($this->getIndexUri());

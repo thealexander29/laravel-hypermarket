@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductGroup;
+use App\Models\Region;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
@@ -128,5 +129,14 @@ class UserTest extends TestCase
         $orders = Order::query()->where('user_id', $user->id)->orderByDesc('id')->get();
         $this->assertEquals($orders, $user->orders);
         $this->assertInstanceOf(Collection::class, $user->orders);
+    }
+
+    public function test_a_user_has_region(): void
+    {
+        $createdRegion = Region::factory()->create();
+        $region = Region::query()->find($createdRegion->id);
+        $user = User::factory()->create(['region_id' => $region->id]);
+        $this->assertEquals($region, $user->region);
+        $this->assertInstanceOf(Region::class, $user->region);
     }
 }

@@ -5,6 +5,7 @@ use App\Http\Controllers\Client\CategoryController;
 use App\Http\Controllers\Client\HomeController;
 use App\Http\Controllers\Client\OrderController;
 use App\Http\Controllers\Client\ProductController;
+use App\Http\Controllers\Client\RegionController;
 use App\Http\Controllers\Client\TransactionController;
 use App\Http\Middleware\CanChangeCartMiddleware;
 use App\Http\Middleware\CanStoreOrderMiddleware;
@@ -34,5 +35,7 @@ Route::name('client.')->group(function () {
             Route::get('orders/{order}/transactions', [OrderController::class, 'indexTransaction'])->name('orders.transactions.index');
             Route::post('orders/{order}/transactions', [OrderController::class, 'storeTransaction'])->name('orders.transactions.store');
         });
+        Route::post('regions', [RegionController::class, 'search'])->name('regions.search');
+        Route::post('regions/{region}', [RegionController::class, 'save'])->name('regions.save');
     });
 });

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Region;
 use App\Models\User;
 use Exception;
 use Illuminate\Support\Facades\DB;
@@ -67,5 +68,12 @@ class UserService
             return false;
         }
         return true;
+    }
+
+    public static function setRegion(Region $region): void
+    {
+        auth()->user()->update([
+            'region_id' => $region->id,
+        ]);
     }
 }

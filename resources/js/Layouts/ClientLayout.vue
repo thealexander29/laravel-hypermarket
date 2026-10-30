@@ -6,6 +6,9 @@
                     <Link :href="route(routes.dashboard)">Гипермаркет</Link>
                 </h1>
             </div>
+            <div v-if="this.$page.props.auth?.user">
+                <ClientRegionSearchComponent :user="this.$page.props.auth.user"></ClientRegionSearchComponent>
+            </div>
             <div class="flex justify-between">
                 <div class="mr-8">
                     <template v-if="this.$page.props.auth?.user">
@@ -39,11 +42,13 @@
 </template>
 
 <script>
+import ClientRegionSearchComponent from "@/Components/Client/Region/Search.vue";
 import {Link} from "@inertiajs/vue3";
 
 export default {
     name: 'ClientLayout',
     components: {
+        ClientRegionSearchComponent,
         Link
     },
     data() {

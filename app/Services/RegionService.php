@@ -4,7 +4,9 @@ namespace App\Services;
 
 use App\Components\ShippingMethod\AbstractShippingMethod;
 use App\Components\ShippingMethod\AllShippingMethods;
+use App\Models\Region;
 use Exception;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Log;
 
 class RegionService
@@ -21,5 +23,13 @@ class RegionService
             return false;
         }
         return true;
+    }
+
+    public static function search(array $data): Collection
+    {
+        return Region::query()->whereAny([
+            'region',
+            'city',
+        ], 'like', "%{$data['query']}%")->orderBy('sort')->get();
     }
 }
