@@ -64,6 +64,10 @@ export default {
                     title: 'Параметры'
                 },
                 {
+                    route: 'admin.warehouses.index',
+                    title: 'Склады'
+                },
+                {
                     route: 'admin.users.index',
                     title: 'Пользователи'
                 },

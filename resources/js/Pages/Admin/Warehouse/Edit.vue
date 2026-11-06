@@ -1,0 +1,104 @@
+<template>
+    <AdminEntityEditComponent :entity="warehouse"
+                              :routes="routes"
+                              :fields="fields"
+                              :values="values"
+                              :title="title"
+    ></AdminEntityEditComponent>
+</template>
+
+<script>
+import AdminLayout from "@/Layouts/AdminLayout.vue";
+import AdminEntityEditComponent from "@/Components/Admin/Entity/Edit.vue";
+
+export default {
+    name: 'AdminWarehouseEdit',
+    layout: AdminLayout,
+    components: {
+        AdminEntityEditComponent
+    },
+    props: {
+        warehouse: Object,
+    },
+    data() {
+        return {
+            title: 'Редактировать склад',
+            routes: {
+                index: 'admin.warehouses.index',
+                update: 'admin.warehouses.update',
+            },
+            fields: [
+                {
+                    name: 'title',
+                    type: 'text',
+                    placeholder: 'Заголовок',
+                    component: 'InputTextComponent'
+                },
+                {
+                    name: 'uuid',
+                    type: 'text',
+                    placeholder: 'Код',
+                    component: 'InputTextComponent'
+                },
+                {
+                    name: 'region',
+                    type: 'text',
+                    placeholder: 'Регион',
+                    component: 'InputTextComponent'
+                },
+                {
+                    name: 'city',
+                    type: 'text',
+                    placeholder: 'Город',
+                    component: 'InputTextComponent'
+                },
+                {
+                    name: 'address',
+                    type: 'text',
+                    placeholder: 'Адрес',
+                    component: 'InputTextComponent'
+                },
+                {
+                    name: 'latitude',
+                    type: 'number',
+                    placeholder: 'Широта',
+                    component: 'InputTextComponent'
+                },
+                {
+                    name: 'longitude',
+                    type: 'number',
+                    placeholder: 'Долгота',
+                    component: 'InputTextComponent'
+                },
+                {
+                    name: 'phone',
+                    type: 'text',
+                    placeholder: 'Контактный телефон',
+                    component: 'InputTextComponent'
+                },
+                {
+                    name: 'comment',
+                    type: 'text',
+                    placeholder: 'Комментарий',
+                    component: 'InputTextareaComponent'
+                },
+            ],
+            values: {
+                title: this.warehouse.title,
+                uuid: this.warehouse.uuid,
+                region: this.warehouse.region,
+                city: this.warehouse.city,
+                address: this.warehouse.address,
+                latitude: this.warehouse.latitude,
+                longitude: this.warehouse.longitude,
+                phone: this.warehouse.phone,
+                comment: this.warehouse.comment,
+            },
+        }
+    }
+}
+</script>
+
+<style scoped>
+
+</style>
