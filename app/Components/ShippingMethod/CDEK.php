@@ -161,6 +161,7 @@ class CDEK extends AbstractShippingMethod implements ShippingMethodInterface
             Cache::forget($this->getCityShippingsCacheKey($city));
         }
         Cache::forget($this->getAllShippingsCacheKey());
+        Cache::forget($this->getCitiesCacheKey());
     }
 
     public function refreshAllShippings(): bool
