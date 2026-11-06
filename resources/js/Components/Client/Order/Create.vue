@@ -4,9 +4,12 @@
             <ClientCartEmptyComponent></ClientCartEmptyComponent>
         </template>
         <template v-else-if="order === null">
-            <div class="mb-2 text-lg">Оформление заказа</div>
+            <ClientOrderCreateBackComponent></ClientOrderCreateBackComponent>
+            <div class="mb-4 text-xl">Оформление заказа</div>
             <ClientOrderCreateFormComponent :carts="carts"
                                             :user="user"
+                                            :shipping_methods="shipping_methods"
+                                            :payment_methods="payment_methods"
                                             @store-order="(newOrder) => setOrder(newOrder)"
             ></ClientOrderCreateFormComponent>
         </template>
@@ -18,6 +21,7 @@
 
 <script>
 import ClientCartEmptyComponent from "@/Components/Client/Cart/Empty.vue";
+import ClientOrderCreateBackComponent from "@/Components/Client/Order/Create/Back.vue";
 import ClientOrderCreateSuccessComponent from "@/Components/Client/Order/Create/Success.vue";
 import ClientOrderCreateFormComponent from "@/Components/Client/Order/Create/Form.vue";
 import FormIndexComponent from "@/Components/Form/Index.vue";
@@ -26,6 +30,7 @@ export default {
     name: 'ClientOrderCreateComponent',
     components: {
         FormIndexComponent,
+        ClientOrderCreateBackComponent,
         ClientOrderCreateFormComponent,
         ClientOrderCreateSuccessComponent,
         ClientCartEmptyComponent,
@@ -33,6 +38,8 @@ export default {
     props: {
         carts: Array,
         user: Object,
+        shipping_methods: Array,
+        payment_methods: Array,
     },
     data() {
         return {

@@ -101,12 +101,6 @@ export default {
                 + ' text-slate-500 dark:text-slate-400 text-center ',
             columns: [
                 {
-                    key: 'id',
-                    title: 'ID',
-                    type: 'text',
-                    component: 'ClientCartIndexTextComponent',
-                },
-                {
                     key: 'product',
                     title: 'Продукт',
                     type: 'product',

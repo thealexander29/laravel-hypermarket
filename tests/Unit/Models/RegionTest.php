@@ -1,6 +1,6 @@
 <?php
 
-namespace Models;
+namespace Tests\Unit\Models;
 
 use App\Models\Region;
 use Illuminate\Foundation\Testing\RefreshDatabase;

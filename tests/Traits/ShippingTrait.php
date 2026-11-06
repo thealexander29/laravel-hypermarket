@@ -4,7 +4,7 @@ namespace Tests\Traits;
 
 trait ShippingTrait
 {
-    protected function makeAllPoints(): array
+    protected function makeAllShippings(): array
     {
         return [
             'Москва'          => [

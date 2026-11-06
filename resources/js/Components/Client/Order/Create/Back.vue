@@ -1,6 +1,6 @@
 <template>
     <Link :href="route(routes.carts.index)"
-          class="inline-block py-2 px-3 bg-gray-500 border border-gray-900 text-center text-white"
+          class="mb-4 inline-block py-2 px-3 bg-gray-500 border border-gray-900 text-center text-white"
     >Вернуться к корзине</Link>
 </template>
 

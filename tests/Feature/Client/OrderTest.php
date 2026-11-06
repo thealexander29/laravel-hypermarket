@@ -6,6 +6,7 @@ use App\Components\PaymentMethod\Yookassa;
 use App\Components\Payment\YookassaPayment;
 use App\Enums\Order\OrderStatusEnum;
 use App\Enums\PaymentMethod\PaymentMethodEnum;
+use App\Enums\ShippingMethod\ShippingMethodEnum;
 use App\Enums\Transaction\PaymentStatusEnum;
 use App\Models\Cart;
 use App\Models\Category;
@@ -13,8 +14,11 @@ use App\Models\Order;
 use App\Models\PaymentMethod;
 use App\Models\Product;
 use App\Models\ProductGroup;
+use App\Models\Region;
+use App\Models\ShippingMethod;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Models\Warehouse;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Mockery\MockInterface;
 use Tests\TestCase;
@@ -144,7 +148,10 @@ class OrderTest extends TestCase
     public function test_an_order_create_can_be_viewed_by_user(): void
     {
         $this->withoutExceptionHandling();
-        $user = User::factory()->create();
+        $city = 'Москва';
+        $region = Region::factory()->create(['city' => $city]);
+        $user = User::factory()->create(['region_id' => $region->id]);
+        $warehouse = Warehouse::factory()->create(['city' => $city]);
         Category::factory()->create();
         ProductGroup::factory()->create();
         $product = Product::factory()->create(['quantity' => 10]);
@@ -162,12 +169,20 @@ class OrderTest extends TestCase
             'quantity'   => 2,
         ]);
         $carts = Cart::all();
+        ShippingMethod::factory()->create(['code' => ShippingMethodEnum::PICKUP->value]);
+        $shippingMethod = ShippingMethod::query()->first();
+        $shippingMethods = ShippingMethod::all();
+        PaymentMethod::factory()->create(['code' => PaymentMethodEnum::POSTPAY->value]);
+        $paymentMethods = PaymentMethod::all();
         $response = $this->actingAs($user)->get($this->getCreateUri());
         $response->assertOk();
         $response->assertSeeHtml($carts->pluck('id')->toArray());
         $response->assertSeeHtml($carts->pluck('product_title')->toArray());
         $response->assertSeeHtml($carts->pluck('quantity')->toArray());
         $response->assertSeeHtml($carts->pluck('total_sum')->toArray());
+        $response->assertSeeHtml($shippingMethods->pluck('code')->toArray());
+        $this->actingAs($user)->assertEquals($warehouse->uuid, $shippingMethod->shippings[0]->uuid);
+        $response->assertSeeHtml($paymentMethods->pluck('code')->toArray());
     }
 
     public function test_an_order_create_cannot_be_viewed_by_guest(): void
@@ -190,11 +205,12 @@ class OrderTest extends TestCase
         $user = User::factory()->create();
         Category::factory()->create();
         ProductGroup::factory()->create();
-        $product = Product::factory()->create();
+        $product = Product::factory()->create(['quantity' => 10]);
         $cart = Cart::factory()->create([
             'user_id'    => $user->id,
             'product_id' => $product->id,
             'order_id'   => null,
+            'quantity'   => 1,
         ]);
         $response = $this->actingAs($user)->post($this->getStoreUri());
         $this->assertDatabaseCount(self::DATABASE, 1);

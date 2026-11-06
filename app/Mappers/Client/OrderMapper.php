@@ -7,8 +7,12 @@ use App\Exceptions\Order\OrderStoreTransactionException;
 use App\Http\Resources\Cart\CartWithProductResource;
 use App\Http\Resources\Order\OrderResource;
 use App\Http\Resources\Order\OrderWithCartResource;
+use App\Http\Resources\PaymentMethod\PaymentMethodResource;
+use App\Http\Resources\ShippingMethod\ShippingMethodResource;
 use App\Http\Resources\User\UserWithCartResource;
 use App\Models\Order;
+use App\Models\PaymentMethod;
+use App\Models\ShippingMethod;
 
 class OrderMapper
 {
@@ -22,8 +26,10 @@ class OrderMapper
     public static function create(): array
     {
         return [
-            'carts' => CartWithProductResource::collection(auth()->user()->carts)->resolve(),
-            'user'  => UserWithCartResource::make(auth()->user()->refresh())->resolve(),
+            'carts'            => CartWithProductResource::collection(auth()->user()->carts)->resolve(),
+            'user'             => UserWithCartResource::make(auth()->user()->refresh())->resolve(),
+            'shipping_methods' => ShippingMethodResource::collection(ShippingMethod::all())->resolve(),
+            'payment_methods'  => PaymentMethodResource::collection(PaymentMethod::all())->resolve(),
         ];
     }
 

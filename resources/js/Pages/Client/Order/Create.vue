@@ -2,6 +2,8 @@
     <article class="w-full bg-gray-50 p-4 min-h-screen">
         <ClientOrderCreateComponent :carts="carts"
                                     :user="user"
+                                    :shipping_methods="shipping_methods"
+                                    :payment_methods="payment_methods"
         ></ClientOrderCreateComponent>
     </article>
 </template>
@@ -19,6 +21,8 @@ export default {
     props: {
         carts: Array,
         user: Object,
+        shipping_methods: Array,
+        payment_methods: Array,
     }
 }
 </script>
