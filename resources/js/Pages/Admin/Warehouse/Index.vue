@@ -59,6 +59,12 @@ export default {
                     type: 'text',
                     component: 'AdminEntityIndexTextComponent',
                 },
+                {
+                    key: 'parent_id',
+                    title: 'Родительский склад',
+                    type: 'text',
+                    component: 'AdminEntityIndexTextComponent',
+                },
             ],
         }
     }

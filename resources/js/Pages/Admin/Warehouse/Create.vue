@@ -16,6 +16,9 @@ export default {
     components: {
         AdminEntityCreateComponent
     },
+    props: {
+        warehouses: Array,
+    },
     data() {
         return {
             title: 'Добавить склад',
@@ -78,6 +81,20 @@ export default {
                     placeholder: 'Комментарий',
                     component: 'InputTextareaComponent'
                 },
+                {
+                    name: 'parent_id',
+                    type: 'select',
+                    placeholder: 'Родительский склад',
+                    values: this.warehouses,
+                    append: true,
+                    component: 'InputSelectComponent'
+                },
+                {
+                    name: 'parent_term',
+                    type: 'number',
+                    placeholder: 'Срок доставки от родительского склада',
+                    component: 'InputTextComponent'
+                },
             ],
             values: {
                 title: null,
@@ -89,6 +106,8 @@ export default {
                 longitude: null,
                 phone: null,
                 comment: null,
+                parent_id: null,
+                parent_term: null,
             },
         }
     }

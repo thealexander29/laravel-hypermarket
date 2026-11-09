@@ -29,7 +29,7 @@ class WarehouseController extends Controller
      */
     public function create(): Response|ResponseFactory
     {
-        return inertia('Admin/Warehouse/Create');
+        return inertia('Admin/Warehouse/Create', WarehouseMapper::create());
     }
 
     /**

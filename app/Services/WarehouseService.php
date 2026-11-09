@@ -28,7 +28,7 @@ class WarehouseService
     {
         try {
             DB::beginTransaction();
-            if ($warehouse->update($data) === false) {
+            if ($warehouse->update(self::prepareDataForUpdate($data)) === false) {
                 throw new Exception('Не удалось выполнить update');
             }
             DB::commit();
@@ -37,6 +37,13 @@ class WarehouseService
             return false;
         }
         return $warehouse->fresh();
+    }
+
+    private static function prepareDataForUpdate(array $data): array
+    {
+        return array_merge($data, [
+            'parent_term' => $data['parent_term'] ?? 0,
+        ]);
     }
 
     public static function delete(Warehouse $warehouse): bool

@@ -24,6 +24,8 @@ class UpdateRequest extends FormRequest
             'longitude' => 'nullable|numeric',
             'phone'     => 'nullable|string',
             'comment'   => 'nullable|string',
+            'parent_id'   => 'nullable|integer|exists:warehouses,id',
+            'parent_term' => 'nullable|integer',
         ];
     }
 }

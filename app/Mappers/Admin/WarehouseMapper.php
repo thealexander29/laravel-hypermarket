@@ -15,6 +15,14 @@ class WarehouseMapper
         ];
     }
 
+    public static function create(): array
+    {
+        $warehouses = Warehouse::all();
+        return [
+            'warehouses' => WarehouseResource::collection($warehouses)->resolve(),
+        ];
+    }
+
     public static function show(Warehouse $warehouse): array
     {
         return [
@@ -24,8 +32,10 @@ class WarehouseMapper
 
     public static function edit(Warehouse $warehouse): array
     {
+        $warehouses = Warehouse::all();
         return [
-            'warehouse' => WarehouseResource::make($warehouse)->resolve(),
+            'warehouses' => WarehouseResource::collection($warehouses)->resolve(),
+            'warehouse'  => WarehouseResource::make($warehouse)->resolve(),
         ];
     }
 }

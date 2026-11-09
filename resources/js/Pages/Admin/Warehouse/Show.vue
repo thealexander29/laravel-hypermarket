@@ -82,6 +82,18 @@ export default {
                     type: 'text',
                     component: 'AdminEntityShowTextComponent',
                 },
+                {
+                    key: 'parent_id',
+                    title: 'Родительский склад',
+                    type: 'text',
+                    component: 'AdminEntityShowTextComponent',
+                },
+                {
+                    key: 'parent_term',
+                    title: 'Срок доставки от родительского склада',
+                    type: 'text',
+                    component: 'AdminEntityShowTextComponent',
+                },
             ],
         }
     },

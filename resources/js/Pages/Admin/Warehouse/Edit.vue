@@ -18,6 +18,7 @@ export default {
         AdminEntityEditComponent
     },
     props: {
+        warehouses: Array,
         warehouse: Object,
     },
     data() {
@@ -82,6 +83,20 @@ export default {
                     placeholder: 'Комментарий',
                     component: 'InputTextareaComponent'
                 },
+                {
+                    name: 'parent_id',
+                    type: 'select',
+                    placeholder: 'Родительский склад',
+                    values: this.warehouses,
+                    append: true,
+                    component: 'InputSelectComponent'
+                },
+                {
+                    name: 'parent_term',
+                    type: 'number',
+                    placeholder: 'Срок доставки от родительского склада',
+                    component: 'InputTextComponent'
+                },
             ],
             values: {
                 title: this.warehouse.title,
@@ -93,6 +108,8 @@ export default {
                 longitude: this.warehouse.longitude,
                 phone: this.warehouse.phone,
                 comment: this.warehouse.comment,
+                parent_id: this.warehouse.parent_id,
+                parent_term: this.warehouse.parent_term,
             },
         }
     }

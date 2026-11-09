@@ -23,7 +23,12 @@ class WarehouseTest extends TestCase
     public function test_a_warehouse_index_can_be_viewed_by_admin(): void
     {
         $this->withoutExceptionHandling();
-        Warehouse::factory(10)->create();
+        $parentWarehouse = Warehouse::factory()->create([
+            'title' => 'Parent warehouse',
+        ]);
+        Warehouse::factory(10)->create([
+            'parent_id' => $parentWarehouse->id,
+        ]);
         $warehouses = Warehouse::all();
         $response = $this->actingAsAdmin()->get($this->getIndexUri());
         $response->assertOk();
@@ -32,6 +37,7 @@ class WarehouseTest extends TestCase
         $response->assertSeeHtml($warehouses->pluck('uuid')->toArray());
         $response->assertSeeHtml($warehouses->pluck('region')->toArray());
         $response->assertSeeHtml($warehouses->pluck('city')->toArray());
+        $response->assertSeeHtml($warehouses->pluck('parent_id')->toArray());
     }
 
     public function test_a_warehouse_index_cannot_be_viewed_by_guest(): void
@@ -123,21 +129,26 @@ class WarehouseTest extends TestCase
     public function test_a_warehouse_with_full_data_can_be_stored(): void
     {
         $this->withoutExceptionHandling();
+        Warehouse::factory()->create([
+            'title' => 'Parent warehouse',
+        ]);
         $data = [
-            'title'     => 'Test warehouse',
-            'uuid'      => 'test_uuid',
-            'region'    => 'Test region',
-            'city'      => 'Test city',
-            'address'   => 'Test address',
-            'latitude'  => 55,
-            'longitude' => 37,
-            'phone'     => '+70001234567',
-            'comment'   => 'Test comment',
+            'title'       => 'Test warehouse',
+            'uuid'        => 'test_uuid',
+            'region'      => 'Test region',
+            'city'        => 'Test city',
+            'address'     => 'Test address',
+            'latitude'    => 55,
+            'longitude'   => 37,
+            'phone'       => '+70001234567',
+            'comment'     => 'Test comment',
+            'parent_id'   => 1,
+            'parent_term' => 5,
         ];
         $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
         $response->assertOk();
-        $this->assertDatabaseCount(self::DATABASE, 1);
-        $warehouse = Warehouse::query()->find(1);
+        $this->assertDatabaseCount(self::DATABASE, 2);
+        $warehouse = Warehouse::query()->find(2);
         $this->assertEquals($data['title'], $warehouse->title);
         $this->assertEquals($data['uuid'], $warehouse->uuid);
         $this->assertEquals($data['region'], $warehouse->region);
@@ -147,6 +158,8 @@ class WarehouseTest extends TestCase
         $this->assertEquals($data['longitude'], $warehouse->longitude);
         $this->assertEquals($data['phone'], $warehouse->phone);
         $this->assertEquals($data['comment'], $warehouse->comment);
+        $this->assertEquals($data['parent_id'], $warehouse->parent_id);
+        $this->assertEquals($data['parent_term'], $warehouse->parent_term);
         $response->assertJsonFragment(['id' => $warehouse->id]);
         $response->assertJsonFragment(['title' => $warehouse->title]);
         $response->assertJsonFragment(['uuid' => $warehouse->uuid]);
@@ -157,6 +170,8 @@ class WarehouseTest extends TestCase
         $response->assertJsonFragment(['longitude' => $warehouse->longitude]);
         $response->assertJsonFragment(['phone' => $warehouse->phone]);
         $response->assertJsonFragment(['comment' => $warehouse->comment]);
+        $response->assertJsonFragment(['parent_id' => $warehouse->parent_id]);
+        $response->assertJsonFragment(['parent_term' => $warehouse->parent_term]);
     }
 
     public function test_a_warehouse_with_empty_data_cannot_be_stored(): void
@@ -391,10 +406,63 @@ class WarehouseTest extends TestCase
         $this->assertDatabaseCount(self::DATABASE, 0);
     }
 
+    public function test_a_warehouse_with_invalid_type_of_parent_id_cannot_be_stored(): void
+    {
+        $data = [
+            'title'     => 'Test warehouse',
+            'uuid'      => 'test_uuid',
+            'region'    => 'Test region',
+            'city'      => 'Test city',
+            'address'   => 'Test address',
+            'parent_id' => 'test',
+        ];
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
+        $response->assertRedirectBackWithErrors('parent_id');
+        $response->assertInvalid('parent_id');
+        $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_a_warehouse_with_invalid_value_of_parent_id_cannot_be_stored(): void
+    {
+        $data = [
+            'title'     => 'Test warehouse',
+            'uuid'      => 'test_uuid',
+            'region'    => 'Test region',
+            'city'      => 'Test city',
+            'address'   => 'Test address',
+            'parent_id' => 10,
+        ];
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
+        $response->assertRedirectBackWithErrors('parent_id');
+        $response->assertInvalid('parent_id');
+        $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_a_warehouse_with_invalid_type_of_parent_term_cannot_be_stored(): void
+    {
+        $data = [
+            'title'       => 'Test warehouse',
+            'uuid'        => 'test_uuid',
+            'region'      => 'Test region',
+            'city'        => 'Test city',
+            'address'     => 'Test address',
+            'parent_term' => 'test',
+        ];
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
+        $response->assertRedirectBackWithErrors('parent_term');
+        $response->assertInvalid('parent_term');
+        $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
     public function test_a_warehouse_show_can_be_viewed_by_admin(): void
     {
         $this->withoutExceptionHandling();
-        $warehouse = Warehouse::factory()->create();
+        $parentWarehouse = Warehouse::factory()->create([
+            'title' => 'Parent warehouse',
+        ]);
+        $warehouse = Warehouse::factory()->create([
+            'parent_id' => $parentWarehouse->id,
+        ]);
         $response = $this->actingAsAdmin()->get($this->getShowUri($warehouse->id));
         $response->assertOk();
         $response->assertSeeHtml($warehouse->id);
@@ -407,6 +475,8 @@ class WarehouseTest extends TestCase
         $response->assertSeeHtml($warehouse->longitude);
         $response->assertSeeHtml($warehouse->phone);
         $response->assertSeeHtml($warehouse->comment);
+        $response->assertSeeHtml($warehouse->parent_id);
+        $response->assertSeeHtml($warehouse->parent_term);
     }
 
     public function test_a_warehouse_show_cannot_be_viewed_by_guest(): void
@@ -438,7 +508,12 @@ class WarehouseTest extends TestCase
     public function test_a_warehouse_edit_can_be_viewed_by_admin(): void
     {
         $this->withoutExceptionHandling();
-        $warehouse = Warehouse::factory()->create();
+        $parentWarehouse = Warehouse::factory()->create([
+            'title' => 'Parent warehouse',
+        ]);
+        $warehouse = Warehouse::factory()->create([
+            'parent_id' => $parentWarehouse->id,
+        ]);
         $response = $this->actingAsAdmin()->get($this->getEditUri($warehouse->id));
         $response->assertOk();
         $response->assertSeeHtml($warehouse->title);
@@ -450,6 +525,8 @@ class WarehouseTest extends TestCase
         $response->assertSeeHtml($warehouse->longitude);
         $response->assertSeeHtml($warehouse->phone);
         $response->assertSeeHtml($warehouse->comment);
+        $response->assertSeeHtml($warehouse->parent_id);
+        $response->assertSeeHtml($warehouse->parent_term);
     }
 
     public function test_a_warehouse_edit_cannot_be_viewed_by_guest(): void
@@ -536,17 +613,23 @@ class WarehouseTest extends TestCase
     public function test_a_warehouse_with_full_data_can_be_updated(): void
     {
         $this->withoutExceptionHandling();
-        $warehouse = Warehouse::factory()->create();
+        Warehouse::factory(2)->create();
+        $warehouse = Warehouse::factory()->create([
+            'title'     => 'Test warehouse before update',
+            'parent_id' => 1,
+        ]);
         $data = [
-            'title'     => 'Test warehouse',
-            'uuid'      => 'test_uuid',
-            'region'    => 'Test region',
-            'city'      => 'Test city',
-            'address'   => 'Test address',
-            'latitude'  => 55,
-            'longitude' => 37,
-            'phone'     => '+70001234567',
-            'comment'   => 'Test comment',
+            'title'       => 'Test warehouse after update',
+            'uuid'        => 'test_uuid',
+            'region'      => 'Test region',
+            'city'        => 'Test city',
+            'address'     => 'Test address',
+            'latitude'    => 55,
+            'longitude'   => 37,
+            'phone'       => '+70001234567',
+            'comment'     => 'Test comment',
+            'parent_id'   => 2,
+            'parent_term' => 10,
         ];
         $response = $this->actingAsAdmin()->patch($this->getUpdateUri($warehouse->id), $data);
         $response->assertOk();
@@ -560,6 +643,8 @@ class WarehouseTest extends TestCase
         $this->assertEquals($data['longitude'], $updatedWarehouse->longitude);
         $this->assertEquals($data['phone'], $updatedWarehouse->phone);
         $this->assertEquals($data['comment'], $updatedWarehouse->comment);
+        $this->assertEquals($data['parent_id'], $updatedWarehouse->parent_id);
+        $this->assertEquals($data['parent_term'], $updatedWarehouse->parent_term);
         $response->assertJsonFragment(['id' => $updatedWarehouse->id]);
         $response->assertJsonFragment(['title' => $updatedWarehouse->title]);
         $response->assertJsonFragment(['uuid' => $updatedWarehouse->uuid]);
@@ -570,26 +655,31 @@ class WarehouseTest extends TestCase
         $response->assertJsonFragment(['longitude' => $updatedWarehouse->longitude]);
         $response->assertJsonFragment(['phone' => $updatedWarehouse->phone]);
         $response->assertJsonFragment(['comment' => $updatedWarehouse->comment]);
+        $response->assertJsonFragment(['parent_id' => $updatedWarehouse->parent_id]);
+        $response->assertJsonFragment(['parent_term' => $updatedWarehouse->parent_term]);
     }
 
     public function test_a_warehouse_with_clear_data_can_be_updated(): void
     {
         $this->withoutExceptionHandling();
+        Warehouse::factory()->create();
         $warehouse = Warehouse::factory()->create();
         $this->assertNotEmpty($warehouse->latitude);
         $this->assertNotEmpty($warehouse->longitude);
         $this->assertNotEmpty($warehouse->phone);
         $this->assertNotEmpty($warehouse->comment);
         $data = [
-            'title'     => $warehouse->title,
-            'uuid'      => $warehouse->uuid,
-            'region'    => $warehouse->region,
-            'city'      => $warehouse->city,
-            'address'   => $warehouse->address,
-            'latitude'  => null,
-            'longitude' => null,
-            'phone'     => null,
-            'comment'   => null,
+            'title'       => $warehouse->title,
+            'uuid'        => $warehouse->uuid,
+            'region'      => $warehouse->region,
+            'city'        => $warehouse->city,
+            'address'     => $warehouse->address,
+            'latitude'    => null,
+            'longitude'   => null,
+            'phone'       => null,
+            'comment'     => null,
+            'parent_id'   => null,
+            'parent_term' => null,
         ];
         $response = $this->actingAsAdmin()->patch($this->getUpdateUri($warehouse->id), $data);
         $response->assertOk();
@@ -599,11 +689,15 @@ class WarehouseTest extends TestCase
         $this->assertEmpty($updatedWarehouse->longitude);
         $this->assertEmpty($updatedWarehouse->phone);
         $this->assertEmpty($updatedWarehouse->comment);
+        $this->assertEmpty($updatedWarehouse->parent_id);
+        $this->assertEmpty($updatedWarehouse->parent_term);
         $response->assertJsonFragment(['id' => $updatedWarehouse->id]);
         $response->assertJsonFragment(['latitude' => null]);
         $response->assertJsonFragment(['longitude' => null]);
         $response->assertJsonFragment(['phone' => null]);
         $response->assertJsonFragment(['comment' => null]);
+        $response->assertJsonFragment(['parent_id' => null]);
+        $response->assertJsonFragment(['parent_term' => 0]);
     }
 
     public function test_a_warehouse_with_empty_data_cannot_be_updated(): void
@@ -854,6 +948,54 @@ class WarehouseTest extends TestCase
         $response->assertInvalid('comment');
     }
 
+    public function test_a_warehouse_with_invalid_type_of_parent_id_cannot_be_updated(): void
+    {
+        $warehouse = Warehouse::factory()->create();
+        $data = [
+            'title'     => 'Test warehouse',
+            'uuid'      => 'test_uuid',
+            'region'    => 'Test region',
+            'city'      => 'Test city',
+            'address'   => 'Test address',
+            'parent_id' => 'test',
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($warehouse->id), $data);
+        $response->assertRedirectBackWithErrors('parent_id');
+        $response->assertInvalid('parent_id');
+    }
+
+    public function test_a_warehouse_with_invalid_value_of_parent_id_cannot_be_updated(): void
+    {
+        $warehouse = Warehouse::factory()->create();
+        $data = [
+            'title'     => 'Test warehouse',
+            'uuid'      => 'test_uuid',
+            'region'    => 'Test region',
+            'city'      => 'Test city',
+            'address'   => 'Test address',
+            'parent_id' => 10,
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($warehouse->id), $data);
+        $response->assertRedirectBackWithErrors('parent_id');
+        $response->assertInvalid('parent_id');
+    }
+
+    public function test_a_warehouse_with_invalid_type_of_parent_term_cannot_be_updated(): void
+    {
+        $warehouse = Warehouse::factory()->create();
+        $data = [
+            'title'       => 'Test warehouse',
+            'uuid'        => 'test_uuid',
+            'region'      => 'Test region',
+            'city'        => 'Test city',
+            'address'     => 'Test address',
+            'parent_term' => 'test',
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($warehouse->id), $data);
+        $response->assertRedirectBackWithErrors('parent_term');
+        $response->assertInvalid('parent_term');
+    }
+
     public function test_a_warehouse_with_invalid_type_of_id_cannot_be_updated(): void
     {
         $data = [
@@ -905,6 +1047,15 @@ class WarehouseTest extends TestCase
         $response = $this->actingAsUser()->delete($this->getDestroyUri($warehouse->id));
         $response->assertForbidden();
         $this->assertDatabaseCount(self::DATABASE, 1);
+    }
+
+    public function test_a_warehouse_with_relation_to_the_parent_cannot_be_destroyed(): void
+    {
+        $warehouse = Warehouse::factory()->create();
+        Warehouse::factory()->create(['parent_id' => $warehouse->id]);
+        $response = $this->actingAsAdmin()->delete($this->getDestroyUri($warehouse->id));
+        $response->assertBadRequest();
+        $this->assertDatabaseCount(self::DATABASE, 2);
     }
 
     public function test_a_warehouse_with_invalid_type_of_id_cannot_be_destroyed(): void

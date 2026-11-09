@@ -15,15 +15,17 @@ class StoreRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title'     => 'required|string',
-            'uuid'      => 'required|string|unique:warehouses,uuid',
-            'region'    => 'required|string',
-            'city'      => 'required|string',
-            'address'   => 'required|string',
-            'latitude'  => 'nullable|numeric',
-            'longitude' => 'nullable|numeric',
-            'phone'     => 'nullable|string',
-            'comment'   => 'nullable|string',
+            'title'       => 'required|string',
+            'uuid'        => 'required|string|unique:warehouses,uuid',
+            'region'      => 'required|string',
+            'city'        => 'required|string',
+            'address'     => 'required|string',
+            'latitude'    => 'nullable|numeric',
+            'longitude'   => 'nullable|numeric',
+            'phone'       => 'nullable|string',
+            'comment'     => 'nullable|string',
+            'parent_id'   => 'nullable|integer|exists:warehouses,id',
+            'parent_term' => 'nullable|integer',
         ];
     }
 }
