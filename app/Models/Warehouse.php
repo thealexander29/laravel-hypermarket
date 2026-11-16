@@ -20,4 +20,9 @@ class Warehouse extends Model
     {
         return $this->hasMany(Warehouse::class, 'parent_id', 'id');
     }
+
+    public function getTermAttribute(): int
+    {
+        return $this->parent_term + $this->parent?->term ?? 0;
+    }
 }

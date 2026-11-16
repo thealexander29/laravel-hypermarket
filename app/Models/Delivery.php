@@ -1,0 +1,33 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\Delivery\ShippingStatusEnum;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Delivery extends Model
+{
+    use HasFactory;
+
+    public function order(): BelongsTo
+    {
+        return $this->belongsTo(Order::class);
+    }
+
+    public function getStatusTitleAttribute(): ?string
+    {
+        return ShippingStatusEnum::titles()[$this->status] ?? null;
+    }
+
+    public function getIsDeliveredAttribute(): bool
+    {
+        return in_array($this->status, ShippingStatusEnum::delivered(), true);
+    }
+
+    public function getIsCanceledAttribute(): bool
+    {
+        return in_array($this->status, ShippingStatusEnum::canceled(), true);
+    }
+}

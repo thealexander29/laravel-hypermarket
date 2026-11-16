@@ -37,4 +37,16 @@ class WarehouseTest extends TestCase
         );
         $this->assertInstanceOf(Collection::class, $warehouse->children);
     }
+
+    public function test_a_warehouse_can_get_term_attribute(): void
+    {
+        $createdParentWarehouse = Warehouse::factory()->create(['parent_term' => 2]);
+        $parentWarehouse = Warehouse::query()->find($createdParentWarehouse->id);
+        $warehouse = Warehouse::factory()->create([
+            'parent_id'   => $parentWarehouse->id,
+            'parent_term' => 3,
+        ]);
+        $this->assertEquals(2, $parentWarehouse->term);
+        $this->assertEquals(5, $warehouse->term);
+    }
 }

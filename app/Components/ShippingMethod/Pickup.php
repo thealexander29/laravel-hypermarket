@@ -2,7 +2,10 @@
 
 namespace App\Components\ShippingMethod;
 
+use App\Components\Delivery\DeliveryInterface;
+use App\Components\Delivery\PickupDelivery;
 use App\Components\Shipping\PickupShipping;
+use App\Components\Shipping\ShippingInterface;
 use App\Models\Region;
 use App\Models\Warehouse;
 use Illuminate\Support\Facades\Cache;
@@ -12,6 +15,7 @@ class Pickup extends AbstractShippingMethod implements ShippingMethodInterface
     private const int CACHE_TTL = 86_400;
     private const string ALL_SHIPPINGS_CACHE_KEY = 'pickup:all_shippings';
     private const string CITY_SHIPPINGS_CACHE_KEY_TEMPLATE = 'pickup:city_shippings:{city}';
+    private const string WAREHOUSE_CACHE_KEY_TEMPLATE = 'pickup:warehouse:{uuid}';
     private const string CITIES_CACHE_KEY = 'pickup:cities';
 
     public static function make(): self
@@ -27,6 +31,11 @@ class Pickup extends AbstractShippingMethod implements ShippingMethodInterface
     private function getCityShippingsCacheKey(string $city): string
     {
         return str_replace('{city}', $city, self::CITY_SHIPPINGS_CACHE_KEY_TEMPLATE);
+    }
+
+    private function getWarehouseCacheKey(string $uuid): string
+    {
+        return str_replace('{uuid}', $uuid, self::WAREHOUSE_CACHE_KEY_TEMPLATE);
     }
 
     private function getCitiesCacheKey(): string
@@ -121,5 +130,21 @@ class Pickup extends AbstractShippingMethod implements ShippingMethodInterface
                 'sort'   => -1000 * count($cityShippings),
             ]);
         }
+    }
+
+    public function getTariff(ShippingInterface $shipping, int $weight): ?DeliveryInterface
+    {
+        return PickupDelivery::makeFromWarehouse($this->getWarehouse($shipping));
+    }
+
+    private function getWarehouse(ShippingInterface $shipping): Warehouse
+    {
+        return Cache::remember(
+            $this->getWarehouseCacheKey($shipping->uuid),
+            self::CACHE_TTL,
+            function () use ($shipping) {
+                return Warehouse::query()->where(['uuid' => $shipping->uuid])->first();
+            }
+        );
     }
 }

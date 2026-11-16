@@ -2,11 +2,16 @@
 
 namespace App\Components\ShippingMethod;
 
+use App\Components\Delivery\CDEKDelivery;
+use App\Components\Delivery\DeliveryInterface;
 use App\Components\Shipping\CDEKShipping;
+use App\Components\Shipping\ShippingInterface;
+use App\DTO\ShippingMethod\CDEK\TariffDTO;
 use App\Models\Region;
 use Exception;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use stdClass;
@@ -14,11 +19,15 @@ use stdClass;
 class CDEK extends AbstractShippingMethod implements ShippingMethodInterface
 {
     private const int TOKEN_CACHE_TTL = 3_600;
-    private const int RESPONSE_CACHE_TTL = 86_400;
+    private const int SHIPPINGS_CACHE_TTL = 86_400;
+    private const int TARIFF_LIST_CACHE_TTL = 86_400;
+    private const int TARIFF_CACHE_TTL = 3_600;
     private const string BEARER_TOKEN_CACHE_KEY = 'cdek:bearer_token';
     private const string ALL_SHIPPINGS_CACHE_KEY = 'cdek:all_shippings';
     private const string CITY_SHIPPINGS_CACHE_KEY_TEMPLATE = 'cdek:city_shippings:{city}';
     private const string CITIES_CACHE_KEY = 'cdek:cities';
+    private const string TARIFF_LIST_CACHE_KEY_TEMPLATE = 'cdek:tariff_list:{code}';
+    private const string TARIFF_CACHE_KEY_TEMPLATE = 'cdek:tariff:{code}';
     private const string LOG_CHANNEL = 'shipping_CDEK';
     private static Client $client;
 
@@ -99,7 +108,7 @@ class CDEK extends AbstractShippingMethod implements ShippingMethodInterface
     {
         return Cache::remember(
             $this->getCityShippingsCacheKey($city),
-            self::RESPONSE_CACHE_TTL,
+            self::SHIPPINGS_CACHE_TTL,
             function () use ($city) {
                 $allShippings = $this->getAllShippingsAsArray();
                 return $allShippings[$city] ?? [];
@@ -109,9 +118,9 @@ class CDEK extends AbstractShippingMethod implements ShippingMethodInterface
 
     protected function getAllShippingsAsArray(): array
     {
-        return Cache::remember($this->getAllShippingsCacheKey(), self::RESPONSE_CACHE_TTL, function () {
+        return Cache::remember($this->getAllShippingsCacheKey(), self::SHIPPINGS_CACHE_TTL, function () {
             $allShippings = $this->loadAllShippingsAsArray();
-            Cache::put($this->getCitiesCacheKey(), array_keys($allShippings), self::RESPONSE_CACHE_TTL);
+            Cache::put($this->getCitiesCacheKey(), array_keys($allShippings), self::SHIPPINGS_CACHE_TTL);
             return $allShippings;
         });
     }
@@ -181,5 +190,115 @@ class CDEK extends AbstractShippingMethod implements ShippingMethodInterface
                 'sort'   => -1 * count($cityShippings),
             ]);
         }
+    }
+
+    private function getTariffList(ShippingInterface $shipping, int $weight): Collection
+    {
+        return Cache::remember(
+            $this->getTariffListCacheKey($shipping, $weight),
+            self::TARIFF_LIST_CACHE_TTL,
+            function () use ($shipping, $weight) {
+                return $this->loadTariffList($shipping, $weight);
+            }
+        );
+    }
+
+    private function getTariffListCacheKey(ShippingInterface $shipping, int $weight): string
+    {
+        return str_replace('{code}', md5(serialize([
+            'uuid'   => $shipping->uuid,
+            'weight' => $weight,
+        ])), self::TARIFF_LIST_CACHE_KEY_TEMPLATE);
+    }
+
+    protected function loadTariffList(ShippingInterface $shipping, int $weight): Collection
+    {
+        try {
+            $response = self::$client->post(config('cdek.app_upl') . '/v2/calculator/tarifflist', [
+                'headers' => $this->getHeaders(),
+                'json'    => $this->getTariffJson($shipping, $weight),
+            ]);
+        } catch (Exception $exception) {
+            Log::channel(self::LOG_CHANNEL)->error([
+                'exception' => $exception->getMessage(),
+            ]);
+            return collect();
+        }
+        $tariffList = json_decode($response->getBody()->getContents(), true);
+        return collect($tariffList['tariff_codes'] ?? []);
+    }
+
+    private function getMinTariffCode(ShippingInterface $shipping, int $weight): string
+    {
+        $minTariffCode = null;
+        $minDeliverySum = null;
+        foreach ($this->getTariffList($shipping, $weight) as $tariff) {
+            if (isset($tariff['delivery_sum']) === false) {
+                continue;
+            }
+            if ($minDeliverySum === null || $tariff['delivery_sum'] < $minDeliverySum) {
+                $minDeliverySum = $tariff['delivery_sum'];
+                $minTariffCode = $tariff['tariff_code'];
+            }
+        }
+        return $minTariffCode;
+    }
+
+    public function getTariff(ShippingInterface $shipping, int $weight): ?DeliveryInterface
+    {
+        return Cache::remember(
+            $this->getTariffCacheKey($shipping, $weight),
+            self::TARIFF_CACHE_TTL,
+            function () use ($shipping, $weight) {
+                return $this->loadTariff($shipping, $weight);
+            }
+        );
+    }
+
+    private function getTariffCacheKey(ShippingInterface $shipping, int $weight): string
+    {
+        return str_replace('{code}', md5(serialize([
+            'uuid'   => $shipping->uuid,
+            'weight' => $weight,
+        ])), self::TARIFF_CACHE_KEY_TEMPLATE);
+    }
+
+    protected function loadTariff(ShippingInterface $shipping, int $weight): ?DeliveryInterface
+    {
+        try {
+            $response = self::$client->post(config('cdek.app_upl') . '/v2/calculator/tariff', [
+                'headers' => $this->getHeaders(),
+                'json'    => array_merge($this->getTariffJson($shipping, $weight), [
+                    'tariff_code' => $this->getMinTariffCode($shipping, $weight),
+                ]),
+            ]);
+        } catch (Exception $exception) {
+            Log::channel(self::LOG_CHANNEL)->error([
+                'exception' => $exception->getMessage(),
+            ]);
+            return null;
+        }
+        $tariff = json_decode($response->getBody()->getContents());
+        return empty($tariff) ? null : CDEKDelivery::makeFromTariff($tariff);
+    }
+
+    private function getTariffJson(ShippingInterface $shipping, int $weight): array
+    {
+        return [
+            'shipment_point' => $shipping->uuid,
+            'from_location'  => [
+                'city'    => config('cdek.from_location.city'),
+                'address' => config('cdek.from_location.address'),
+            ],
+            'to_location'    => [
+                'city'      => $shipping->city,
+                'address'   => $shipping->address,
+                'latitude'  => $shipping->latitude,
+                'longitude' => $shipping->longitude,
+            ],
+            'packages'       => [
+                'weight' => $weight,
+            ],
+        ];
     }
 }
