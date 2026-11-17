@@ -47,6 +47,7 @@ class OrderTest extends TestCase
             'title'      => $product->title,
             'price'      => $product->price,
             'old_price'  => $product->old_price,
+            'weight'     => $product->weight,
         ]);
         Cart::factory()->create([
             'user_id'    => $user->id,
@@ -56,6 +57,7 @@ class OrderTest extends TestCase
             'title'      => $product2->title,
             'price'      => $product2->price,
             'old_price'  => $product2->old_price,
+            'weight'     => $product->weight,
         ]);
         $carts = Cart::query()->where('order_id', $order->id)->get();
         $this->assertEquals($carts, $order->carts);
@@ -88,9 +90,33 @@ class OrderTest extends TestCase
             'title'      => $product->title,
             'price'      => $product->price,
             'old_price'  => $product->old_price,
+            'weight'     => $product->weight,
             'quantity'   => 2,
         ]);
         $this->assertEquals(200, $order->total_sum);
+    }
+
+    public function test_an_order_can_get_total_weight_attribute(): void
+    {
+        $user = User::factory()->create();
+        $order = Order::factory()->create([
+            'user_id' => $user->id,
+        ]);
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create(['weight' => 100]);
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => $order->id,
+            'article'    => $product->article,
+            'title'      => $product->title,
+            'price'      => $product->price,
+            'old_price'  => $product->old_price,
+            'weight'     => $product->weight,
+            'quantity'   => 2,
+        ]);
+        $this->assertEquals(200, $order->total_weight);
     }
 
     public function test_an_order_has_transactions(): void
@@ -166,6 +192,7 @@ class OrderTest extends TestCase
             'title'      => $product->title,
             'price'      => $product->price,
             'old_price'  => $product->old_price,
+            'weight'     => $product->weight,
             'quantity'   => 1,
         ]);
         Cart::factory()->create([
@@ -176,6 +203,7 @@ class OrderTest extends TestCase
             'title'      => $product2->title,
             'price'      => $product2->price,
             'old_price'  => $product2->old_price,
+            'weight'     => $product2->weight,
             'quantity'   => 2,
         ]);
         $paymentMethod = PaymentMethod::factory()->create();
@@ -224,6 +252,7 @@ class OrderTest extends TestCase
             'title'      => $product->title,
             'price'      => $product->price,
             'old_price'  => $product->old_price,
+            'weight'     => $product->weight,
             'quantity'   => 1,
         ]);
         Cart::factory()->create([
@@ -234,6 +263,7 @@ class OrderTest extends TestCase
             'title'      => $product2->title,
             'price'      => $product2->price,
             'old_price'  => $product2->old_price,
+            'weight'     => $product2->weight,
             'quantity'   => 2,
         ]);
         $paymentMethod = PaymentMethod::factory()->create();
@@ -290,6 +320,7 @@ class OrderTest extends TestCase
             'title'      => $product->title,
             'price'      => $product->price,
             'old_price'  => $product->old_price,
+            'weight'     => $product->weight,
             'quantity'   => 1,
         ]);
         Cart::factory()->create([
@@ -300,6 +331,7 @@ class OrderTest extends TestCase
             'title'      => $product->title,
             'price'      => $product->price,
             'old_price'  => $product->old_price,
+            'weight'     => $product->weight,
             'quantity'   => 1,
         ]);
         Cart::factory()->create([
@@ -310,6 +342,7 @@ class OrderTest extends TestCase
             'title'      => $product->title,
             'price'      => $product->price,
             'old_price'  => $product->old_price,
+            'weight'     => $product->weight,
             'quantity'   => 1,
         ]);
         $paymentMethod = PaymentMethod::factory()->create();
@@ -351,6 +384,7 @@ class OrderTest extends TestCase
             'title'      => $product->title,
             'price'      => $product->price,
             'old_price'  => $product->old_price,
+            'weight'     => $product->weight,
             'quantity'   => 1,
             'status'     => CartStatusEnum::RESERVED->value,
         ]);
@@ -362,6 +396,7 @@ class OrderTest extends TestCase
             'title'      => $product2->title,
             'price'      => $product2->price,
             'old_price'  => $product2->old_price,
+            'weight'     => $product2->weight,
             'quantity'   => 1,
             'status'     => CartStatusEnum::NOT_RESERVED->value,
         ]);
@@ -373,6 +408,7 @@ class OrderTest extends TestCase
             'title'      => $product->title,
             'price'      => $product->price,
             'old_price'  => $product->old_price,
+            'weight'     => $product->weight,
             'quantity'   => 1,
             'status'     => CartStatusEnum::RESERVED->value,
         ]);
@@ -384,6 +420,7 @@ class OrderTest extends TestCase
             'title'      => $product2->title,
             'price'      => $product2->price,
             'old_price'  => $product2->old_price,
+            'weight'     => $product2->weight,
             'quantity'   => 1,
             'status'     => CartStatusEnum::NOT_RESERVED->value,
         ]);

@@ -30,6 +30,11 @@ class Cart extends Model
         return ($this->price ?? $this->product->price) * $this->quantity;
     }
 
+    public function getTotalWeightAttribute(): int
+    {
+        return ($this->weight ?? $this->product->weight) * $this->quantity;
+    }
+
     public function getStatusTitleAttribute(): ?string
     {
         return CartStatusEnum::titles()[$this->status] ?? null;

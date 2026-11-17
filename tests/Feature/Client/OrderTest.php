@@ -138,8 +138,10 @@ class OrderTest extends TestCase
             $response->assertSeeHtml($order->date_added);
             $response->assertSeeHtml(htmlspecialchars(json_encode("{$order->status_title}")));
             $response->assertSeeHtml($order->total_sum);
+            $response->assertSeeHtml($order->total_weight);
             $response->assertSeeHtml($order->need_to_pay_amount);
             $this->assertEquals($carts->sum('total_sum'), $order->total_sum);
+            $this->assertEquals($carts->sum('total_weight'), $order->total_weight);
             $this->assertEquals($transactions->sum('amount'), $order->paid_amount);
             $this->assertEquals(10, $order->need_to_pay_amount);
         }
@@ -180,6 +182,7 @@ class OrderTest extends TestCase
         $response->assertSeeHtml($carts->pluck('product_title')->toArray());
         $response->assertSeeHtml($carts->pluck('quantity')->toArray());
         $response->assertSeeHtml($carts->pluck('total_sum')->toArray());
+        $response->assertSeeHtml($carts->pluck('total_weight')->toArray());
         $response->assertSeeHtml($shippingMethods->pluck('code')->toArray());
         $this->actingAs($user)->assertEquals($warehouse->uuid, $shippingMethod->shippings[0]->uuid);
         $response->assertSeeHtml($paymentMethods->pluck('code')->toArray());
@@ -325,9 +328,11 @@ class OrderTest extends TestCase
         $response->assertSeeHtml($order->id);
         $response->assertSeeHtml($order->carts->pluck('product_title')->toArray());
         $response->assertSeeHtml($order->total_sum);
+        $response->assertSeeHtml($order->total_weight);
         $response->assertSeeHtml($order->transactions->pluck('payment_uuid')->toArray());
         $carts = Cart::query()->where('order_id', $order->id)->get();
         $this->assertEquals($carts->sum('total_sum'), $order->total_sum);
+        $this->assertEquals($carts->sum('total_weight'), $order->total_weight);
         foreach ($carts as $cart) {
             $response->assertSeeHtml($cart->article);
             $response->assertSeeHtml($cart->title);

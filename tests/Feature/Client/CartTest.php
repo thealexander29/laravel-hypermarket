@@ -50,6 +50,7 @@ class CartTest extends TestCase
         $response->assertSeeHtml($carts->pluck('product_title')->toArray());
         $response->assertSeeHtml($carts->pluck('quantity')->toArray());
         $response->assertSeeHtml($carts->pluck('total_sum')->toArray());
+        $response->assertSeeHtml($carts->pluck('total_weight')->toArray());
         foreach ($carts as $cart) {
             $response->assertSeeHtml(str_replace('/', '\/', $cart->product_image_url));
             $response->assertSeeHtml($cart->product->price);
@@ -192,6 +193,7 @@ class CartTest extends TestCase
         $response->assertJsonFragment(['product_image_url' => $cart->product_image_url]);
         $response->assertJsonFragment(['quantity' => $cart->quantity]);
         $response->assertJsonFragment(['total_sum' => $cart->total_sum]);
+        $response->assertJsonFragment(['total_weight' => $cart->total_weight]);
     }
 
     public function test_a_cart_cannot_be_stored_by_guest(): void
@@ -332,6 +334,7 @@ class CartTest extends TestCase
         $response->assertJsonFragment(['product_image_url' => $updatedCart->product_image_url]);
         $response->assertJsonFragment(['quantity' => $updatedCart->quantity]);
         $response->assertJsonFragment(['total_sum' => $updatedCart->total_sum]);
+        $response->assertJsonFragment(['total_weight' => $updatedCart->total_weight]);
     }
 
     public function test_a_cart_cannot_be_updated_by_guest(): void

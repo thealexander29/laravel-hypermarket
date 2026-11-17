@@ -26,7 +26,7 @@ class CartFactory extends Factory
             'title'      => $orderId ? $product->title : null,
             'price'      => $orderId ? $product->price : null,
             'old_price'  => $orderId ? $product->old_price : null,
-            'weight'     => $this->faker->numberBetween(100, 3000),
+            'weight'     => $orderId ? $product->weight : null,
             'quantity'   => $this->faker->numberBetween(1, 10),
             'status'     => CartStatusEnum::random()->value,
         ];

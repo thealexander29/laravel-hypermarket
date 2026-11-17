@@ -37,6 +37,7 @@ class OrderTest extends TestCase
             $response->assertSeeHtml(htmlspecialchars(json_encode("{$order->status_title}")));
         }
         $response->assertSeeHtml($orders->pluck('total_sum')->toArray());
+        $response->assertSeeHtml($orders->pluck('total_weight')->toArray());
         $response->assertSeeHtml($orders->pluck('paid_amount')->toArray());
         $response->assertSeeHtml($orders->pluck('need_to_pay_amount')->toArray());
     }
@@ -92,6 +93,7 @@ class OrderTest extends TestCase
         $response->assertSeeHtml($order->status);
         $response->assertSeeHtml(htmlspecialchars(json_encode("{$order->status_title}")));
         $response->assertSeeHtml($order->total_sum);
+        $response->assertSeeHtml($order->total_weight);
         $response->assertSeeHtml($order->paid_amount);
         $response->assertSeeHtml($order->need_to_pay_amount);
         $response->assertSeeHtml($order->is_reserved);
@@ -99,6 +101,7 @@ class OrderTest extends TestCase
             $response->assertSeeHtml($cart->article);
             $response->assertSeeHtml($cart->title);
             $response->assertSeeHtml($cart->total_sum);
+            $response->assertSeeHtml($cart->total_weight);
             $response->assertSeeHtml($cart->is_reserved);
         }
         foreach ($order->transactions as $transaction) {

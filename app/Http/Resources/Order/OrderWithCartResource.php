@@ -24,6 +24,7 @@ class OrderWithCartResource extends JsonResource
             'status_title'       => $this->status_title,
             'carts'              => OrderCartResource::collection($this->carts)->resolve(),
             'total_sum'          => $this->total_sum,
+            'total_weight'       => $this->total_weight,
             'transactions'       => TransactionResource::collection($this->transactions)->resolve(),
             'paid_amount'        => $this->paid_amount,
             'need_to_pay_amount' => $this->need_to_pay_amount,

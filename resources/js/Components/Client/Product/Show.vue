@@ -10,6 +10,7 @@
                 <div class="p-4 mb-4 bg-white border border-gray-200">
                     <ClientProductTitleComponent :product="product"></ClientProductTitleComponent>
                     <ClientProductPriceComponent :product="product"></ClientProductPriceComponent>
+                    <ClientProductWeightComponent :product="product"></ClientProductWeightComponent>
                     <ClientProductDescriptionComponent :product="product"></ClientProductDescriptionComponent>
                     <ClientProductParameterProductsComponent :routes="routes"
                                                              :product="product"
@@ -42,6 +43,7 @@ import ClientProductParameterProductsComponent from "@/Components/Client/Product
 import ClientProductParametersComponent from "@/Components/Client/Product/Parameters.vue";
 import ClientProductPriceComponent from "@/Components/Client/Product/Price.vue";
 import ClientProductTitleComponent from "@/Components/Client/Product/Title.vue";
+import ClientProductWeightComponent from "@/Components/Client/Product/Weight.vue";
 import {Link} from "@inertiajs/vue3";
 
 export default {
@@ -57,6 +59,7 @@ export default {
         ClientProductParametersComponent,
         ClientProductPriceComponent,
         ClientProductTitleComponent,
+        ClientProductWeightComponent,
         Link,
     },
     props: {

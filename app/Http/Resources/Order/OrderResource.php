@@ -21,6 +21,7 @@ class OrderResource extends JsonResource
             'status'             => $this->status,
             'status_title'       => $this->status_title,
             'total_sum'          => $this->total_sum,
+            'total_weight'       => $this->total_weight,
             'paid_amount'        => $this->paid_amount,
             'need_to_pay_amount' => $this->need_to_pay_amount,
             'can_pay'            => $this->can_pay,

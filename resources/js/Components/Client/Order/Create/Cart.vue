@@ -11,6 +11,9 @@
                 {{ cart.product_title }} ({{ cart.quantity }} шт.) - {{ cart.total_sum }}
             </div>
         </div>
+        <div>
+            Итоговый вес корзины: {{ this.$page.props.auth.user.carts_total_weight }} гр.
+        </div>
     </div>
 </template>
 

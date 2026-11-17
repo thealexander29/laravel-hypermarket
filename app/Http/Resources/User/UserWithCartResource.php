@@ -18,12 +18,13 @@ class UserWithCartResource extends JsonResource
     {
         $region = $this->region;
         return [
-            'id'              => $this->id,
-            'name'            => $this->name,
-            'email'           => $this->email,
-            'carts'           => CartResource::collection($this->carts)->resolve(),
-            'carts_total_sum' => $this->carts_total_sum,
-            'region'          => $region ? RegionResource::make($this->region)->resolve() : null,
+            'id'                 => $this->id,
+            'name'               => $this->name,
+            'email'              => $this->email,
+            'carts'              => CartResource::collection($this->carts)->resolve(),
+            'carts_total_sum'    => $this->carts_total_sum,
+            'carts_total_weight' => $this->carts_total_weight,
+            'region'             => $region ? RegionResource::make($this->region)->resolve() : null,
         ];
     }
 }

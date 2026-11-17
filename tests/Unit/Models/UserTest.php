@@ -89,6 +89,26 @@ class UserTest extends TestCase
         $this->assertEquals(1700, $user->carts_total_sum);
     }
 
+    public function test_a_user_can_get_carts_total_weight_attribute(): void
+    {
+        $user = User::factory()->create();
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create(['weight' => 500]);
+        $product2 = Product::factory()->create(['weight' => 600]);
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'quantity'   => 1,
+        ]);
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product2->id,
+            'quantity'   => 2,
+        ]);
+        $this->assertEquals(1700, $user->carts_total_weight);
+    }
+
     public function test_a_user_has_orders(): void
     {
         $user = User::factory()->create();

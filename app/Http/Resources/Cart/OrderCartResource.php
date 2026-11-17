@@ -23,6 +23,7 @@ class OrderCartResource extends JsonResource
             'old_price'    => $this->old_price,
             'quantity'     => $this->quantity,
             'total_sum'    => $this->total_sum,
+            'total_weight' => $this->total_weight,
             'status'       => $this->status,
             'status_title' => $this->status_title,
             'is_reserved'  => $this->is_reserved,

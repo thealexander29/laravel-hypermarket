@@ -57,6 +57,11 @@ class User extends Authenticatable
         return $this->carts->sum('total_sum');
     }
 
+    public function getCartsTotalWeightAttribute(): float
+    {
+        return $this->carts->sum('total_weight');
+    }
+
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class, 'user_id', 'id')->orderByDesc('id');
