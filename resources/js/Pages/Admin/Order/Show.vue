@@ -65,6 +65,12 @@ export default {
                     component: 'AdminEntityShowTextComponent',
                 },
                 {
+                    key: 'total_weight',
+                    title: 'Вес корзины (в граммах)',
+                    type: 'text',
+                    component: 'AdminEntityShowTextComponent',
+                },
+                {
                     key: 'total_sum',
                     title: 'Стоимость заказа',
                     type: 'text',
