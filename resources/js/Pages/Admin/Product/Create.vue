@@ -61,19 +61,29 @@ export default {
                             name: 'price',
                             type: 'number',
                             placeholder: 'Цена',
-                            component: 'InputTextComponent'
+                            min: 0,
+                            component: 'InputNumberComponent'
                         },
                         {
                             name: 'old_price',
                             type: 'number',
                             placeholder: 'Старая цена',
-                            component: 'InputTextComponent'
+                            min: 0,
+                            component: 'InputNumberComponent'
+                        },
+                        {
+                            name: 'weight',
+                            type: 'number',
+                            placeholder: 'Вес (в граммах)',
+                            min: 1,
+                            component: 'InputNumberComponent'
                         },
                         {
                             name: 'quantity',
                             type: 'number',
                             placeholder: 'Количество на складе',
-                            component: 'InputTextComponent'
+                            min: 0,
+                            component: 'InputNumberComponent'
                         },
                         {
                             name: 'category_id',
@@ -115,6 +125,7 @@ export default {
                     content: null,
                     price: null,
                     old_price: null,
+                    weight: null,
                     quantity: null,
                     category_id: null,
                     product_group_id: null,

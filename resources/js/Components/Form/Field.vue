@@ -27,6 +27,7 @@ import InputCheckboxComponent from "@/Components/Input/Checkbox.vue";
 import InputEmailComponent from "@/Components/Input/Email.vue";
 import InputHiddenComponent from "@/Components/Input/Hidden.vue";
 import InputFileMultipleComponent from "@/Components/Input/FileMultiple.vue";
+import InputNumberComponent from "@/Components/Input/Number.vue";
 import InputParametersComponent from "@/Components/Input/Parameters.vue";
 import InputPasswordComponent from "@/Components/Input/Password.vue";
 import InputSelectComponent from "@/Components/Input/Select.vue";
@@ -41,6 +42,7 @@ export default {
         InputEmailComponent,
         InputHiddenComponent,
         InputFileMultipleComponent,
+        InputNumberComponent,
         InputParametersComponent,
         InputPasswordComponent,
         InputSelectComponent,

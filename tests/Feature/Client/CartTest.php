@@ -54,6 +54,7 @@ class CartTest extends TestCase
             $response->assertSeeHtml(str_replace('/', '\/', $cart->product_image_url));
             $response->assertSeeHtml($cart->product->price);
             $response->assertSeeHtml($cart->product->old_price);
+            $response->assertSeeHtml($cart->product->weight);
             $response->assertSeeHtml($cart->product->quantity);
         }
     }

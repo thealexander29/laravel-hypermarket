@@ -61,13 +61,17 @@ export default {
                     name: 'latitude',
                     type: 'number',
                     placeholder: 'Широта',
-                    component: 'InputTextComponent'
+                    min: -90,
+                    max: 90,
+                    component: 'InputNumberComponent'
                 },
                 {
                     name: 'longitude',
                     type: 'number',
                     placeholder: 'Долгота',
-                    component: 'InputTextComponent'
+                    min: 0,
+                    max: 180,
+                    component: 'InputNumberComponent'
                 },
                 {
                     name: 'phone',

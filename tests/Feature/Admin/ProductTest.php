@@ -158,6 +158,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -172,6 +173,7 @@ class ProductTest extends TestCase
         $this->assertEquals($data['product']['description'], $product->description);
         $this->assertEquals($data['product']['content'], $product->content);
         $this->assertEquals($data['product']['price'], $product->price);
+        $this->assertEquals($data['product']['weight'], $product->weight);
         $this->assertEquals($data['product']['quantity'], $product->quantity);
         $this->assertEquals($data['product']['category_id'], $product->category_id);
         $this->assertEquals($data['product']['product_group_id'], $product->product_group_id);
@@ -181,6 +183,7 @@ class ProductTest extends TestCase
         $response->assertJsonFragment(['description' => $product->description]);
         $response->assertJsonFragment(['content' => $product->content]);
         $response->assertJsonFragment(['price' => $product->price]);
+        $response->assertJsonFragment(['weight' => $product->weight]);
         $response->assertJsonFragment(['quantity' => $product->quantity]);
         $response->assertJsonFragment(['category_id' => $product->category_id]);
         $response->assertJsonFragment(['product_group_id' => $product->product_group_id]);
@@ -197,6 +200,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -218,6 +222,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -251,6 +256,7 @@ class ProductTest extends TestCase
                 'content'          => 'Test content',
                 'price'            => 100,
                 'old_price'        => 120,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -268,6 +274,7 @@ class ProductTest extends TestCase
         $this->assertEquals($data['product']['content'], $product->content);
         $this->assertEquals($data['product']['price'], $product->price);
         $this->assertEquals($data['product']['old_price'], $product->old_price);
+        $this->assertEquals($data['product']['weight'], $product->weight);
         $this->assertEquals($data['product']['quantity'], $product->quantity);
         $this->assertEquals($data['product']['category_id'], $product->category_id);
         $this->assertEquals($data['product']['product_group_id'], $product->product_group_id);
@@ -278,6 +285,7 @@ class ProductTest extends TestCase
         $response->assertJsonFragment(['content' => $product->content]);
         $response->assertJsonFragment(['price' => $product->price]);
         $response->assertJsonFragment(['old_price' => $product->old_price]);
+        $response->assertJsonFragment(['weight' => $product->weight]);
         $response->assertJsonFragment(['quantity' => $product->quantity]);
         $response->assertJsonFragment(['category_id' => $product->category_id]);
         $response->assertJsonFragment(['product_group_id' => $product->product_group_id]);
@@ -303,6 +311,7 @@ class ProductTest extends TestCase
             'product.description',
             'product.content',
             'product.price',
+            'product.weight',
             'product.quantity',
             'product.category_id',
             'product.product_group_id',
@@ -313,6 +322,7 @@ class ProductTest extends TestCase
         $response->assertInvalid('product.description');
         $response->assertInvalid('product.content');
         $response->assertInvalid('product.price');
+        $response->assertInvalid('product.weight');
         $response->assertInvalid('product.quantity');
         $response->assertInvalid('product.category_id');
         $response->assertInvalid('product.product_group_id');
@@ -356,6 +366,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -378,6 +389,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -400,6 +412,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -422,6 +435,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -445,6 +459,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -467,6 +482,7 @@ class ProductTest extends TestCase
                 'description'      => '',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -489,6 +505,7 @@ class ProductTest extends TestCase
                 'description'      => 123,
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -511,6 +528,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => '',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -533,6 +551,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 123,
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -555,6 +574,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => '',
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -577,6 +597,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 'test_price',
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -585,6 +606,98 @@ class ProductTest extends TestCase
         $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
         $response->assertRedirectBackWithErrors('product.price');
         $response->assertInvalid('product.price');
+        $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_a_product_with_invalid_value_of_price_cannot_be_stored(): void
+    {
+        $category = Category::factory()->create();
+        $productGroup = ProductGroup::factory()->create();
+        $data = [
+            'product' => [
+                'title'            => 'Test product',
+                'article'          => 1234567890,
+                'description'      => 'Test description',
+                'content'          => 'Test content',
+                'price'            => -1,
+                'weight'           => 100,
+                'quantity'         => 10,
+                'category_id'      => $category->id,
+                'product_group_id' => $productGroup->id,
+            ],
+        ];
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
+        $response->assertRedirectBackWithErrors('product.price');
+        $response->assertInvalid('product.price');
+        $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_a_product_with_empty_weight_cannot_be_stored(): void
+    {
+        $category = Category::factory()->create();
+        $productGroup = ProductGroup::factory()->create();
+        $data = [
+            'product' => [
+                'title'            => 'Test product',
+                'article'          => 1234567890,
+                'description'      => 'Test description',
+                'content'          => 'Test content',
+                'price'            => 100,
+                'weight'           => '',
+                'quantity'         => 10,
+                'category_id'      => $category->id,
+                'product_group_id' => $productGroup->id,
+            ],
+        ];
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
+        $response->assertRedirectBackWithErrors('product.weight');
+        $response->assertInvalid('product.weight');
+        $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_a_product_with_invalid_type_of_weight_cannot_be_stored(): void
+    {
+        $category = Category::factory()->create();
+        $productGroup = ProductGroup::factory()->create();
+        $data = [
+            'product' => [
+                'title'            => 'Test product',
+                'article'          => 1234567890,
+                'description'      => 'Test description',
+                'content'          => 'Test content',
+                'price'            => 100,
+                'weight'           => 'test_weight',
+                'quantity'         => 10,
+                'category_id'      => $category->id,
+                'product_group_id' => $productGroup->id,
+            ],
+        ];
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
+        $response->assertRedirectBackWithErrors('product.weight');
+        $response->assertInvalid('product.weight');
+        $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_a_product_with_invalid_value_of_weight_cannot_be_stored(): void
+    {
+        $category = Category::factory()->create();
+        $productGroup = ProductGroup::factory()->create();
+        $data = [
+            'product' => [
+                'title'            => 'Test product',
+                'article'          => 1234567890,
+                'description'      => 'Test description',
+                'content'          => 'Test content',
+                'price'            => 100,
+                'weight'           => -1,
+                'quantity'         => 10,
+                'category_id'      => $category->id,
+                'product_group_id' => $productGroup->id,
+            ],
+        ];
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
+        $response->assertRedirectBackWithErrors('product.weight');
+        $response->assertInvalid('product.weight');
         $this->assertDatabaseCount(self::DATABASE, 0);
     }
 
@@ -599,6 +712,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => '',
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -621,7 +735,31 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 'test_quantity',
+                'category_id'      => $category->id,
+                'product_group_id' => $productGroup->id,
+            ],
+        ];
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
+        $response->assertRedirectBackWithErrors('product.quantity');
+        $response->assertInvalid('product.quantity');
+        $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_a_product_with_invalid_value_of_quantity_cannot_be_stored(): void
+    {
+        $category = Category::factory()->create();
+        $productGroup = ProductGroup::factory()->create();
+        $data = [
+            'product' => [
+                'title'            => 'Test product',
+                'article'          => 1234567890,
+                'description'      => 'Test description',
+                'content'          => 'Test content',
+                'price'            => 100,
+                'weight'           => 100,
+                'quantity'         => -1,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
             ],
@@ -642,6 +780,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => '',
                 'product_group_id' => $productGroup->id,
@@ -663,6 +802,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => 'test_category_id',
                 'product_group_id' => $productGroup->id,
@@ -684,6 +824,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => 10,
                 'product_group_id' => $productGroup->id,
@@ -705,6 +846,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => '',
@@ -726,6 +868,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => 'test_product_group_id',
@@ -747,6 +890,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => 10,
@@ -769,10 +913,35 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
                 'old_price'        => 'test_old_price',
+            ],
+        ];
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
+        $response->assertRedirectBackWithErrors('product.old_price');
+        $response->assertInvalid('product.old_price');
+        $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_a_product_with_invalid_value_of_old_price_cannot_be_stored(): void
+    {
+        $category = Category::factory()->create();
+        $productGroup = ProductGroup::factory()->create();
+        $data = [
+            'product' => [
+                'title'            => 'Test product',
+                'article'          => 1234567890,
+                'description'      => 'Test description',
+                'content'          => 'Test content',
+                'price'            => 100,
+                'weight'           => 100,
+                'quantity'         => 10,
+                'category_id'      => $category->id,
+                'product_group_id' => $productGroup->id,
+                'old_price'        => -1,
             ],
         ];
         $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
@@ -792,6 +961,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -815,6 +985,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -840,6 +1011,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -865,6 +1037,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -888,6 +1061,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -917,6 +1091,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -942,6 +1117,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -967,6 +1143,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -993,6 +1170,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -1019,6 +1197,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -1056,6 +1235,7 @@ class ProductTest extends TestCase
         $response->assertSeeHtml($product->content);
         $response->assertSeeHtml($product->price);
         $response->assertSeeHtml($product->old_price);
+        $response->assertSeeHtml($product->weight);
         $response->assertSeeHtml($product->quantity);
         $response->assertSeeHtml($product->category_id);
         $response->assertSeeHtml($product->product_group_id);
@@ -1118,6 +1298,7 @@ class ProductTest extends TestCase
         $response->assertSeeHtml($product->content);
         $response->assertSeeHtml($product->price);
         $response->assertSeeHtml($product->old_price);
+        $response->assertSeeHtml($product->weight);
         $response->assertSeeHtml($product->quantity);
         $response->assertSeeHtml($product->category_id);
         $response->assertSeeHtml($product->product_group_id);
@@ -1170,6 +1351,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -1183,6 +1365,7 @@ class ProductTest extends TestCase
         $this->assertEquals($data['product']['description'], $updatedProduct->description);
         $this->assertEquals($data['product']['content'], $updatedProduct->content);
         $this->assertEquals($data['product']['price'], $updatedProduct->price);
+        $this->assertEquals($data['product']['weight'], $updatedProduct->weight);
         $this->assertEquals($data['product']['quantity'], $updatedProduct->quantity);
         $this->assertEquals($data['product']['category_id'], $updatedProduct->category_id);
         $this->assertEquals($data['product']['product_group_id'], $updatedProduct->product_group_id);
@@ -1192,6 +1375,7 @@ class ProductTest extends TestCase
         $response->assertJsonFragment(['description' => $updatedProduct->description]);
         $response->assertJsonFragment(['content' => $updatedProduct->content]);
         $response->assertJsonFragment(['price' => $updatedProduct->price]);
+        $response->assertJsonFragment(['weight' => $updatedProduct->weight]);
         $response->assertJsonFragment(['quantity' => $updatedProduct->quantity]);
         $response->assertJsonFragment(['category_id' => $updatedProduct->category_id]);
         $response->assertJsonFragment(['product_group_id' => $updatedProduct->product_group_id]);
@@ -1209,6 +1393,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -1230,6 +1415,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -1263,6 +1449,7 @@ class ProductTest extends TestCase
                 'content'          => 'Test content',
                 'price'            => 100,
                 'old_price'        => 120,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -1279,6 +1466,7 @@ class ProductTest extends TestCase
         $this->assertEquals($data['product']['content'], $updatedProduct->content);
         $this->assertEquals($data['product']['price'], $updatedProduct->price);
         $this->assertEquals($data['product']['old_price'], $updatedProduct->old_price);
+        $this->assertEquals($data['product']['weight'], $updatedProduct->weight);
         $this->assertEquals($data['product']['quantity'], $updatedProduct->quantity);
         $this->assertEquals($data['product']['category_id'], $updatedProduct->category_id);
         $this->assertEquals($data['product']['product_group_id'], $updatedProduct->product_group_id);
@@ -1289,6 +1477,7 @@ class ProductTest extends TestCase
         $response->assertJsonFragment(['content' => $updatedProduct->content]);
         $response->assertJsonFragment(['price' => $updatedProduct->price]);
         $response->assertJsonFragment(['old_price' => $updatedProduct->old_price]);
+        $response->assertJsonFragment(['weight' => $updatedProduct->weight]);
         $response->assertJsonFragment(['quantity' => $updatedProduct->quantity]);
         $response->assertJsonFragment(['category_id' => $updatedProduct->category_id]);
         $response->assertJsonFragment(['product_group_id' => $updatedProduct->product_group_id]);
@@ -1333,6 +1522,7 @@ class ProductTest extends TestCase
                 'content'          => $product->content,
                 'price'            => $product->price,
                 'old_price'        => null,
+                'weight'           => $product->weight,
                 'quantity'         => $product->quantity,
                 'category_id'      => $product->category_id,
                 'product_group_id' => $product->product_group_id,
@@ -1367,6 +1557,7 @@ class ProductTest extends TestCase
             'product.description',
             'product.content',
             'product.price',
+            'product.weight',
             'product.quantity',
             'product.category_id',
             'product.product_group_id',
@@ -1377,6 +1568,7 @@ class ProductTest extends TestCase
         $response->assertInvalid('product.description');
         $response->assertInvalid('product.content');
         $response->assertInvalid('product.price');
+        $response->assertInvalid('product.weight');
         $response->assertInvalid('product.quantity');
         $response->assertInvalid('product.category_id');
         $response->assertInvalid('product.product_group_id');
@@ -1420,6 +1612,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -1442,6 +1635,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -1464,6 +1658,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -1486,6 +1681,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -1509,6 +1705,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -1531,6 +1728,7 @@ class ProductTest extends TestCase
                 'description'      => '',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -1553,6 +1751,7 @@ class ProductTest extends TestCase
                 'description'      => 123,
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -1575,6 +1774,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => '',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -1597,6 +1797,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 123,
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -1619,6 +1820,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => '',
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -1641,6 +1843,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 'test_price',
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -1649,6 +1852,98 @@ class ProductTest extends TestCase
         $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
         $response->assertRedirectBackWithErrors('product.price');
         $response->assertInvalid('product.price');
+    }
+
+    public function test_a_product_with_invalid_value_of_price_cannot_be_updated(): void
+    {
+        $category = Category::factory()->create();
+        $productGroup = ProductGroup::factory()->create();
+        $product = Product::factory()->create();
+        $data = [
+            'product' => [
+                'title'            => 'Test product',
+                'article'          => 1234567890,
+                'description'      => 'Test description',
+                'content'          => 'Test content',
+                'price'            => -1,
+                'weight'           => 100,
+                'quantity'         => 10,
+                'category_id'      => $category->id,
+                'product_group_id' => $productGroup->id,
+            ],
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
+        $response->assertRedirectBackWithErrors('product.price');
+        $response->assertInvalid('product.price');
+    }
+
+    public function test_a_product_with_empty_weight_cannot_be_updated(): void
+    {
+        $category = Category::factory()->create();
+        $productGroup = ProductGroup::factory()->create();
+        $product = Product::factory()->create();
+        $data = [
+            'product' => [
+                'title'            => 'Test product',
+                'article'          => 1234567890,
+                'description'      => 'Test description',
+                'content'          => 'Test content',
+                'price'            => 100,
+                'weight'           => '',
+                'quantity'         => 10,
+                'category_id'      => $category->id,
+                'product_group_id' => $productGroup->id,
+            ],
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
+        $response->assertRedirectBackWithErrors('product.weight');
+        $response->assertInvalid('product.weight');
+    }
+
+    public function test_a_product_with_invalid_type_of_weight_cannot_be_updated(): void
+    {
+        $category = Category::factory()->create();
+        $productGroup = ProductGroup::factory()->create();
+        $product = Product::factory()->create();
+        $data = [
+            'product' => [
+                'title'            => 'Test product',
+                'article'          => 1234567890,
+                'description'      => 'Test description',
+                'content'          => 'Test content',
+                'price'            => 100,
+                'weight'           => 'test_weight',
+                'quantity'         => 10,
+                'category_id'      => $category->id,
+                'product_group_id' => $productGroup->id,
+            ],
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
+        $response->assertRedirectBackWithErrors('product.weight');
+        $response->assertInvalid('product.weight');
+    }
+
+    public function test_a_product_with_invalid_value_of_weight_cannot_be_updated(): void
+    {
+        $category = Category::factory()->create();
+        $productGroup = ProductGroup::factory()->create();
+        $product = Product::factory()->create();
+        $data = [
+            'product' => [
+                'title'            => 'Test product',
+                'article'          => 1234567890,
+                'description'      => 'Test description',
+                'content'          => 'Test content',
+                'price'            => 100,
+                'weight'           => -1,
+                'quantity'         => 10,
+                'category_id'      => $category->id,
+                'product_group_id' => $productGroup->id,
+            ],
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
+        $response->assertRedirectBackWithErrors('product.weight');
+        $response->assertInvalid('product.weight');
     }
 
     public function test_a_product_with_empty_quantity_cannot_be_updated(): void
@@ -1663,6 +1958,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => '',
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -1685,7 +1981,31 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 'test_quantity',
+                'category_id'      => $category->id,
+                'product_group_id' => $productGroup->id,
+            ],
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
+        $response->assertRedirectBackWithErrors('product.quantity');
+        $response->assertInvalid('product.quantity');
+    }
+
+    public function test_a_product_with_invalid_value_of_quantity_cannot_be_updated(): void
+    {
+        $category = Category::factory()->create();
+        $productGroup = ProductGroup::factory()->create();
+        $product = Product::factory()->create();
+        $data = [
+            'product' => [
+                'title'            => 'Test product',
+                'article'          => 1234567890,
+                'description'      => 'Test description',
+                'content'          => 'Test content',
+                'price'            => 100,
+                'weight'           => 100,
+                'quantity'         => -1,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
             ],
@@ -1707,6 +2027,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => '',
                 'product_group_id' => $productGroup->id,
@@ -1729,6 +2050,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => 'test_category_id',
                 'product_group_id' => $productGroup->id,
@@ -1751,6 +2073,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => 10,
                 'product_group_id' => $productGroup->id,
@@ -1773,6 +2096,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => '',
@@ -1795,6 +2119,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => 'test_product_group_id',
@@ -1817,6 +2142,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => 10,
@@ -1839,10 +2165,35 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
                 'old_price'        => 'test_old_price',
+            ],
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
+        $response->assertRedirectBackWithErrors('product.old_price');
+        $response->assertInvalid('product.old_price');
+    }
+
+    public function test_a_product_with_invalid_value_of_old_price_cannot_be_updated(): void
+    {
+        $category = Category::factory()->create();
+        $productGroup = ProductGroup::factory()->create();
+        $product = Product::factory()->create();
+        $data = [
+            'product' => [
+                'title'            => 'Test product',
+                'article'          => 1234567890,
+                'description'      => 'Test description',
+                'content'          => 'Test content',
+                'price'            => 100,
+                'weight'           => 100,
+                'quantity'         => 10,
+                'category_id'      => $category->id,
+                'product_group_id' => $productGroup->id,
+                'old_price'        => -1,
             ],
         ];
         $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
@@ -1862,6 +2213,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -1885,6 +2237,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -1910,6 +2263,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -1935,6 +2289,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -1958,6 +2313,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -1987,6 +2343,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -2012,6 +2369,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -2037,6 +2395,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -2063,6 +2422,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -2089,6 +2449,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -2113,6 +2474,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,
@@ -2133,6 +2495,7 @@ class ProductTest extends TestCase
                 'description'      => 'Test description',
                 'content'          => 'Test content',
                 'price'            => 100,
+                'weight'           => 100,
                 'quantity'         => 10,
                 'category_id'      => $category->id,
                 'product_group_id' => $productGroup->id,

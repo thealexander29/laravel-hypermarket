@@ -85,6 +85,7 @@ class CartService
                 'title'     => $product->title,
                 'price'     => $product->price,
                 'old_price' => $product->old_price,
+                'weight'    => $product->weight,
             ]);
         }
     }

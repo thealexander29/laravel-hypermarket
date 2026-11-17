@@ -374,6 +374,22 @@ class WarehouseTest extends TestCase
         $this->assertDatabaseCount(self::DATABASE, 0);
     }
 
+    public function test_a_warehouse_with_invalid_value_of_latitude_cannot_be_stored(): void
+    {
+        $data = [
+            'title'    => 'Test warehouse',
+            'uuid'     => 'test_uuid',
+            'region'   => 'Test region',
+            'city'     => 'Test city',
+            'address'  => 'Test address',
+            'latitude' => -1000,
+        ];
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
+        $response->assertRedirectBackWithErrors('latitude');
+        $response->assertInvalid('latitude');
+        $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
     public function test_a_warehouse_with_invalid_type_of_longitude_cannot_be_stored(): void
     {
         $data = [
@@ -383,6 +399,22 @@ class WarehouseTest extends TestCase
             'city'      => 'Test city',
             'address'   => 'Test address',
             'longitude' => 'test',
+        ];
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
+        $response->assertRedirectBackWithErrors('longitude');
+        $response->assertInvalid('longitude');
+        $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_a_warehouse_with_invalid_value_of_longitude_cannot_be_stored(): void
+    {
+        $data = [
+            'title'     => 'Test warehouse',
+            'uuid'      => 'test_uuid',
+            'region'    => 'Test region',
+            'city'      => 'Test city',
+            'address'   => 'Test address',
+            'longitude' => -1000,
         ];
         $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
         $response->assertRedirectBackWithErrors('longitude');
@@ -900,6 +932,22 @@ class WarehouseTest extends TestCase
         $response->assertInvalid('latitude');
     }
 
+    public function test_a_warehouse_with_invalid_value_of_latitude_cannot_be_updated(): void
+    {
+        $warehouse = Warehouse::factory()->create();
+        $data = [
+            'title'    => 'Test warehouse',
+            'uuid'     => 'test_uuid',
+            'region'   => 'Test region',
+            'city'     => 'Test city',
+            'address'  => 'Test address',
+            'latitude' => -1000,
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($warehouse->id), $data);
+        $response->assertRedirectBackWithErrors('latitude');
+        $response->assertInvalid('latitude');
+    }
+
     public function test_a_warehouse_with_invalid_type_of_longitude_cannot_be_updated(): void
     {
         $warehouse = Warehouse::factory()->create();
@@ -910,6 +958,22 @@ class WarehouseTest extends TestCase
             'city'      => 'Test city',
             'address'   => 'Test address',
             'longitude' => 'test',
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($warehouse->id), $data);
+        $response->assertRedirectBackWithErrors('longitude');
+        $response->assertInvalid('longitude');
+    }
+
+    public function test_a_warehouse_with_invalid_value_of_longitude_cannot_be_updated(): void
+    {
+        $warehouse = Warehouse::factory()->create();
+        $data = [
+            'title'     => 'Test warehouse',
+            'uuid'      => 'test_uuid',
+            'region'    => 'Test region',
+            'city'      => 'Test city',
+            'address'   => 'Test address',
+            'longitude' => -1000,
         ];
         $response = $this->actingAsAdmin()->patch($this->getUpdateUri($warehouse->id), $data);
         $response->assertRedirectBackWithErrors('longitude');

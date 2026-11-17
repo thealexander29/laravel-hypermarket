@@ -222,6 +222,7 @@ class OrderTest extends TestCase
         $this->assertEquals($updatedCart->title, $product->title);
         $this->assertEquals($updatedCart->price, $product->price);
         $this->assertEquals($updatedCart->old_price, $product->old_price);
+        $this->assertEquals($updatedCart->weight, $product->weight);
     }
 
     public function test_an_order_cannot_be_stored_by_guest(): void

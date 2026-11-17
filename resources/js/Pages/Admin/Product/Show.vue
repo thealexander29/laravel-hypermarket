@@ -82,6 +82,12 @@ export default {
                     component: 'AdminEntityShowTextComponent',
                 },
                 {
+                    key: 'weight',
+                    title: 'Вес (в граммах)',
+                    type: 'text',
+                    component: 'AdminEntityShowTextComponent',
+                },
+                {
                     key: 'quantity',
                     title: 'Количество на складе',
                     type: 'text',

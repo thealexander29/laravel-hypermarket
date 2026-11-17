@@ -32,6 +32,7 @@ class ProductTest extends TestCase
         $response->assertSeeHtml($product->content);
         $response->assertSeeHtml($product->price);
         $response->assertSeeHtml($product->old_price);
+        $response->assertSeeHtml($product->weight);
         $response->assertSeeHtml($product->quantity);
         $response->assertSeeHtml($product->category_id);
         $response->assertSeeHtml($product->product_group_id);
