@@ -38,7 +38,7 @@
             </div>
             <div class="text-right">
                 <div class="mb-4">
-                    Итоговый вес корзины: {{ this.$page.props.auth?.user?.carts_total_weight }} гр.
+                    Итоговый вес корзины: {{ this.$page.props.auth?.user?.carts_total_weight }} г.
                 </div>
                 <div class="mb-4">
                     Итоговая стоимость заказа: {{ this.$page.props.auth?.user?.carts_total_sum }}

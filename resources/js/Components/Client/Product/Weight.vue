@@ -1,6 +1,6 @@
 <template>
     <div class="mb-4">
-        <span>Вес: {{ product.weight }} гр.</span>
+        <span>Вес: {{ product.weight }} г.</span>
     </div>
 </template>
 

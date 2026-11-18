@@ -11,7 +11,7 @@
                 Статус заказа: {{ order.status_title }}
             </div>
             <div class="mb-2">
-                Вес корзины: {{ order.total_weight }} гр.
+                Вес корзины: {{ order.total_weight }} г.
             </div>
             <div class="mb-2">
                 Стоимость заказа: {{ order.total_sum }}
