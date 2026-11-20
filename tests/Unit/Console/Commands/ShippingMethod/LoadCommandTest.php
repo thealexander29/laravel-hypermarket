@@ -2,11 +2,11 @@
 
 namespace Console\Commands\ShippingMethod;
 
-use App\Components\ShippingMethod\CDEK;
-use App\Components\ShippingMethod\Pickup;
+use App\Enums\ShippingMethod\ShippingMethodEnum;
+use App\Models\ShippingMethod;
+use App\Models\Warehouse;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
-use Mockery\MockInterface;
 use Tests\TestCase;
 use Tests\Traits\ShippingTrait;
 
@@ -20,19 +20,29 @@ class LoadCommandTest extends TestCase
 
     public function test_a_shipping_method_load_command_can_be_ran(): void
     {
-        $allShippings = $this->makeAllShippings();
-        $this->partialMock(Pickup::class, function (MockInterface $mock) use ($allShippings) {
-            $mock->shouldAllowMockingProtectedMethods();
-            $mock->shouldReceive('loadAllShippingsAsArray')->once()->andReturn($allShippings);
-        });
-        $this->partialMock(CDEK::class, function (MockInterface $mock) use ($allShippings) {
-            $mock->shouldAllowMockingProtectedMethods();
-            $mock->shouldReceive('loadAllShippingsAsArray')->once()->andReturn($allShippings);
-        });
+        ShippingMethod::factory()->create(['code' => ShippingMethodEnum::PICKUP->value]);
+        ShippingMethod::factory()->create(['code' => ShippingMethodEnum::CDEK->value]);
+        $warehouse = Warehouse::factory()->create(['city' => 'Москва']);
+        $pickupShippings = [
+            $warehouse->city => [
+                $warehouse->uuid => [
+                    'uuid'      => $warehouse->uuid,
+                    'name'      => $warehouse->title,
+                    'region'    => $warehouse->region,
+                    'city'      => $warehouse->city,
+                    'address'   => $warehouse->address,
+                    'latitude'  => $warehouse->latitude ?? null,
+                    'longitude' => $warehouse->longitude ?? null,
+                    'phone'     => $warehouse->phone ?? null,
+                    'comment'   => $warehouse->comment ?? null,
+                ]
+            ],
+        ];
+        $this->mockCDEKShippings();
         $this->artisan(self::COMMAND_NAME)
             ->expectsOutput('Доставки успешно загружены.')
             ->assertExitCode(0);
-        $this->assertEquals($allShippings, Cache::get(self::PICKUP_ALL_SHIPPINGS_CACHE_KEY));
-        $this->assertEquals($allShippings, Cache::get(self::CDEK_ALL_SHIPPINGS_CACHE_KEY));
+        $this->assertEquals($pickupShippings, Cache::get(self::PICKUP_ALL_SHIPPINGS_CACHE_KEY));
+        $this->assertEquals($this->makeCDEKShippings(), Cache::get(self::CDEK_ALL_SHIPPINGS_CACHE_KEY));
     }
 }

@@ -1,20 +1,43 @@
 <template>
     <div>
         <ClientOrderCreateCartComponent :carts="cartsModel"></ClientOrderCreateCartComponent>
-        <ClientOrderCreateShippingComponent :shipping_methods="shipping_methods"
-                                            @change-shipping="(newShipping) => setShipping(newShipping)"
-        ></ClientOrderCreateShippingComponent>
-        <ClientOrderCreatePaymentComponent :payment_methods="payment_methods"
-                                           @change-payment="(newPayment) => setPayment(newPayment)"
-        ></ClientOrderCreatePaymentComponent>
-        <ClientOrderCreateTotalComponent :shipping="shipping"
-                                         :payment="payment"
-        ></ClientOrderCreateTotalComponent>
+        <div class="mb-4">
+            <div class="mb-4 text-lg">
+                Способ доставки:
+            </div>
+            <ClientOrderCreateShippingComponent :shipping_methods="shippingMethods"
+                                                :selected_shipping_method="shippingMethod"
+                                                :selected_shipping="shipping"
+                                                @change-shipping="(newShippingMethod, newShipping) => setShippingData(newShippingMethod, newShipping)"
+            ></ClientOrderCreateShippingComponent>
+        </div>
+        <div class="mb-4">
+            <div class="mb-4 text-lg">
+                Способ оплаты:
+            </div>
+            <template v-if="loaded">
+                <ClientOrderCreatePaymentComponent :payment_methods="paymentMethods"
+                                                   :selected_payment_method="paymentMethod"
+                                                   @change-payment-method="(newPaymentMethod) => setPaymentMethod(newPaymentMethod)"
+                ></ClientOrderCreatePaymentComponent>
+            </template>
+            <template v-else>
+                <div class="mb-4">Загрузка...</div>
+            </template>
+        </div>
+        <template v-if="loaded">
+            <ClientOrderCreateTotalComponent :shipping_method="shippingMethod"
+                                             :shipping="shipping"
+                                             :delivery="delivery"
+                                             :payment_method="paymentMethod"
+                                             :total_sum="totalSum"
+            ></ClientOrderCreateTotalComponent>
+        </template>
         <div class="text-right mb-4" v-if="errors[errorSubmitFieldName]">
             <ErrorIndexComponent :errors="errors[errorSubmitFieldName]"></ErrorIndexComponent>
         </div>
         <div class="flex justify-between">
-            <template v-if="shipping && payment">
+            <template v-if="canStoreOrder()">
                 <ClientOrderCreateSubmitComponent :routes="routes"
                                                   @submit-form="storeOrder"
                 ></ClientOrderCreateSubmitComponent>
@@ -52,8 +75,6 @@ export default {
     props: {
         carts: Array,
         user: Object,
-        shipping_methods: Array,
-        payment_methods: Array,
     },
     data() {
         return {
@@ -62,26 +83,73 @@ export default {
                     index: 'client.carts.index',
                 },
                 orders: {
+                    calculate: 'client.orders.calculate',
                     store: 'client.orders.store',
                 },
             },
             errors: {},
             errorSubmitFieldName: 'order',
             cartsModel: this.carts,
+            loaded: false,
+            shippingMethods: null,
+            shippingMethod: null,
             shipping: null,
-            payment: null,
+            delivery: null,
+            paymentMethods: null,
+            paymentMethod: null,
+            totalSum: null,
         }
     },
+    mounted() {
+        this.calculateOrder();
+    },
     methods: {
-        setShipping(shipping) {
-            this.shipping= shipping;
+        setShippingData(shippingMethod, shipping) {
+            this.shippingMethod = shippingMethod;
+            this.shipping = shipping;
+            this.calculateOrder();
         },
-        setPayment(payment) {
-            this.payment= payment;
+        setPaymentMethod(payment) {
+            this.paymentMethod = payment;
+            this.calculateOrder();
+        },
+        calculateOrder() {
+            this.loaded = false;
+            axios.post(route(this.routes.orders.calculate), {
+                shipping_method_id: this.shippingMethod?.id,
+                shipping_uuid: this.shipping?.uuid,
+                payment_method_id: this.paymentMethod?.id,
+            })
+            .then(result => {
+                console.log(result);
+                this.shippingMethods = result.data.data.shipping_methods;
+                this.shippingMethod = result.data.data.shipping_method;
+                this.shipping = result.data.data.shipping;
+                this.delivery = result.data.data.delivery;
+                this.paymentMethods = result.data.data.payment_methods;
+                this.paymentMethod = result.data.data.payment_method;
+                this.totalSum = result.data.data.total_sum;
+            })
+            .catch(error => {
+                console.log(error.response);
+            })
+            .finally(v => {
+                this.loaded = true;
+            });
+        },
+        canStoreOrder() {
+            return this.loaded
+                && this.shippingMethod !== null
+                && this.shipping !== null
+                && this.paymentMethod !== null;
         },
         storeOrder() {
             this.errors = {};
-            axios.post(route(this.routes.orders.store))
+            axios.post(route(this.routes.orders.store), {
+                shipping_method_id: this.shippingMethod.id,
+                shipping_uuid: this.shipping.uuid,
+                payment_method_id: this.paymentMethod.id,
+            })
             .then(result => {
                 console.log(result);
                 this.$page.props.auth.user = result.data.data.user;

@@ -6,6 +6,7 @@ use App\Components\Delivery\DeliveryInterface;
 use App\Components\Delivery\PickupDelivery;
 use App\Components\Shipping\PickupShipping;
 use App\Components\Shipping\ShippingInterface;
+use App\Enums\ShippingMethod\ShippingMethodEnum;
 use App\Models\Region;
 use App\Models\Warehouse;
 use Illuminate\Support\Facades\Cache;
@@ -21,6 +22,11 @@ class Pickup extends AbstractShippingMethod implements ShippingMethodInterface
     public static function make(): self
     {
         return app(self::class);
+    }
+
+    public static function getCode(): string
+    {
+        return ShippingMethodEnum::PICKUP->value;
     }
 
     private function getAllShippingsCacheKey(): string
@@ -99,7 +105,7 @@ class Pickup extends AbstractShippingMethod implements ShippingMethodInterface
     {
         $shippings = [];
         foreach (Warehouse::all() as $warehouse) {
-            $shippings[$warehouse->city][] = PickupShipping::makeFromWarehouse($warehouse);
+            $shippings[$warehouse->city][$warehouse->uuid] = PickupShipping::makeFromWarehouse($warehouse);
         }
         return $shippings;
     }
@@ -132,19 +138,14 @@ class Pickup extends AbstractShippingMethod implements ShippingMethodInterface
         }
     }
 
-    public function getTariff(ShippingInterface $shipping, int $weight): ?DeliveryInterface
+    public function getDelivery(ShippingInterface $shipping, int $weight): ?DeliveryInterface
     {
-        return PickupDelivery::makeFromWarehouse($this->getWarehouse($shipping));
+        $warehouse = $this->getWarehouse($shipping);
+        return $warehouse ? PickupDelivery::makeFromWarehouse($warehouse) : null;
     }
 
-    private function getWarehouse(ShippingInterface $shipping): Warehouse
+    private function getWarehouse(ShippingInterface $shipping): ?Warehouse
     {
-        return Cache::remember(
-            $this->getWarehouseCacheKey($shipping->uuid),
-            self::CACHE_TTL,
-            function () use ($shipping) {
-                return Warehouse::query()->where(['uuid' => $shipping->uuid])->first();
-            }
-        );
+        return Warehouse::query()->where(['uuid' => $shipping->uuid])->first();
     }
 }

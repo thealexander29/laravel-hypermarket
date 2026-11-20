@@ -19,7 +19,6 @@ class ShippingMethodResource extends JsonResource
             'title'      => $this->title,
             'code'       => $this->code,
             'is_default' => $this->is_default,
-            'shippings'  => $this->shippings,
         ];
     }
 }

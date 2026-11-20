@@ -4,6 +4,8 @@ namespace Tests\Feature\Client;
 
 use App\Components\PaymentMethod\Yookassa;
 use App\Components\Payment\YookassaPayment;
+use App\Components\ShippingMethod\CDEK;
+use App\Components\ShippingMethod\Pickup;
 use App\Enums\Order\OrderStatusEnum;
 use App\Enums\PaymentMethod\PaymentMethodEnum;
 use App\Enums\ShippingMethod\ShippingMethodEnum;
@@ -23,18 +25,27 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Mockery\MockInterface;
 use Tests\TestCase;
 use Tests\Traits\EntityTrait;
+use Tests\Traits\ShippingTrait;
 
 class OrderTest extends TestCase
 {
     use EntityTrait;
+    use ShippingTrait;
     use RefreshDatabase;
     public const string DATABASE = 'orders';
     protected const string INDEX_URI = '/orders';
     protected const string CREATE_URI = '/orders/create';
+    protected const string CALCULATE_URI = '/orders/calculate';
     protected const string STORE_URI = '/orders';
     protected const string SHOW_URI_TEMPLATE = '/orders/{id}';
     protected const string INDEX_TRANSACTION_URI_TEMPLATE = '/orders/{id}/transactions';
     protected const string STORE_TRANSACTION_URI_TEMPLATE = '/orders/{id}/transactions';
+    protected const string SHIPPING_METHOD_LOAD_COMMAND_NAME = 'shipping-method:load';
+
+    protected function getCalculateUri(): string
+    {
+        return self::CALCULATE_URI;
+    }
 
     protected function getIndexTransactionUri(int|string $id): string
     {
@@ -150,10 +161,7 @@ class OrderTest extends TestCase
     public function test_an_order_create_can_be_viewed_by_user(): void
     {
         $this->withoutExceptionHandling();
-        $city = 'Москва';
-        $region = Region::factory()->create(['city' => $city]);
-        $user = User::factory()->create(['region_id' => $region->id]);
-        $warehouse = Warehouse::factory()->create(['city' => $city]);
+        $user = User::factory()->create();
         Category::factory()->create();
         ProductGroup::factory()->create();
         $product = Product::factory()->create(['quantity' => 10]);
@@ -171,11 +179,6 @@ class OrderTest extends TestCase
             'quantity'   => 2,
         ]);
         $carts = Cart::all();
-        ShippingMethod::factory()->create(['code' => ShippingMethodEnum::PICKUP->value]);
-        $shippingMethod = ShippingMethod::query()->first();
-        $shippingMethods = ShippingMethod::all();
-        PaymentMethod::factory()->create(['code' => PaymentMethodEnum::POSTPAY->value]);
-        $paymentMethods = PaymentMethod::all();
         $response = $this->actingAs($user)->get($this->getCreateUri());
         $response->assertOk();
         $response->assertSeeHtml($carts->pluck('id')->toArray());
@@ -183,9 +186,6 @@ class OrderTest extends TestCase
         $response->assertSeeHtml($carts->pluck('quantity')->toArray());
         $response->assertSeeHtml($carts->pluck('total_sum')->toArray());
         $response->assertSeeHtml($carts->pluck('total_weight')->toArray());
-        $response->assertSeeHtml($shippingMethods->pluck('code')->toArray());
-        $this->actingAs($user)->assertEquals($warehouse->uuid, $shippingMethod->shippings[0]->uuid);
-        $response->assertSeeHtml($paymentMethods->pluck('code')->toArray());
     }
 
     public function test_an_order_create_cannot_be_viewed_by_guest(): void
@@ -200,6 +200,515 @@ class OrderTest extends TestCase
         $user = User::factory()->create();
         $response = $this->actingAs($user)->get($this->getCreateUri());
         $response->assertOk();
+    }
+
+    public function test_an_order_can_be_calculated_by_user(): void
+    {
+        $this->withoutExceptionHandling();
+        $user = User::factory()->create();
+        $response = $this->actingAs($user)->post($this->getCalculateUri());
+        $response->assertOk();
+    }
+
+    public function test_an_order_cannot_be_calculated_by_guest(): void
+    {
+        User::factory()->create();
+        $response = $this->post($this->getCalculateUri());
+        $response->assertRedirect($this->getLoginUri());
+    }
+
+    public function test_an_order_with_full_data_can_be_calculated(): void
+    {
+        $this->withoutExceptionHandling();
+        $city = 'Москва';
+        $region = Region::factory()->create(['city' => $city]);
+        $createdUser = User::factory()->create(['region_id' => $region->id]);
+        $user = User::query()->find($createdUser->id);
+        $warehouse = Warehouse::factory()->create(['city' => $city]);
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create(['price' => 100, 'quantity' => 10]);
+        $product2 = Product::factory()->create(['price' => 200, 'quantity' => 10]);
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => null,
+            'quantity'   => 1,
+        ]);
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product2->id,
+            'order_id'   => null,
+            'quantity'   => 2,
+        ]);
+        $shippingMethod = ShippingMethod::factory()->create(['code' => ShippingMethodEnum::PICKUP->value]);
+        $paymentMethod = PaymentMethod::factory()->create(['code' => PaymentMethodEnum::POSTPAY->value]);
+        $data = [
+            'shipping_method_id' => $shippingMethod->id,
+            'shipping_uuid'      => $warehouse->uuid,
+            'payment_method_id'  => $paymentMethod->id,
+        ];
+        $response = $this->actingAs($user)->post($this->getCalculateUri(), $data);
+        $response->assertOk();
+        $response->assertJsonFragment(['name' => $user->name]);
+        $response->assertJsonFragment(['code' => $shippingMethod->code]);
+        $response->assertJsonFragment(['uuid' => $warehouse->uuid]);
+        $response->assertJsonFragment(['cost' => 0]);
+        $response->assertJsonFragment(['code' => $paymentMethod->code]);
+        $response->assertJsonFragment(['total_sum' => 500]);
+    }
+
+    public function test_an_order_with_invalid_type_of_shipping_method_id_cannot_be_calculated(): void
+    {
+        $city = 'Москва';
+        $region = Region::factory()->create(['city' => $city]);
+        $createdUser = User::factory()->create(['region_id' => $region->id]);
+        $user = User::query()->find($createdUser->id);
+        $warehouse = Warehouse::factory()->create(['city' => $city]);
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create(['price' => 100, 'quantity' => 10]);
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => null,
+            'quantity'   => 1,
+        ]);
+        $paymentMethod = PaymentMethod::factory()->create(['code' => PaymentMethodEnum::POSTPAY->value]);
+        $data = [
+            'shipping_method_id' => 'test_shipping_method_id',
+            'shipping_uuid'      => $warehouse->uuid,
+            'payment_method_id'  => $paymentMethod->id,
+        ];
+        $response = $this->actingAs($user)->post($this->getCalculateUri(), $data);
+        $response->assertRedirectBackWithErrors('shipping_method_id');
+        $response->assertInvalid('shipping_method_id');
+    }
+
+    public function test_an_order_with_invalid_value_of_shipping_method_id_cannot_be_calculated(): void
+    {
+        $city = 'Москва';
+        $region = Region::factory()->create(['city' => $city]);
+        $createdUser = User::factory()->create(['region_id' => $region->id]);
+        $user = User::query()->find($createdUser->id);
+        $warehouse = Warehouse::factory()->create(['city' => $city]);
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create(['price' => 100, 'quantity' => 10]);
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => null,
+            'quantity'   => 1,
+        ]);
+        $paymentMethod = PaymentMethod::factory()->create(['code' => PaymentMethodEnum::POSTPAY->value]);
+        $data = [
+            'shipping_method_id' => 10,
+            'shipping_uuid'      => $warehouse->uuid,
+            'payment_method_id'  => $paymentMethod->id,
+        ];
+        $response = $this->actingAs($user)->post($this->getCalculateUri(), $data);
+        $response->assertRedirectBackWithErrors('shipping_method_id');
+        $response->assertInvalid('shipping_method_id');
+    }
+
+    public function test_an_order_with_shipping_method_is_pickup_can_be_calculated(): void
+    {
+        $this->withoutExceptionHandling();
+        $city = 'Москва';
+        $region = Region::factory()->create(['city' => $city]);
+        $createdUser = User::factory()->create(['region_id' => $region->id]);
+        $user = User::query()->find($createdUser->id);
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create(['price' => 100, 'quantity' => 10]);
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => null,
+            'quantity'   => 1,
+        ]);
+        $shippingMethod = ShippingMethod::factory()->create(['code' => ShippingMethodEnum::PICKUP->value]);
+        $data = [
+            'shipping_method_id' => $shippingMethod->id,
+        ];
+        $response = $this->actingAs($user)->post($this->getCalculateUri(), $data);
+        $response->assertOk();
+        $response->assertJsonFragment(['name' => $user->name]);
+        $response->assertJsonFragment(['code' => $shippingMethod->code]);
+        $response->assertJsonFragment(['shipping' => null]);
+        $response->assertJsonFragment(['delivery' => null]);
+        $response->assertJsonFragment(['payment_method' => null]);
+    }
+
+    public function test_an_order_with_shipping_method_is_cdek_can_be_calculated(): void
+    {
+        $this->withoutExceptionHandling();
+        $city = 'Москва';
+        $region = Region::factory()->create(['city' => $city]);
+        $createdUser = User::factory()->create(['region_id' => $region->id]);
+        $user = User::query()->find($createdUser->id);
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create(['price' => 100, 'quantity' => 10]);
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => null,
+            'quantity'   => 1,
+        ]);
+        $shippingMethod = ShippingMethod::factory()->create(['code' => ShippingMethodEnum::CDEK->value]);
+        $data = [
+            'shipping_method_id' => $shippingMethod->id,
+        ];
+        $response = $this->actingAs($user)->post($this->getCalculateUri(), $data);
+        $response->assertOk();
+        $response->assertJsonFragment(['name' => $user->name]);
+        $response->assertJsonFragment(['code' => $shippingMethod->code]);
+        $response->assertJsonFragment(['shipping' => null]);
+        $response->assertJsonFragment(['delivery' => null]);
+        $response->assertJsonFragment(['payment_method' => null]);
+    }
+
+    public function test_an_order_with_not_available_value_of_shipping_method_can_be_calculated(): void
+    {
+        $this->withoutExceptionHandling();
+        $city = 'Москва';
+        $region = Region::factory()->create(['city' => $city]);
+        $createdUser = User::factory()->create(['region_id' => $region->id]);
+        $user = User::query()->find($createdUser->id);
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create(['price' => 100, 'quantity' => 10]);
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => null,
+            'quantity'   => 1,
+        ]);
+        $shippingMethod = ShippingMethod::factory()->create(['code' => 'test_shipping_method']);
+        $data = [
+            'shipping_method_id' => $shippingMethod->id,
+        ];
+        $response = $this->actingAs($user)->post($this->getCalculateUri(), $data);
+        $response->assertOk();
+        $response->assertJsonFragment(['name' => $user->name]);
+        $response->assertJsonFragment(['shipping_method' => null]);
+        $response->assertJsonFragment(['shipping' => null]);
+        $response->assertJsonFragment(['delivery' => null]);
+        $response->assertJsonFragment(['payment_method' => null]);
+    }
+
+    public function test_an_order_with_invalid_type_of_shipping_uuid_cannot_be_calculated(): void
+    {
+        $city = 'Москва';
+        $region = Region::factory()->create(['city' => $city]);
+        $createdUser = User::factory()->create(['region_id' => $region->id]);
+        $user = User::query()->find($createdUser->id);
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create(['price' => 100, 'quantity' => 10]);
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => null,
+            'quantity'   => 1,
+        ]);
+        $shippingMethod = ShippingMethod::factory()->create(['code' => ShippingMethodEnum::PICKUP->value]);
+        $paymentMethod = PaymentMethod::factory()->create(['code' => PaymentMethodEnum::POSTPAY->value]);
+        $data = [
+            'shipping_method_id' => $shippingMethod->id,
+            'shipping_uuid'      => 123,
+            'payment_method_id'  => $paymentMethod->id,
+        ];
+        $response = $this->actingAs($user)->post($this->getCalculateUri(), $data);
+        $response->assertRedirectBackWithErrors('shipping_uuid');
+        $response->assertInvalid('shipping_uuid');
+    }
+
+    public function test_an_order_with_shipping_is_pickup_shipping_can_be_calculated(): void
+    {
+        $this->withoutExceptionHandling();
+        $city = 'Москва';
+        $region = Region::factory()->create(['city' => $city]);
+        $createdUser = User::factory()->create(['region_id' => $region->id]);
+        $user = User::query()->find($createdUser->id);
+        Warehouse::factory()->create(['city' => $city]);
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create(['price' => 100, 'quantity' => 10]);
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => null,
+            'quantity'   => 2,
+        ]);
+        $shippingMethod = ShippingMethod::factory()->create(['code' => ShippingMethodEnum::PICKUP->value]);
+        $this->artisan(self::SHIPPING_METHOD_LOAD_COMMAND_NAME)->assertExitCode(0);
+        $pickup = Pickup::make();
+        $shippings = $pickup->getCityShippings($city);
+        $shipping = reset($shippings);
+        $delivery = $pickup->getDelivery($shipping, $user->carts_total_weight);
+        $data = [
+            'shipping_method_id' => $shippingMethod->id,
+            'shipping_uuid'      => $shipping->uuid,
+        ];
+        $response = $this->actingAs($user)->post($this->getCalculateUri(), $data);
+        $response->assertOk();
+        $response->assertJsonFragment(['name' => $user->name]);
+        $response->assertJsonFragment(['code' => $shippingMethod->code]);
+        $response->assertJsonFragment(['uuid' => $shipping->uuid]);
+        $response->assertJsonFragment(['cost' => $delivery->cost]);
+        $response->assertJsonFragment(['payment_method' => null]);
+    }
+
+    public function test_an_order_with_shipping_is_cdek_shipping_can_be_calculated(): void
+    {
+        $this->withoutExceptionHandling();
+        $city = 'Москва';
+        $region = Region::factory()->create(['city' => $city]);
+        $createdUser = User::factory()->create(['region_id' => $region->id]);
+        $user = User::query()->find($createdUser->id);
+        Warehouse::factory()->create(['city' => $city]);
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create(['price' => 100, 'quantity' => 10]);
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => null,
+            'quantity'   => 2,
+        ]);
+        $shippingMethod = ShippingMethod::factory()->create(['code' => ShippingMethodEnum::CDEK->value]);
+        $this->mockCDEKShippings();
+        $this->artisan(self::SHIPPING_METHOD_LOAD_COMMAND_NAME)->assertExitCode(0);
+        $cdek = CDEK::make();
+        $shippings = $cdek->getCityShippings($city);
+        $shipping = reset($shippings);
+        $delivery = $cdek->getDelivery($shipping, $user->carts_total_weight);
+        $data = [
+            'shipping_method_id' => $shippingMethod->id,
+            'shipping_uuid'      => $shipping->uuid,
+        ];
+        $response = $this->actingAs($user)->post($this->getCalculateUri(), $data);
+        $response->assertOk();
+        $response->assertJsonFragment(['name' => $user->name]);
+        $response->assertJsonFragment(['code' => $shippingMethod->code]);
+        $response->assertJsonFragment(['uuid' => $shipping->uuid]);
+        $response->assertJsonFragment(['cost' => $delivery->cost]);
+        $response->assertJsonFragment(['payment_method' => null]);
+    }
+
+    public function test_an_order_with_not_available_value_of_shipping_uuid_can_be_calculated(): void
+    {
+        $this->withoutExceptionHandling();
+        $city = 'Москва';
+        $region = Region::factory()->create(['city' => $city]);
+        $createdUser = User::factory()->create(['region_id' => $region->id]);
+        $user = User::query()->find($createdUser->id);
+        Warehouse::factory()->create(['city' => $city]);
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create(['price' => 100, 'quantity' => 10]);
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => null,
+            'quantity'   => 1,
+        ]);
+        $shippingMethod = ShippingMethod::factory()->create(['code' => ShippingMethodEnum::PICKUP->value]);
+        $data = [
+            'shipping_method_id' => $shippingMethod->id,
+            'shipping_uuid'      => 'test_uuid',
+        ];
+        $response = $this->actingAs($user)->post($this->getCalculateUri(), $data);
+        $response->assertOk();
+        $response->assertJsonFragment(['name' => $user->name]);
+        $response->assertJsonFragment(['code' => $shippingMethod->code]);
+        $response->assertJsonFragment(['shipping' => null]);
+        $response->assertJsonFragment(['delivery' => null]);
+        $response->assertJsonFragment(['payment_method' => null]);
+    }
+
+    public function test_an_order_with_invalid_type_of_payment_method_id_cannot_be_calculated(): void
+    {
+        $city = 'Москва';
+        $region = Region::factory()->create(['city' => $city]);
+        $createdUser = User::factory()->create(['region_id' => $region->id]);
+        $user = User::query()->find($createdUser->id);
+        $warehouse = Warehouse::factory()->create(['city' => $city]);
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create(['price' => 100, 'quantity' => 10]);
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => null,
+            'quantity'   => 1,
+        ]);
+        $shippingMethod = ShippingMethod::factory()->create(['code' => ShippingMethodEnum::PICKUP->value]);
+        $data = [
+            'shipping_method_id' => $shippingMethod->id,
+            'shipping_uuid'      => $warehouse->uuid,
+            'payment_method_id'  => 'test_payment_method_id',
+        ];
+        $response = $this->actingAs($user)->post($this->getCalculateUri(), $data);
+        $response->assertRedirectBackWithErrors('payment_method_id');
+        $response->assertInvalid('payment_method_id');
+    }
+
+    public function test_an_order_with_payment_method_is_postpay_can_be_calculated(): void
+    {
+        $this->withoutExceptionHandling();
+        $city = 'Москва';
+        $region = Region::factory()->create(['city' => $city]);
+        $createdUser = User::factory()->create(['region_id' => $region->id]);
+        $user = User::query()->find($createdUser->id);
+        Warehouse::factory()->create(['city' => $city]);
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create(['price' => 100, 'quantity' => 10]);
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => null,
+            'quantity'   => 2,
+        ]);
+        $shippingMethod = ShippingMethod::factory()->create(['code' => ShippingMethodEnum::PICKUP->value]);
+        $paymentMethod = PaymentMethod::factory()->create(['code' => PaymentMethodEnum::POSTPAY->value]);
+        $this->artisan(self::SHIPPING_METHOD_LOAD_COMMAND_NAME)->assertExitCode(0);
+        $pickup = Pickup::make();
+        $shippings = $pickup->getCityShippings($city);
+        $shipping = reset($shippings);
+        $delivery = $pickup->getDelivery($shipping, $user->carts_total_weight);
+        $data = [
+            'shipping_method_id' => $shippingMethod->id,
+            'shipping_uuid'      => $shipping->uuid,
+            'payment_method_id'  => $paymentMethod->id,
+        ];
+        $response = $this->actingAs($user)->post($this->getCalculateUri(), $data);
+        $response->assertOk();
+        $response->assertJsonFragment(['name' => $user->name]);
+        $response->assertJsonFragment(['code' => $shippingMethod->code]);
+        $response->assertJsonFragment(['uuid' => $shipping->uuid]);
+        $response->assertJsonFragment(['cost' => $delivery->cost]);
+        $response->assertJsonFragment(['code' => $paymentMethod->code]);
+    }
+
+    public function test_an_order_with_payment_method_is_yookassa_can_be_calculated(): void
+    {
+        $this->withoutExceptionHandling();
+        $city = 'Москва';
+        $region = Region::factory()->create(['city' => $city]);
+        $createdUser = User::factory()->create(['region_id' => $region->id]);
+        $user = User::query()->find($createdUser->id);
+        Warehouse::factory()->create(['city' => $city]);
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create(['price' => 100, 'quantity' => 10]);
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => null,
+            'quantity'   => 2,
+        ]);
+        $shippingMethod = ShippingMethod::factory()->create(['code' => ShippingMethodEnum::CDEK->value]);
+        $paymentMethod = PaymentMethod::factory()->create(['code' => PaymentMethodEnum::YOOKASSA->value]);
+        $this->mockCDEKShippings();
+        $this->artisan(self::SHIPPING_METHOD_LOAD_COMMAND_NAME)->assertExitCode(0);
+        $cdek = CDEK::make();
+        $shippings = $cdek->getCityShippings($city);
+        $shipping = reset($shippings);
+        $delivery = $cdek->getDelivery($shipping, $user->carts_total_weight);
+        $data = [
+            'shipping_method_id' => $shippingMethod->id,
+            'shipping_uuid'      => $shipping->uuid,
+            'payment_method_id'  => $paymentMethod->id,
+        ];
+        $response = $this->actingAs($user)->post($this->getCalculateUri(), $data);
+        $response->assertOk();
+        $response->assertJsonFragment(['name' => $user->name]);
+        $response->assertJsonFragment(['code' => $shippingMethod->code]);
+        $response->assertJsonFragment(['uuid' => $shipping->uuid]);
+        $response->assertJsonFragment(['cost' => $delivery->cost]);
+        $response->assertJsonFragment(['code' => $paymentMethod->code]);
+    }
+
+    public function test_an_order_with_not_available_payment_method_can_be_calculated(): void
+    {
+        $this->withoutExceptionHandling();
+        $city = 'Москва';
+        $region = Region::factory()->create(['city' => $city]);
+        $createdUser = User::factory()->create(['region_id' => $region->id]);
+        $user = User::query()->find($createdUser->id);
+        Warehouse::factory()->create(['city' => $city]);
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create(['price' => 100, 'quantity' => 10]);
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => null,
+            'quantity'   => 2,
+        ]);
+        $shippingMethod = ShippingMethod::factory()->create(['code' => ShippingMethodEnum::PICKUP->value]);
+        $paymentMethod = PaymentMethod::factory()->create(['code' => 'test_payment_method']);
+        $this->artisan(self::SHIPPING_METHOD_LOAD_COMMAND_NAME)->assertExitCode(0);
+        $pickup = Pickup::make();
+        $shippings = $pickup->getCityShippings($city);
+        $shipping = reset($shippings);
+        $delivery = $pickup->getDelivery($shipping, $user->carts_total_weight);
+        $data = [
+            'shipping_method_id' => $shippingMethod->id,
+            'shipping_uuid'      => $shipping->uuid,
+            'payment_method_id'  => $paymentMethod->id,
+        ];
+        $response = $this->actingAs($user)->post($this->getCalculateUri(), $data);
+        $response->assertOk();
+        $response->assertJsonFragment(['name' => $user->name]);
+        $response->assertJsonFragment(['code' => $shippingMethod->code]);
+        $response->assertJsonFragment(['uuid' => $shipping->uuid]);
+        $response->assertJsonFragment(['cost' => $delivery->cost]);
+        $response->assertJsonFragment(['payment_method' => null]);
+    }
+
+    public function test_an_order_with_not_enabled_payment_method_for_shipping_method_can_be_calculated(): void
+    {
+        $this->withoutExceptionHandling();
+        $city = 'Москва';
+        $region = Region::factory()->create(['city' => $city]);
+        $createdUser = User::factory()->create(['region_id' => $region->id]);
+        $user = User::query()->find($createdUser->id);
+        Warehouse::factory()->create(['city' => $city]);
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create(['price' => 100, 'quantity' => 10]);
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => null,
+            'quantity'   => 2,
+        ]);
+        $shippingMethod = ShippingMethod::factory()->create(['code' => ShippingMethodEnum::CDEK->value]);
+        $paymentMethod = PaymentMethod::factory()->create(['code' => PaymentMethodEnum::POSTPAY->value]);
+        $this->mockCDEKShippings();
+        $this->artisan(self::SHIPPING_METHOD_LOAD_COMMAND_NAME)->assertExitCode(0);
+        $cdek = CDEK::make();
+        $shippings = $cdek->getCityShippings($city);
+        $shipping = reset($shippings);
+        $delivery = $cdek->getDelivery($shipping, $user->carts_total_weight);
+        $data = [
+            'shipping_method_id' => $shippingMethod->id,
+            'shipping_uuid'      => $shipping->uuid,
+            'payment_method_id'  => $paymentMethod->id,
+        ];
+        $response = $this->actingAs($user)->post($this->getCalculateUri(), $data);
+        $response->assertOk();
+        $response->assertJsonFragment(['name' => $user->name]);
+        $response->assertJsonFragment(['code' => $shippingMethod->code]);
+        $response->assertJsonFragment(['uuid' => $shipping->uuid]);
+        $response->assertJsonFragment(['cost' => $delivery->cost]);
+        $response->assertJsonFragment(['payment_method' => null]);
     }
 
     public function test_an_order_can_be_stored_by_user(): void

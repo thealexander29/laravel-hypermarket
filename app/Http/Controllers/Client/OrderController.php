@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Client;
 use App\Exceptions\Order\OrderStoreException;
 use App\Exceptions\Order\OrderStoreTransactionException;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Client\Order\CalculateRequest;
+use App\Http\Requests\Client\Order\StoreRequest;
 use App\Mappers\Client\OrderMapper;
 use App\Models\Order;
 use App\Services\OrderService;
@@ -26,6 +28,13 @@ class OrderController extends Controller
     public function create(): ResponseFactory|Response
     {
         return inertia('Client/Order/Create', OrderMapper::create());
+    }
+
+    public function calculate(CalculateRequest $request): JsonResponse
+    {
+        $data = $request->validated();
+        $orderDraft = OrderService::calculate($data);
+        return $this->sendSuccessResponse(data: OrderMapper::calculate($orderDraft));
     }
 
     public function store(): JsonResponse

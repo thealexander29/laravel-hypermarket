@@ -4,6 +4,7 @@ namespace App\Components\PaymentMethod;
 
 use App\Components\Payment\PaymentInterface;
 use App\Components\Payment\YookassaPayment;
+use App\Enums\PaymentMethod\PaymentMethodEnum;
 use App\Models\Order;
 use YooKassa\Client;
 
@@ -33,5 +34,15 @@ class Yookassa extends AbstractPaymentMethod implements PaymentMethodInterface
             'description'  => "Заказ #{$order->id}",
         ], uniqid('', true));
         return YookassaPayment::makeFromResponse($response);
+    }
+
+    public function isPostpay(): bool
+    {
+        return false;
+    }
+
+    public function isPrepay(): bool
+    {
+        return true;
     }
 }

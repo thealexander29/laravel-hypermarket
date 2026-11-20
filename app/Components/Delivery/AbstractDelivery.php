@@ -2,9 +2,7 @@
 
 namespace App\Components\Delivery;
 
-use App\Components\Shipping\ShippingInterface;
-
-abstract class AbstractDelivery implements ShippingInterface
+abstract class AbstractDelivery implements DeliveryInterface
 {
     public int $min;
     public int $max;

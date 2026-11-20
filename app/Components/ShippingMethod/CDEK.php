@@ -7,6 +7,7 @@ use App\Components\Delivery\DeliveryInterface;
 use App\Components\Shipping\CDEKShipping;
 use App\Components\Shipping\ShippingInterface;
 use App\DTO\ShippingMethod\CDEK\TariffDTO;
+use App\Enums\ShippingMethod\ShippingMethodEnum;
 use App\Models\Region;
 use Exception;
 use GuzzleHttp\Client;
@@ -21,13 +22,13 @@ class CDEK extends AbstractShippingMethod implements ShippingMethodInterface
     private const int TOKEN_CACHE_TTL = 3_600;
     private const int SHIPPINGS_CACHE_TTL = 86_400;
     private const int TARIFF_LIST_CACHE_TTL = 86_400;
-    private const int TARIFF_CACHE_TTL = 3_600;
+    private const int DELIVERY_CACHE_TTL = 3_600;
     private const string BEARER_TOKEN_CACHE_KEY = 'cdek:bearer_token';
     private const string ALL_SHIPPINGS_CACHE_KEY = 'cdek:all_shippings';
     private const string CITY_SHIPPINGS_CACHE_KEY_TEMPLATE = 'cdek:city_shippings:{city}';
     private const string CITIES_CACHE_KEY = 'cdek:cities';
     private const string TARIFF_LIST_CACHE_KEY_TEMPLATE = 'cdek:tariff_list:{code}';
-    private const string TARIFF_CACHE_KEY_TEMPLATE = 'cdek:tariff:{code}';
+    private const string DELIVERY_CACHE_KEY_TEMPLATE = 'cdek:delivery:{code}';
     private const string LOG_CHANNEL = 'shipping_CDEK';
     private static Client $client;
 
@@ -35,6 +36,11 @@ class CDEK extends AbstractShippingMethod implements ShippingMethodInterface
     {
         self::$client = new Client();
         return app(self::class);
+    }
+
+    public static function getCode(): string
+    {
+        return ShippingMethodEnum::CDEK->value;
     }
 
     private function getHeaders(): array
@@ -154,7 +160,7 @@ class CDEK extends AbstractShippingMethod implements ShippingMethodInterface
                 continue;
             }
             $city = trim($point->location->city);
-            $shippings[$city][] = CDEKShipping::makeFromPoint($point);
+            $shippings[$city][$point->uuid] = CDEKShipping::makeFromPoint($point);
         }
         return $shippings;
     }
@@ -192,7 +198,7 @@ class CDEK extends AbstractShippingMethod implements ShippingMethodInterface
         }
     }
 
-    private function getTariffList(ShippingInterface $shipping, int $weight): Collection
+    private function getTariffList(ShippingInterface $shipping, int $weight): array
     {
         return Cache::remember(
             $this->getTariffListCacheKey($shipping, $weight),
@@ -211,7 +217,7 @@ class CDEK extends AbstractShippingMethod implements ShippingMethodInterface
         ])), self::TARIFF_LIST_CACHE_KEY_TEMPLATE);
     }
 
-    protected function loadTariffList(ShippingInterface $shipping, int $weight): Collection
+    protected function loadTariffList(ShippingInterface $shipping, int $weight): array
     {
         try {
             $response = self::$client->post(config('cdek.app_upl') . '/v2/calculator/tarifflist', [
@@ -222,13 +228,13 @@ class CDEK extends AbstractShippingMethod implements ShippingMethodInterface
             Log::channel(self::LOG_CHANNEL)->error([
                 'exception' => $exception->getMessage(),
             ]);
-            return collect();
+            return [];
         }
         $tariffList = json_decode($response->getBody()->getContents(), true);
-        return collect($tariffList['tariff_codes'] ?? []);
+        return $tariffList['tariff_codes'] ?? [];
     }
 
-    private function getMinTariffCode(ShippingInterface $shipping, int $weight): string
+    private function getMinTariffCode(ShippingInterface $shipping, int $weight): ?string
     {
         $minTariffCode = null;
         $minDeliverySum = null;
@@ -244,32 +250,47 @@ class CDEK extends AbstractShippingMethod implements ShippingMethodInterface
         return $minTariffCode;
     }
 
-    public function getTariff(ShippingInterface $shipping, int $weight): ?DeliveryInterface
+    public function getDelivery(ShippingInterface $shipping, int $weight): ?DeliveryInterface
+    {
+        $delivery = $this->getDeliveryAsArray($shipping, $weight);
+        return $delivery !== null ? new CDEKDelivery($delivery) : null;
+    }
+
+    protected function getDeliveryAsArray(ShippingInterface $shipping, int $weight): ?array
     {
         return Cache::remember(
-            $this->getTariffCacheKey($shipping, $weight),
-            self::TARIFF_CACHE_TTL,
+            $this->getDeliveryCacheKey($shipping, $weight),
+            self::DELIVERY_CACHE_TTL,
             function () use ($shipping, $weight) {
-                return $this->loadTariff($shipping, $weight);
+                return $this->loadDeliveryAsArray($shipping, $weight);
             }
         );
     }
 
-    private function getTariffCacheKey(ShippingInterface $shipping, int $weight): string
+    private function getDeliveryCacheKey(ShippingInterface $shipping, int $weight): string
     {
         return str_replace('{code}', md5(serialize([
             'uuid'   => $shipping->uuid,
             'weight' => $weight,
-        ])), self::TARIFF_CACHE_KEY_TEMPLATE);
+        ])), self::DELIVERY_CACHE_KEY_TEMPLATE);
     }
 
-    protected function loadTariff(ShippingInterface $shipping, int $weight): ?DeliveryInterface
+    protected function loadDeliveryAsArray(ShippingInterface $shipping, int $weight): ?array
     {
+        return $this->loadDelivery($shipping, $weight)?->toArray();
+    }
+
+    protected function loadDelivery(ShippingInterface $shipping, int $weight): ?DeliveryInterface
+    {
+        $minTariffCode = $this->getMinTariffCode($shipping, $weight);
+        if ($minTariffCode === null) {
+            return null;
+        }
         try {
             $response = self::$client->post(config('cdek.app_upl') . '/v2/calculator/tariff', [
                 'headers' => $this->getHeaders(),
                 'json'    => array_merge($this->getTariffJson($shipping, $weight), [
-                    'tariff_code' => $this->getMinTariffCode($shipping, $weight),
+                    'tariff_code' => $minTariffCode,
                 ]),
             ]);
         } catch (Exception $exception) {
@@ -300,5 +321,10 @@ class CDEK extends AbstractShippingMethod implements ShippingMethodInterface
                 'weight' => $weight,
             ],
         ];
+    }
+
+    public function isEnabledPostpay(): bool
+    {
+        return false;
     }
 }

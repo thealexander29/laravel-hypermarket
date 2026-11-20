@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Components\Order\OrderDraft;
 use App\Enums\Cart\CartStatusEnum;
 use App\Exceptions\Cart\CartReserveException;
 use App\Exceptions\Order\OrderStoreException;
@@ -14,6 +15,11 @@ use Illuminate\Support\Facades\Log;
 
 class OrderService
 {
+    public static function calculate(array $data): OrderDraft
+    {
+        return new OrderDraft($data);
+    }
+
     /**
      * @throws \Throwable
      * @throws OrderStoreException

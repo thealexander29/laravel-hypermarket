@@ -27,6 +27,7 @@ Route::name('client.')->group(function () {
         });
         Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
         Route::get('orders/create', [OrderController::class, 'create'])->name('orders.create');
+        Route::post('orders/calculate', [OrderController::class, 'calculate'])->name('orders.calculate');
         Route::group(['middleware' => CanStoreOrderMiddleware::class], function () {
             Route::post('orders', [OrderController::class, 'store'])->name('orders.store');
         });

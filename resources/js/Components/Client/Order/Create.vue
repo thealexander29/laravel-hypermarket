@@ -8,8 +8,6 @@
             <div class="mb-4 text-xl">Оформление заказа</div>
             <ClientOrderCreateFormComponent :carts="carts"
                                             :user="user"
-                                            :shipping_methods="shipping_methods"
-                                            :payment_methods="payment_methods"
                                             @store-order="(newOrder) => setOrder(newOrder)"
             ></ClientOrderCreateFormComponent>
         </template>
@@ -38,8 +36,6 @@ export default {
     props: {
         carts: Array,
         user: Object,
-        shipping_methods: Array,
-        payment_methods: Array,
     },
     data() {
         return {
