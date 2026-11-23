@@ -10,6 +10,15 @@ use Illuminate\Database\Eloquent\Collection;
 
 class ShippingMethodService
 {
+    public static function getShippings(string $code): array
+    {
+        if (empty(auth()->user()?->region?->city)) {
+            return [];
+        }
+        $shippingMethodComponent = AllShippingMethods::getByCode($code);
+        return $shippingMethodComponent?->getCityShippings(auth()->user()->region->city) ?? [];
+    }
+
     public static function load(): bool
     {
         try {
