@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Components\Order\OrderDraft;
 use App\Components\PaymentMethod\Yookassa;
 use App\Components\Payment\AbstractPayment;
 use App\Components\Payment\YookassaPayment;
@@ -17,6 +18,22 @@ use Exception;
 
 class TransactionService
 {
+    /**
+     * @throws OrderStoreTransactionException
+     */
+    public static function store(Order $order, OrderDraft $orderDraft): void
+    {
+        try {
+            $paymentMethod = $orderDraft->getPaymentMethod();
+            $order->transactions()->create([
+                'payment_method_id' => $paymentMethod->id,
+                'amount'            => $order->need_to_pay_amount,
+            ]);
+        } catch (Exception $exception) {
+            throw new OrderStoreTransactionException('Не удалось оплатить транзакцию.');
+        }
+    }
+
     /**
      * @throws OrderStoreTransactionException
      */

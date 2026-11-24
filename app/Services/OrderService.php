@@ -24,21 +24,22 @@ class OrderService
      * @throws \Throwable
      * @throws OrderStoreException
      */
-    public static function store(): Order
+    public static function store(array $data): Order
     {
         try {
-            if (OrderService::canStore() === false) {
-                CartService::syncQuantity();
-                throw new OrderStoreException('Некоторые товары на складе закончились. Состав заказа был изменен.');
-            }
             DB::beginTransaction();
+            $orderDraft = new OrderDraft($data);
+            OrderService::checkForStore($orderDraft);
             $order = auth()->user()->orders()->create();
             if (empty($order)) {
                 throw new Exception('Не удалось выполнить store');
             }
             CartService::setOrder($order);
+            DeliveryService::store($order, $orderDraft);
+            TransactionService::store($order, $orderDraft);
             DB::commit();
         } catch (OrderStoreException $exception) {
+            DB::rollBack();
             throw new OrderStoreException($exception->getMessage());
         } catch (Exception $exception) {
             DB::rollBack();
@@ -47,14 +48,42 @@ class OrderService
         return $order->fresh();
     }
 
-    public static function canStore(): bool
+    /**
+     * @throws OrderStoreException
+     */
+    public static function checkForStore(OrderDraft $orderDraft): void
+    {
+        OrderService::checkCartsForStore();
+        OrderService::checkOrderDraftForStore($orderDraft);
+    }
+
+    /**
+     * @throws OrderStoreException
+     */
+    public static function checkCartsForStore(): void
     {
         foreach (auth()->user()->carts as $cart) {
             if ($cart->quantity > $cart->product->quantity) {
-                return false;
+                CartService::syncQuantity();
+                throw new OrderStoreException('Некоторые товары на складе закончились. Состав заказа был изменен.');
             }
         }
-        return true;
+    }
+
+    /**
+     * @throws OrderStoreException
+     */
+    public static function checkOrderDraftForStore(OrderDraft $orderDraft): void
+    {
+        if ($orderDraft->getShippingMethod() === null
+            || $orderDraft->getShipping() === null
+            || $orderDraft->getDelivery() === null
+        ) {
+            throw new OrderStoreException('Не удалось применить доставку.');
+        }
+        if ($orderDraft->getPaymentMethod() === null) {
+            throw new OrderStoreException('Не удалось применить оплату.');
+        }
     }
 
     public static function getToReserve(): Collection

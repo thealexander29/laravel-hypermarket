@@ -33,7 +33,7 @@
                                              :total_sum="totalSum"
             ></ClientOrderCreateTotalComponent>
         </template>
-        <div class="text-right mb-4" v-if="errors[errorSubmitFieldName]">
+        <div class="mb-4" v-if="errors[errorSubmitFieldName]">
             <ErrorIndexComponent :errors="errors[errorSubmitFieldName]"></ErrorIndexComponent>
         </div>
         <div class="flex justify-between">

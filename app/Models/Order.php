@@ -24,12 +24,27 @@ class Order extends Model
 
     public function getTotalSumAttribute(): float
     {
+        return $this->carts_total_sum + $this->deliveries_total_sum;
+    }
+
+    public function getCartsTotalSumAttribute(): float
+    {
         return $this->carts->sum('total_sum');
+    }
+
+    public function getDeliveriesTotalSumAttribute(): float
+    {
+        return $this->deliveries->sum('cost');
     }
 
     public function getTotalWeightAttribute(): int
     {
         return $this->carts->sum('total_weight');
+    }
+
+    public function deliveries(): HasMany
+    {
+        return $this->hasMany(Delivery::class, 'order_id', 'id');
     }
 
     public function transactions(): HasMany

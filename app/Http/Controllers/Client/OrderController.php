@@ -37,10 +37,11 @@ class OrderController extends Controller
         return $this->sendSuccessResponse(data: OrderMapper::calculate($orderDraft));
     }
 
-    public function store(): JsonResponse
+    public function store(StoreRequest $request): JsonResponse
     {
+        $data = $request->validated();
         try {
-            $order = OrderService::store();
+            $order = OrderService::store($data);
         } catch (OrderStoreException $exception) {
             return $this->sendErrorResponse(
                 HttpResponse::HTTP_BAD_REQUEST,

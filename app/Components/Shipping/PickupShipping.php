@@ -20,4 +20,9 @@ class PickupShipping extends AbstractShipping implements ShippingInterface
             'comment'   => $warehouse->comment ?? null,
         ]);
     }
+
+    public function getWarehouse(): ?Warehouse
+    {
+        return Warehouse::query()->where('uuid', $this->uuid)->first();
+    }
 }

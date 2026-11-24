@@ -7,12 +7,15 @@ use App\Enums\Order\OrderStatusEnum;
 use App\Enums\Transaction\PaymentStatusEnum;
 use App\Models\Cart;
 use App\Models\Category;
+use App\Models\Delivery;
 use App\Models\Order;
 use App\Models\PaymentMethod;
 use App\Models\Product;
 use App\Models\ProductGroup;
+use App\Models\ShippingMethod;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Models\Warehouse;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -93,7 +96,70 @@ class OrderTest extends TestCase
             'weight'     => $product->weight,
             'quantity'   => 2,
         ]);
-        $this->assertEquals(200, $order->total_sum);
+        $shippingMethod = ShippingMethod::factory()->create();
+        $warehouse = Warehouse::factory()->create();
+        Delivery::factory()->create([
+            'order_id'           => $order->id,
+            'shipping_method_id' => $shippingMethod->id,
+            'warehouse_id'       => $warehouse->id,
+            'cost'               => 50,
+        ]);
+        $this->assertEquals(250, $order->total_sum);
+    }
+
+    public function test_an_order_can_get_carts_total_sum_attribute(): void
+    {
+        $user = User::factory()->create();
+        $order = Order::factory()->create([
+            'user_id' => $user->id,
+        ]);
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create(['price' => 100]);
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => $order->id,
+            'article'    => $product->article,
+            'title'      => $product->title,
+            'price'      => $product->price,
+            'old_price'  => $product->old_price,
+            'weight'     => $product->weight,
+            'quantity'   => 2,
+        ]);
+        $this->assertEquals(200, $order->carts_total_sum);
+    }
+
+    public function test_an_order_can_get_deliveries_total_sum_attribute(): void
+    {
+        $user = User::factory()->create();
+        $order = Order::factory()->create([
+            'user_id' => $user->id,
+        ]);
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create();
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => $order->id,
+        ]);
+        $shippingMethod = ShippingMethod::factory()->create();
+        $shippingMethod2 = ShippingMethod::factory()->create();
+        $warehouse = Warehouse::factory()->create();
+        Delivery::factory()->create([
+            'order_id'           => $order->id,
+            'shipping_method_id' => $shippingMethod->id,
+            'warehouse_id'       => $warehouse->id,
+            'cost'               => 100,
+        ]);
+        Delivery::factory()->create([
+            'order_id'           => $order->id,
+            'shipping_method_id' => $shippingMethod2->id,
+            'warehouse_id'       => $warehouse->id,
+            'cost'               => 150,
+        ]);
+        $this->assertEquals(250, $order->deliveries_total_sum);
     }
 
     public function test_an_order_can_get_total_weight_attribute(): void
@@ -117,6 +183,30 @@ class OrderTest extends TestCase
             'quantity'   => 2,
         ]);
         $this->assertEquals(200, $order->total_weight);
+    }
+
+    public function test_an_order_has_deliveries(): void
+    {
+        $user = User::factory()->create();
+        $order = Order::factory()->create([
+            'user_id' => $user->id,
+        ]);
+        $shippingMethod = ShippingMethod::factory()->create();
+        $shippingMethod2 = ShippingMethod::factory()->create();
+        $warehouse = Warehouse::factory()->create();
+        $warehouse2 = Warehouse::factory()->create();
+        Delivery::factory()->create([
+            'order_id'           => $order->id,
+            'shipping_method_id' => $shippingMethod->id,
+            'warehouse_id'       => $warehouse->id,
+        ]);
+        Delivery::factory()->create([
+            'order_id'           => $order->id,
+            'shipping_method_id' => $shippingMethod2->id,
+            'warehouse_id'       => $warehouse2->id,
+        ]);
+        $deliveries = Delivery::query()->where('order_id', $order->id)->get();
+        $this->assertEquals($deliveries, $order->deliveries);
     }
 
     public function test_an_order_has_transactions(): void

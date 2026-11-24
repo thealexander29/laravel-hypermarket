@@ -2,6 +2,7 @@
 
 namespace App\Components\Shipping;
 
+use App\Models\Warehouse;
 use stdClass;
 
 class CDEKShipping extends AbstractShipping implements ShippingInterface
@@ -19,5 +20,10 @@ class CDEKShipping extends AbstractShipping implements ShippingInterface
             'phone'     => $point->phones[0]->number ?? null,
             'comment'   => $point->address_comment ?? null,
         ]);
+    }
+
+    public function getWarehouse(): ?Warehouse
+    {
+        return Warehouse::query()->where('uuid', config('cdek.warehouse_uuid'))->first();
     }
 }
