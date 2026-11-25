@@ -23,9 +23,6 @@
                                                   :order="order"
             ></ClientOrderTransactionIndexComponent>
         </template>
-        <div class="text-right mb-4" v-if="order.need_to_pay_amount > 0">
-            Итого к оплате: {{ order.need_to_pay_amount }}
-        </div>
         <div class="flex justify-between">
             <ClientOrderShowBackComponent :routes="routes"></ClientOrderShowBackComponent>
         </div>
