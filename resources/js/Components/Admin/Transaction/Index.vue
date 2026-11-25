@@ -6,7 +6,7 @@
                  :class="getColorClass(transaction)"
                  :data-transaction-id="transaction.id"
             >
-                {{ transaction.payment_uuid }} от {{ transaction.date_added }} ({{ transaction.amount }}) - {{ transaction.status_title }}
+                {{ transaction.payment_uuid ?? 'Транзакция' }} от {{ transaction.date_added }} ({{ transaction.amount }}) - {{ transaction.status_title }}
             </div>
         </div>
     </div>

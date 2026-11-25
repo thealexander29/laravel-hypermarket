@@ -4,8 +4,7 @@ namespace App\Components\PaymentMethod;
 
 use App\Components\Payment\PaymentInterface;
 use App\Components\Payment\YookassaPayment;
-use App\Enums\PaymentMethod\PaymentMethodEnum;
-use App\Models\Order;
+use App\Models\Transaction;
 use YooKassa\Client;
 
 class Yookassa extends AbstractPaymentMethod implements PaymentMethodInterface
@@ -19,11 +18,11 @@ class Yookassa extends AbstractPaymentMethod implements PaymentMethodInterface
         return app(self::class);
     }
 
-    public function storePayment(Order $order): PaymentInterface
+    public function storePayment(Transaction $transaction): PaymentInterface
     {
         $response = self::$client->createPayment([
             'amount'       => [
-                'value'    => $order->need_to_pay_amount,
+                'value'    => $transaction->amount,
                 'currency' => 'RUB',
             ],
             'confirmation' => [
@@ -31,7 +30,7 @@ class Yookassa extends AbstractPaymentMethod implements PaymentMethodInterface
                 'return_url' => url('categories'),
             ],
             'capture'      => true,
-            'description'  => "Заказ #{$order->id}",
+            'description'  => "Заказ #{$transaction->order->id}",
         ], uniqid('', true));
         return YookassaPayment::makeFromResponse($response);
     }

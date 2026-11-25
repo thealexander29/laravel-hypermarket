@@ -3,6 +3,7 @@
 namespace Tests\Unit\Models;
 
 use App\Enums\Delivery\ShippingStatusEnum;
+use App\Enums\ShippingMethod\ShippingMethodEnum;
 use App\Models\Order;
 use App\Models\ShippingMethod;
 use App\Models\Delivery;
@@ -47,6 +48,25 @@ class DeliveryTest extends TestCase
         ]);
         $this->assertEquals($order, $delivery->order);
         $this->assertInstanceOf(Order::class, $delivery->order);
+    }
+
+    public function test_a_delivery_has_hipping_method(): void
+    {
+        $user = User::factory()->create();
+        $createdOrder = Order::factory()->create([
+            'user_id' => $user->id,
+        ]);
+        $order = Order::query()->find($createdOrder->id);
+        $createdShippingMethod = ShippingMethod::factory()->create(['code' => ShippingMethodEnum::PICKUP->value]);
+        $shippingMethod = ShippingMethod::query()->find($createdShippingMethod->id);
+        $warehouse = Warehouse::factory()->create();
+        $delivery = Delivery::factory()->create([
+            'order_id'           => $order->id,
+            'shipping_method_id' => $shippingMethod->id,
+            'warehouse_id'       => $warehouse->id,
+        ]);
+        $this->assertEquals($shippingMethod, $delivery->shippingMethod);
+        $this->assertInstanceOf(ShippingMethod::class, $delivery->shippingMethod);
     }
 
     public function test_a_delivery_can_get_status_title_attribute(): void

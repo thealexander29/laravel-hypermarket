@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Components\Order\OrderDraft;
+use App\Components\PaymentMethod\AllPaymentMethods;
 use App\Components\PaymentMethod\Yookassa;
 use App\Components\Payment\AbstractPayment;
 use App\Components\Payment\YookassaPayment;
@@ -12,12 +13,14 @@ use App\Enums\Transaction\PaymentStatusEnum;
 use App\Enums\Transaction\YookassaPaymentStatusEnum;
 use App\Exceptions\Order\OrderStoreTransactionException;
 use App\Models\Order;
-use App\Models\PaymentMethod;
 use App\Models\Transaction;
 use Exception;
+use Illuminate\Support\Facades\Log;
 
 class TransactionService
 {
+    public const string LOG_CHANNEL = 'transaction';
+
     /**
      * @throws OrderStoreTransactionException
      */
@@ -37,33 +40,36 @@ class TransactionService
     /**
      * @throws OrderStoreTransactionException
      */
-    public static function storePayment(Order $order): AbstractPayment
+    public static function storePayment(Transaction $transaction): AbstractPayment
     {
         try {
-            return self::storeYookassaPayment($order);
+            if ($transaction->can_pay === false) {
+                throw new Exception('Не удалось оплатить транзакцию.');
+            }
+            return match ($transaction->paymentMethod->code) {
+                PaymentMethodEnum::YOOKASSA->value => self::storeYookassaPayment($transaction),
+                default                            => throw new Exception('Неизвестный метод оплаты.'),
+            };
         } catch (Exception $exception) {
-            throw new OrderStoreTransactionException('Не удалось оплатить заказ. Попробуйте позже.');
+            Log::channel(self::LOG_CHANNEL)->error([
+                'exception' => $exception->getMessage(),
+            ]);
+            throw new OrderStoreTransactionException('Не удалось оплатить транзакцию. Попробуйте позже.');
         }
     }
 
     /**
      * @throws Exception
      */
-    public static function storeYookassaPayment(Order $order): YookassaPayment
+    public static function storeYookassaPayment(Transaction $transaction): YookassaPayment
     {
-        if ($order->can_pay === false) {
-            throw new Exception('Order cannot pay');
-        }
-        $payment = Yookassa::make()->storePayment($order);
+        $payment = Yookassa::make()->storePayment($transaction);
         if ($payment?->status !== YookassaPaymentStatusEnum::PENDING->value) {
             throw new Exception('Error processing payment');
         }
-        $paymentMethod = PaymentMethod::query()->where('code', PaymentMethodEnum::YOOKASSA->value)->first();
-        $order->transactions()->create([
-            'payment_method_id' => $paymentMethod->id,
-            'amount'            => $order->need_to_pay_amount,
-            'external_amount'   => $payment->amount,
-            'payment_uuid'      => $payment->uuid,
+        $transaction->update([
+            'external_amount' => $payment->amount,
+            'payment_uuid'    => $payment->uuid,
         ]);
         return $payment;
     }

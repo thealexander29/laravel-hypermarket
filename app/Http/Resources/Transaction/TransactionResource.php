@@ -24,6 +24,7 @@ class TransactionResource extends JsonResource
             'date_added'      => $this->date_added,
             'is_paid'         => $this->is_paid,
             'is_canceled'     => $this->is_canceled,
+            'can_pay'         => $this->can_pay,
         ];
     }
 }

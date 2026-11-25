@@ -9,6 +9,7 @@ use App\Http\Requests\Client\Order\CalculateRequest;
 use App\Http\Requests\Client\Order\StoreRequest;
 use App\Mappers\Client\OrderMapper;
 use App\Models\Order;
+use App\Models\Transaction;
 use App\Services\OrderService;
 use App\Services\TransactionService;
 use Illuminate\Contracts\Routing\ResponseFactory as RoutingResponseFactory;
@@ -62,10 +63,12 @@ class OrderController extends Controller
         return redirect()->route('client.orders.show', $order->id);
     }
 
-    public function storeTransaction(Order $order): RoutingResponseFactory|HttpResponse|ResponseFactory|Response
-    {
+    public function updateTransaction(
+        Order $order,
+        Transaction $transaction
+    ): RoutingResponseFactory|HttpResponse|ResponseFactory|Response {
         try {
-            $payment = TransactionService::storePayment($order);
+            $payment = TransactionService::storePayment($transaction);
         } catch (OrderStoreTransactionException $exception) {
             return inertia('Client/Error/Index', OrderMapper::errorStoreTransaction($order, $exception));
         }

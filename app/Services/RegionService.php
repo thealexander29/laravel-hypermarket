@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\Log;
 
 class RegionService
 {
+    public const string LOG_CHANNEL = 'region';
+
     public static function load(): bool
     {
         try {
@@ -19,7 +21,7 @@ class RegionService
                 $shippingMethod->loadRegions();
             }
         } catch (Exception $exception) {
-            Log::channel('region')->error($exception->getMessage());
+            Log::channel(self::LOG_CHANNEL)->error($exception->getMessage());
             return false;
         }
         return true;

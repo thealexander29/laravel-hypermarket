@@ -34,7 +34,7 @@ Route::name('client.')->group(function () {
         Route::group(['middleware' => IsPersonalOrderMiddleware::class], function () {
             Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
             Route::get('orders/{order}/transactions', [OrderController::class, 'indexTransaction'])->name('orders.transactions.index');
-            Route::post('orders/{order}/transactions', [OrderController::class, 'storeTransaction'])->name('orders.transactions.store');
+            Route::post('orders/{order}/transactions/{transaction}', [OrderController::class, 'updateTransaction'])->name('orders.transactions.update');
         });
         Route::post('regions', [RegionController::class, 'search'])->name('regions.search');
         Route::post('regions/{region}', [RegionController::class, 'save'])->name('regions.save');

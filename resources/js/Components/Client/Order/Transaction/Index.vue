@@ -4,23 +4,34 @@
             Транзакции:
         </div>
         <div v-for="transaction in order.transactions"
-             class="mb-2"
+             class="mb-2 flex mx-auto"
              :class="getColorClass(transaction)"
         >
-            {{ transaction.payment_uuid }} от {{ transaction.date_added }} ({{ transaction.amount }}) - {{ transaction.status_title }}
+            <div class="mr-4 my-2">
+                {{ transaction.payment_uuid ?? 'Транзакция' }} от {{ transaction.date_added }} ({{ transaction.amount }}) - {{ transaction.status_title }}
+            </div>
+            <div v-if="transaction.can_pay">
+                <ClientOrderTransactionUpdateComponent :routes="routes"
+                                                       :order="order"
+                                                       :transaction="transaction"
+                ></ClientOrderTransactionUpdateComponent>
+            </div>
         </div>
     </div>
 </template>
 
 <script>
 import {Link} from "@inertiajs/vue3";
+import ClientOrderTransactionUpdateComponent from "@/Components/Client/Order/Transaction/Update.vue";
 
 export default {
     name: 'ClientOrderTransactionIndexComponent',
     components: {
+        ClientOrderTransactionUpdateComponent,
         Link,
     },
     props: {
+        routes: Object,
         order: Object,
     },
     methods: {

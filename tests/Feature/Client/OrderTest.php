@@ -42,8 +42,9 @@ class OrderTest extends TestCase
     protected const string STORE_URI = '/orders';
     protected const string SHOW_URI_TEMPLATE = '/orders/{id}';
     protected const string INDEX_TRANSACTION_URI_TEMPLATE = '/orders/{id}/transactions';
-    protected const string STORE_TRANSACTION_URI_TEMPLATE = '/orders/{id}/transactions';
+    protected const string UPDATE_TRANSACTION_URI_TEMPLATE = '/orders/{order_id}/transactions/{transaction_id}';
     protected const string SHIPPING_METHOD_LOAD_COMMAND_NAME = 'shipping-method:load';
+    protected const string YOOKASSA_CONFIRMATION_URL_TEMPLATE = 'https://yoomoney.ru/api-pages/v2/payment-confirm/epl?orderId={payment_uuid}';
 
     protected function getCalculateUri(): string
     {
@@ -52,12 +53,21 @@ class OrderTest extends TestCase
 
     protected function getIndexTransactionUri(int|string $id): string
     {
-        return str_replace('{id}', $id, self::STORE_TRANSACTION_URI_TEMPLATE);
+        return str_replace('{id}', $id, self::INDEX_TRANSACTION_URI_TEMPLATE);
     }
 
-    protected function getStoreTransactionUri(int|string $id): string
+    protected function getUpdateTransactionUri(int|string $orderId, int|string $transactionId): string
     {
-        return str_replace('{id}', $id, self::STORE_TRANSACTION_URI_TEMPLATE);
+        return str_replace(
+            ['{order_id}', '{transaction_id}'],
+            [$orderId, $transactionId],
+            self::UPDATE_TRANSACTION_URI_TEMPLATE
+        );
+    }
+
+    protected function getYookassaConfirmationUrl(string $paymentUuid): string
+    {
+        return str_replace('{payment_uuid}', $paymentUuid, self::YOOKASSA_CONFIRMATION_URL_TEMPLATE);
     }
 
     public function test_an_order_index_can_be_viewed_by_user(): void
@@ -1463,7 +1473,7 @@ class OrderTest extends TestCase
         $response->assertRedirect($this->getLoginUri());
     }
 
-    public function test_an_order_transaction_can_be_stored_by_user(): void
+    public function test_an_order_transaction_can_be_updated_by_user(): void
     {
         $this->withoutExceptionHandling();
         $user = User::factory()->create();
@@ -1475,7 +1485,7 @@ class OrderTest extends TestCase
             'user_id' => $user->id,
             'status' => OrderStatusEnum::CREATED->value,
         ]);
-        PaymentMethod::factory()->create([
+        $paymentMethod = PaymentMethod::factory()->create([
             'code' => PaymentMethodEnum::YOOKASSA->value,
         ]);
         $order = Order::query()->find($createdOrder->id);
@@ -1486,27 +1496,32 @@ class OrderTest extends TestCase
                 'order_id'   => $order->id,
             ]);
         }
+        $transaction = Transaction::factory()->create([
+            'order_id'          => $order->id,
+            'payment_method_id' => $paymentMethod->id,
+            'amount'            => $order->need_to_pay_amount,
+            'status'            => PaymentStatusEnum::PENDING->value,
+        ]);
         $paymentUuid = '23d93cac-000f-5000-8000-126628f15141';
         $payment = new YookassaPayment([
             'uuid'             => $paymentUuid,
             'status'           => 'pending',
             'amount'           => $order->need_to_pay_amount,
             'currency'         => 'RUB',
-            'confirmation_url' => "https://yoomoney.ru/api-pages/v2/payment-confirm/epl?orderId={$paymentUuid}",
+            'confirmation_url' => $this->getYookassaConfirmationUrl($paymentUuid),
         ]);
         $this->partialMock(Yookassa::class, function (MockInterface $mock) use ($order, $payment) {
             $mock->shouldReceive('storePayment')->once()->andReturn($payment);
         });
-        $response = $this->actingAs($user)->post($this->getStoreTransactionUri($order->id));
+        $response = $this->actingAs($user)->post($this->getUpdateTransactionUri($order->id, $transaction->id));
         $response->assertConflict();
-        $this->assertDatabaseCount(TransactionTest::DATABASE, 1);
-        $transaction = Transaction::query()->first();
-        $this->assertEquals($order->need_to_pay_amount, $transaction->amount);
-        $this->assertEquals($order->need_to_pay_amount, $transaction->external_amount);
-        $this->assertEquals($paymentUuid, $transaction->payment_uuid);
+        $updatedTransaction = Transaction::query()->find($transaction->id);
+        $this->assertEquals($order->need_to_pay_amount, $updatedTransaction->amount);
+        $this->assertEquals($order->need_to_pay_amount, $updatedTransaction->external_amount);
+        $this->assertEquals($paymentUuid, $updatedTransaction->payment_uuid);
     }
 
-    public function test_an_order_transaction_cannot_be_stored_by_guest(): void
+    public function test_an_order_transaction_cannot_be_updated_by_guest(): void
     {
         $user = User::factory()->create();
         Category::factory()->create();
@@ -1516,7 +1531,7 @@ class OrderTest extends TestCase
         $order = Order::factory()->create([
             'user_id' => $user->id,
         ]);
-        PaymentMethod::factory()->create([
+        $paymentMethod = PaymentMethod::factory()->create([
             'code' => PaymentMethodEnum::YOOKASSA->value,
         ]);
         foreach ($products as $product) {
@@ -1526,12 +1541,17 @@ class OrderTest extends TestCase
                 'order_id'   => $order->id,
             ]);
         }
-        $response = $this->post($this->getStoreTransactionUri($order->id));
+        $transaction = Transaction::factory()->create([
+            'order_id'          => $order->id,
+            'payment_method_id' => $paymentMethod->id,
+            'amount'            => $order->need_to_pay_amount,
+            'status'            => PaymentStatusEnum::PENDING->value,
+        ]);
+        $response = $this->post($this->getUpdateTransactionUri($order->id, $transaction->id));
         $response->assertRedirect($this->getLoginUri());
-        $this->assertDatabaseCount(TransactionTest::DATABASE, 0);
     }
 
-    public function test_an_order_transaction_with_order_is_paid_cannot_be_stored(): void
+    public function test_an_order_transaction_with_order_is_paid_cannot_be_updated(): void
     {
         $user = User::factory()->create();
         Category::factory()->create();
@@ -1543,7 +1563,9 @@ class OrderTest extends TestCase
             'status'  => OrderStatusEnum::SUCCEEDED->value,
         ]);
         $order = Order::query()->find($createdOrder->id);
-        $paymentMethod = PaymentMethod::factory()->create();
+        $paymentMethod = PaymentMethod::factory()->create([
+            'code' => PaymentMethodEnum::YOOKASSA->value,
+        ]);
         foreach ($products as $product) {
             Cart::factory()->create([
                 'user_id'    => $user->id,
@@ -1552,7 +1574,7 @@ class OrderTest extends TestCase
             ]);
         }
         $paymentUuid = '23d93cac-000f-5000-8000-126628f15141';
-        Transaction::factory()->create([
+        $transaction = Transaction::factory()->create([
             'order_id'          => $order->id,
             'payment_method_id' => $paymentMethod->id,
             'amount'            => $order->need_to_pay_amount,
@@ -1560,13 +1582,13 @@ class OrderTest extends TestCase
             'payment_uuid'      => $paymentUuid,
             'status'            => PaymentStatusEnum::SUCCEEDED->value,
         ]);
-        $response = $this->actingAs($user)->post($this->getStoreTransactionUri($order->id));
+        $response = $this->actingAs($user)->post($this->getUpdateTransactionUri($order->id, $transaction->id));
         $response->assertOk();
-        $this->assertDatabaseCount(TransactionTest::DATABASE, 1);
+        $this->assertDatabaseCount(self::TRANSACTIONS_DATABASE, 1);
         $response->assertSeeHtml(str_replace('/', '\/', $this->getShowUri($order->id)));
     }
 
-    public function test_an_order_transaction_with_invalid_payment_cannot_be_stored(): void
+    public function test_an_order_transaction_with_not_available_payment_method_cannot_be_updated(): void
     {
         $user = User::factory()->create();
         Category::factory()->create();
@@ -1577,7 +1599,9 @@ class OrderTest extends TestCase
             'user_id' => $user->id,
             'status' => OrderStatusEnum::CREATED->value,
         ]);
-        PaymentMethod::factory()->create();
+        $paymentMethod = PaymentMethod::factory()->create([
+            'code' => PaymentMethodEnum::POSTPAY->value,
+        ]);
         foreach ($products as $product) {
             Cart::factory()->create([
                 'user_id'    => $user->id,
@@ -1585,34 +1609,183 @@ class OrderTest extends TestCase
                 'order_id'   => $order->id,
             ]);
         }
+        $transaction = Transaction::factory()->create([
+            'order_id'          => $order->id,
+            'payment_method_id' => $paymentMethod->id,
+            'amount'            => $order->need_to_pay_amount,
+            'status'            => PaymentStatusEnum::PENDING->value,
+        ]);
+        $response = $this->actingAs($user)->post($this->getUpdateTransactionUri($order->id, $transaction->id));
+        $response->assertOk();
+        $response->assertSeeHtml(str_replace('/', '\/', $this->getShowUri($order->id)));
+    }
+
+    public function test_an_order_transaction_with_invalid_payment_cannot_be_updated(): void
+    {
+        $user = User::factory()->create();
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        Product::factory(3)->create();
+        $products = Product::all();
+        $order = Order::factory()->create([
+            'user_id' => $user->id,
+            'status' => OrderStatusEnum::CREATED->value,
+        ]);
+        $paymentMethod = PaymentMethod::factory()->create([
+            'code' => PaymentMethodEnum::YOOKASSA->value,
+        ]);
+        foreach ($products as $product) {
+            Cart::factory()->create([
+                'user_id'    => $user->id,
+                'product_id' => $product->id,
+                'order_id'   => $order->id,
+            ]);
+        }
+        $transaction = Transaction::factory()->create([
+            'order_id'          => $order->id,
+            'payment_method_id' => $paymentMethod->id,
+            'amount'            => $order->need_to_pay_amount,
+            'status'            => PaymentStatusEnum::PENDING->value,
+        ]);
         $paymentUuid = '23d93cac-000f-5000-8000-126628f15141';
         $payment = new YookassaPayment([
             'uuid'             => $paymentUuid,
             'status'           => 'test',
             'amount'           => $order->need_to_pay_amount,
             'currency'         => 'RUB',
-            'confirmation_url' => "https://yoomoney.ru/api-pages/v2/payment-confirm/epl?orderId={$paymentUuid}",
+            'confirmation_url' => $this->getYookassaConfirmationUrl($paymentUuid),
         ]);
         $this->partialMock(Yookassa::class, function (MockInterface $mock) use ($order, $payment) {
             $mock->shouldReceive('storePayment')->once()->andReturn($payment);
         });
-        $response = $this->actingAs($user)->post($this->getStoreTransactionUri($order->id));
+        $response = $this->actingAs($user)->post($this->getUpdateTransactionUri($order->id, $transaction->id));
         $response->assertOk();
-        $this->assertDatabaseCount(TransactionTest::DATABASE, 0);
         $response->assertSeeHtml(str_replace('/', '\/', $this->getShowUri($order->id)));
     }
 
-    public function test_an_order_transaction_with_invalid_type_of_id_cannot_be_stored(): void
+    public function test_an_order_transaction_with_invalid_type_of_order_id_cannot_be_updated(): void
     {
         $user = User::factory()->create();
-        $response = $this->actingAs($user)->post($this->getStoreTransactionUri('test'));
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create();
+        $order = Order::factory()->create([
+            'user_id' => $user->id,
+            'status' => OrderStatusEnum::CREATED->value,
+        ]);
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => $order->id,
+        ]);
+        $paymentMethod = PaymentMethod::factory()->create([
+            'code' => PaymentMethodEnum::YOOKASSA->value,
+        ]);
+        $transaction = Transaction::factory()->create([
+            'order_id'          => $order->id,
+            'payment_method_id' => $paymentMethod->id,
+            'amount'            => $order->need_to_pay_amount,
+            'status'            => PaymentStatusEnum::PENDING->value,
+        ]);
+        $response = $this->actingAs($user)->post($this->getUpdateTransactionUri('test', $transaction->id));
         $response->assertNotFound();
     }
 
-    public function test_an_order_transaction_with_invalid_value_of_id_cannot_be_stored(): void
+    public function test_an_order_transaction_with_invalid_value_of_order_id_cannot_be_updated(): void
     {
         $user = User::factory()->create();
-        $response = $this->actingAs($user)->post($this->getStoreTransactionUri(10));
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create();
+        $order = Order::factory()->create([
+            'user_id' => $user->id,
+            'status' => OrderStatusEnum::CREATED->value,
+        ]);
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => $order->id,
+        ]);
+        $paymentMethod = PaymentMethod::factory()->create([
+            'code' => PaymentMethodEnum::YOOKASSA->value,
+        ]);
+        $transaction = Transaction::factory()->create([
+            'order_id'          => $order->id,
+            'payment_method_id' => $paymentMethod->id,
+            'amount'            => $order->need_to_pay_amount,
+            'status'            => PaymentStatusEnum::PENDING->value,
+        ]);
+        $response = $this->actingAs($user)->post($this->getUpdateTransactionUri(10, $transaction->id));
         $response->assertNotFound();
+    }
+
+    public function test_an_order_transaction_with_invalid_type_of_transaction_id_cannot_be_updated(): void
+    {
+        $user = User::factory()->create();
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create();
+        $order = Order::factory()->create([
+            'user_id' => $user->id,
+            'status' => OrderStatusEnum::CREATED->value,
+        ]);
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => $order->id,
+        ]);
+        $response = $this->actingAs($user)->post($this->getUpdateTransactionUri($order->id, 'test'));
+        $response->assertNotFound();
+    }
+
+    public function test_an_order_transaction_with_invalid_value_of_transaction_id_cannot_be_updated(): void
+    {
+        $user = User::factory()->create();
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create();
+        $order = Order::factory()->create([
+            'user_id' => $user->id,
+            'status' => OrderStatusEnum::CREATED->value,
+        ]);
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => $order->id,
+        ]);
+        $response = $this->actingAs($user)->post($this->getUpdateTransactionUri($order->id, 10));
+        $response->assertNotFound();
+    }
+
+    public function test_an_order_transaction_cannot_be_updated_by_another_order(): void
+    {
+        $user = User::factory()->create();
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create();
+        $order = Order::factory()->create([
+            'user_id' => $user->id,
+            'status' => OrderStatusEnum::CREATED->value,
+        ]);
+        $anotherOrder = Order::factory()->create([
+            'user_id' => $user->id,
+            'status' => OrderStatusEnum::CREATED->value,
+        ]);
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => $order->id,
+        ]);
+        $paymentMethod = PaymentMethod::factory()->create([
+            'code' => PaymentMethodEnum::YOOKASSA->value,
+        ]);
+        $transaction = Transaction::factory()->create([
+            'order_id'          => $anotherOrder->id,
+            'payment_method_id' => $paymentMethod->id,
+            'amount'            => $order->need_to_pay_amount,
+            'status'            => PaymentStatusEnum::PENDING->value,
+        ]);
+        $response = $this->actingAs($user)->post($this->getUpdateTransactionUri($order->id, $transaction->id));
+        $response->assertForbidden();
     }
 }

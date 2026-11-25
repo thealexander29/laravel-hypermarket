@@ -16,6 +16,11 @@ class Transaction extends Model
         return $this->belongsTo(Order::class);
     }
 
+    public function paymentMethod(): BelongsTo
+    {
+        return $this->belongsTo(PaymentMethod::class);
+    }
+
     public function getDateAddedAttribute(): string
     {
         return date('d.m.Y H:i', strtotime($this->created_at));
@@ -34,5 +39,12 @@ class Transaction extends Model
     public function getIsCanceledAttribute(): bool
     {
         return in_array($this->status, PaymentStatusEnum::canceled(), true);
+    }
+
+    public function getCanPayAttribute(): bool
+    {
+        return $this->order->can_pay
+            && $this->is_paid === false
+            && $this->paymentMethod?->is_prepay ?? false;
     }
 }

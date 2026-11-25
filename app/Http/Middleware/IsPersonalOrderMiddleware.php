@@ -16,7 +16,14 @@ class IsPersonalOrderMiddleware
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->route('order')->user_id !== auth()->user()->id) {
+        $order = $request->route('order');
+        if ($order->user_id !== auth()->user()->id) {
+            return response([
+                'message' => 'Forbidden',
+            ], HttpResponse::HTTP_FORBIDDEN);
+        }
+        $transaction = $request->route('transaction');
+        if ($transaction && $transaction->order->id !== $order->id) {
             return response([
                 'message' => 'Forbidden',
             ], HttpResponse::HTTP_FORBIDDEN);

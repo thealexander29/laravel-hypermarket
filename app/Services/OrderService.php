@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\Log;
 
 class OrderService
 {
+    public const string LOG_CHANNEL = 'order';
+
     public static function calculate(array $data): OrderDraft
     {
         return new OrderDraft($data);
@@ -103,7 +105,7 @@ class OrderService
         try {
             OrderService::reserveCarts($order);
         } catch (CartReserveException $exception) {
-            Log::channel('order')->error($exception->getMessage());
+            Log::channel(self::LOG_CHANNEL)->error($exception->getMessage());
             return false;
         }
         return true;
@@ -147,7 +149,7 @@ class OrderService
         try {
             OrderService::cancelReserveCarts($order);
         } catch (CartReserveException $exception) {
-            Log::channel('order')->error($exception->getMessage());
+            Log::channel(self::LOG_CHANNEL)->error($exception->getMessage());
             return false;
         }
         return true;

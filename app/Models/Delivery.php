@@ -16,6 +16,11 @@ class Delivery extends Model
         return $this->belongsTo(Order::class);
     }
 
+    public function shippingMethod(): BelongsTo
+    {
+        return $this->belongsTo(ShippingMethod::class);
+    }
+
     public function getStatusTitleAttribute(): ?string
     {
         return ShippingStatusEnum::titles()[$this->status] ?? null;

@@ -19,18 +19,15 @@
         </div>
         <ClientOrderCartIndexComponent :order="order"></ClientOrderCartIndexComponent>
         <template v-if="order.transactions.length > 0">
-            <ClientOrderTransactionIndexComponent :order="order"></ClientOrderTransactionIndexComponent>
+            <ClientOrderTransactionIndexComponent :routes="routes"
+                                                  :order="order"
+            ></ClientOrderTransactionIndexComponent>
         </template>
         <div class="text-right mb-4" v-if="order.need_to_pay_amount > 0">
             Итого к оплате: {{ order.need_to_pay_amount }}
         </div>
         <div class="flex justify-between">
             <ClientOrderShowBackComponent :routes="routes"></ClientOrderShowBackComponent>
-            <template v-if="order.can_pay">
-                <ClientOrderTransactionCreateComponent :routes="routes"
-                                                       :order="order"
-                ></ClientOrderTransactionCreateComponent>
-            </template>
         </div>
     </div>
 </template>
@@ -39,7 +36,6 @@
 import {Link} from "@inertiajs/vue3";
 import ClientOrderCartIndexComponent from "@/Components/Client/Order/Cart/Index.vue";
 import ClientOrderShowBackComponent from "@/Components/Client/Order/Show/Back.vue";
-import ClientOrderTransactionCreateComponent from "@/Components/Client/Order/Transaction/Create.vue";
 import ClientOrderTransactionIndexComponent from "@/Components/Client/Order/Transaction/Index.vue";
 
 export default {
@@ -47,7 +43,6 @@ export default {
     components: {
         ClientOrderCartIndexComponent,
         ClientOrderShowBackComponent,
-        ClientOrderTransactionCreateComponent,
         ClientOrderTransactionIndexComponent,
         Link,
     },
@@ -60,7 +55,7 @@ export default {
                 orders: {
                     index: 'client.orders.index',
                     transactions: {
-                        store: 'client.orders.transactions.store',
+                        update: 'client.orders.transactions.update',
                     },
                 },
             },
