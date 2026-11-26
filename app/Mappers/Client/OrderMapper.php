@@ -10,6 +10,7 @@ use App\Http\Resources\Order\OrderResource;
 use App\Http\Resources\Order\OrderWithCartResource;
 use App\Http\Resources\PaymentMethod\PaymentMethodResource;
 use App\Http\Resources\ShippingMethod\ShippingMethodResource;
+use App\Http\Resources\ShippingMethod\ShippingMethodWithShippingResource;
 use App\Http\Resources\User\UserWithCartResource;
 use App\Models\Order;
 
@@ -36,7 +37,9 @@ class OrderMapper
         $paymentMethod = $orderDraft->getPaymentMethod();
         return [
             'user'             => UserWithCartResource::make(auth()->user()->refresh())->resolve(),
-            'shipping_methods' => ShippingMethodResource::collection($orderDraft->getShippingMethods())->resolve(),
+            'shipping_methods' => ShippingMethodWithShippingResource::collection(
+                $orderDraft->getShippingMethods()
+            )->resolve(),
             'shipping_method'  => $shippingMethod ? ShippingMethodResource::make($shippingMethod)->resolve() : null,
             'shipping'         => $orderDraft->getShipping()?->toArray(),
             'delivery'         => $orderDraft->getDelivery()?->toArray(),

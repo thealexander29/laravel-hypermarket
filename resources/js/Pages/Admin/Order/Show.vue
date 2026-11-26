@@ -6,6 +6,8 @@
     ></AdminEntityShowComponent>
     <AdminCartIndexComponent :carts="order.carts"
     ></AdminCartIndexComponent>
+    <AdminDeliveryIndexComponent :deliveries="order.deliveries"
+    ></AdminDeliveryIndexComponent>
     <AdminTransactionIndexComponent :transactions="order.transactions"
     ></AdminTransactionIndexComponent>
 </template>
@@ -13,6 +15,7 @@
 <script>
 import AdminLayout from "@/Layouts/AdminLayout.vue";
 import AdminCartIndexComponent from "@/Components/Admin/Cart/Index.vue";
+import AdminDeliveryIndexComponent from "@/Components/Admin/Delivery/Index.vue";
 import AdminEntityShowComponent from "@/Components/Admin/Entity/Show.vue";
 import AdminTransactionIndexComponent from "@/Components/Admin/Transaction/Index.vue";
 
@@ -21,6 +24,7 @@ export default {
     layout: AdminLayout,
     components: {
         AdminCartIndexComponent,
+        AdminDeliveryIndexComponent,
         AdminEntityShowComponent,
         AdminTransactionIndexComponent
     },

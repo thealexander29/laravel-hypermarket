@@ -67,21 +67,6 @@ class TransactionTest extends TestCase
         $this->assertInstanceOf(PaymentMethod::class, $transaction->paymentMethod);
     }
 
-    public function test_a_transaction_can_get_date_added_attribute(): void
-    {
-        $user = User::factory()->create();
-        $order = Order::factory()->create([
-            'user_id' => $user->id,
-        ]);
-        $paymentMethod = PaymentMethod::factory()->create();
-        $transaction = Transaction::factory()->create([
-            'order_id'          => $order->id,
-            'payment_method_id' => $paymentMethod->id,
-            'created_at'        => '2026-01-01 12:00:00',
-        ]);
-        $this->assertEquals('01.01.2026 12:00', $transaction->date_added);
-    }
-
     public function test_a_transaction_can_get_status_title_attribute(): void
     {
         $user = User::factory()->create();

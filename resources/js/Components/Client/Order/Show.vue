@@ -2,7 +2,7 @@
     <div>
         <div class="mb-4 border-b border-gray-500">
             <div class="mb-2 text-lg">
-                Заказ #{{ order.id }}
+                <strong>Заказ #{{ order.id }}</strong>
             </div>
             <div class="mb-2">
                 Дата создания заказа: {{ order.date_added }}
@@ -14,10 +14,15 @@
                 Вес корзины: {{ order.total_weight }} г.
             </div>
             <div class="mb-2">
-                Стоимость заказа: {{ order.total_sum }}
+                Стоимость заказа: <strong>{{ order.total_sum }}</strong>
             </div>
         </div>
         <ClientOrderCartIndexComponent :order="order"></ClientOrderCartIndexComponent>
+        <template v-if="order.deliveries.length > 0">
+            <ClientOrderDeliveryIndexComponent :routes="routes"
+                                               :order="order"
+            ></ClientOrderDeliveryIndexComponent>
+        </template>
         <template v-if="order.transactions.length > 0">
             <ClientOrderTransactionIndexComponent :routes="routes"
                                                   :order="order"
@@ -32,6 +37,7 @@
 <script>
 import {Link} from "@inertiajs/vue3";
 import ClientOrderCartIndexComponent from "@/Components/Client/Order/Cart/Index.vue";
+import ClientOrderDeliveryIndexComponent from "@/Components/Client/Order/Delivery/Index.vue";
 import ClientOrderShowBackComponent from "@/Components/Client/Order/Show/Back.vue";
 import ClientOrderTransactionIndexComponent from "@/Components/Client/Order/Transaction/Index.vue";
 
@@ -39,6 +45,7 @@ export default {
     name: 'ClientOrderShowComponent',
     components: {
         ClientOrderCartIndexComponent,
+        ClientOrderDeliveryIndexComponent,
         ClientOrderShowBackComponent,
         ClientOrderTransactionIndexComponent,
         Link,

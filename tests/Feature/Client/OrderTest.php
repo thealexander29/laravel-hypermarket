@@ -6,6 +6,7 @@ use App\Components\PaymentMethod\Yookassa;
 use App\Components\Payment\YookassaPayment;
 use App\Components\ShippingMethod\CDEK;
 use App\Components\ShippingMethod\Pickup;
+use App\Enums\Delivery\ShippingStatusEnum;
 use App\Enums\Order\OrderStatusEnum;
 use App\Enums\PaymentMethod\PaymentMethodEnum;
 use App\Enums\ShippingMethod\ShippingMethodEnum;
@@ -1394,10 +1395,15 @@ class OrderTest extends TestCase
     public function test_an_order_show_with_relations_can_be_viewed_by_user(): void
     {
         $this->withoutExceptionHandling();
-        $user = User::factory()->create();
-        $order = Order::factory()->create([
+        $city = 'Москва';
+        $region = Region::factory()->create(['city' => $city]);
+        $createdUser = User::factory()->create(['region_id' => $region->id]);
+        $user = User::query()->find($createdUser->id);
+        Warehouse::factory()->create(['city' => $city]);
+        $createdOrder = Order::factory()->create([
             'user_id' => $user->id,
         ]);
+        $order = Order::query()->find($createdOrder->id);
         Category::factory()->create();
         ProductGroup::factory()->create();
         $product = Product::factory()->create();
@@ -1409,6 +1415,11 @@ class OrderTest extends TestCase
             'title'      => $product->title,
             'price'      => $product->price,
             'old_price'  => $product->old_price,
+        ]);
+        $shippingMethod = ShippingMethod::factory()->create();
+        Delivery::factory()->create([
+            'order_id'           => $order->id,
+            'shipping_method_id' => $shippingMethod->id,
         ]);
         $paymentMethod = PaymentMethod::factory()->create();
         Transaction::factory()->create([
@@ -1424,14 +1435,23 @@ class OrderTest extends TestCase
         $response->assertSeeHtml($order->carts->pluck('product_title')->toArray());
         $response->assertSeeHtml($order->total_sum);
         $response->assertSeeHtml($order->total_weight);
+        $response->assertSeeHtml($order->deliveries->pluck('shipping_uuid')->toArray());
         $response->assertSeeHtml($order->transactions->pluck('payment_uuid')->toArray());
         $carts = Cart::query()->where('order_id', $order->id)->get();
-        $this->assertEquals($carts->sum('total_sum'), $order->total_sum);
+        $this->assertEquals($carts->sum('total_sum'), $order->carts_total_sum);
         $this->assertEquals($carts->sum('total_weight'), $order->total_weight);
         foreach ($carts as $cart) {
             $response->assertSeeHtml($cart->article);
             $response->assertSeeHtml($cart->title);
         }
+        $deliveries = Delivery::query()
+            ->where('order_id', $order->id)
+            ->get();
+        $this->assertEquals($deliveries->sum('cost'), $order->deliveries_total_sum);
+        $this->assertEquals(
+            $carts->sum('total_sum') + $deliveries->sum('cost'),
+            $order->total_sum
+        );
         $transactions = Transaction::query()
             ->where('order_id', $order->id)
             ->whereIn('status', PaymentStatusEnum::paid())

@@ -8,7 +8,13 @@
              :class="getColorClass(transaction)"
         >
             <div class="mr-4 my-2">
-                {{ transaction.payment_uuid ?? 'Транзакция' }} от {{ transaction.date_added }} ({{ transaction.amount }}) - {{ transaction.status_title }}
+                <span>
+                    {{ transaction.payment_method.title }}
+                    <strong v-if="transaction.payment_uuid">{{ transaction.payment_uuid }}</strong>
+                    на сумму
+                    <strong>{{ transaction.amount }}</strong>
+                    - {{ transaction.status_title }}
+                </span>
             </div>
             <div v-if="transaction.can_pay">
                 <ClientOrderTransactionUpdateComponent :routes="routes"

@@ -21,11 +21,6 @@ class Transaction extends Model
         return $this->belongsTo(PaymentMethod::class);
     }
 
-    public function getDateAddedAttribute(): string
-    {
-        return date('d.m.Y H:i', strtotime($this->created_at));
-    }
-
     public function getStatusTitleAttribute(): ?string
     {
         return PaymentStatusEnum::titles()[$this->status] ?? null;

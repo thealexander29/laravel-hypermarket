@@ -2,14 +2,19 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Enums\Delivery\ShippingStatusEnum;
 use App\Models\Cart;
 use App\Models\Category;
+use App\Models\Delivery;
 use App\Models\Order;
 use App\Models\PaymentMethod;
 use App\Models\Product;
 use App\Models\ProductGroup;
+use App\Models\Region;
+use App\Models\ShippingMethod;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Models\Warehouse;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 use Tests\Traits\EntityTrait;
@@ -57,7 +62,11 @@ class OrderTest extends TestCase
     public function test_a_order_show_can_be_viewed_by_admin(): void
     {
         $this->withoutExceptionHandling();
-        $user = User::factory()->create();
+        $city = 'Москва';
+        $region = Region::factory()->create(['city' => $city]);
+        $createdUser = User::factory()->create(['region_id' => $region->id]);
+        $user = User::query()->find($createdUser->id);
+        Warehouse::factory()->create(['city' => $city]);
         $order = Order::factory()->create();
         Category::factory()->create();
         ProductGroup::factory()->create();
@@ -80,6 +89,11 @@ class OrderTest extends TestCase
             'title'      => $product2->title,
             'price'      => $product2->price,
             'old_price'  => $product2->old_price,
+        ]);
+        $shippingMethod = ShippingMethod::factory()->create();
+        Delivery::factory(2)->create([
+            'order_id'           => $order->id,
+            'shipping_method_id' => $shippingMethod->id,
         ]);
         $paymentMethod = PaymentMethod::factory()->create();
         Transaction::factory(2)->create([
@@ -104,9 +118,17 @@ class OrderTest extends TestCase
             $response->assertSeeHtml($cart->total_weight);
             $response->assertSeeHtml($cart->is_reserved);
         }
+        foreach ($order->deliveries as $delivery) {
+            $response->assertSeeHtml($delivery->shippingMethod->title);
+            $response->assertSeeHtml($delivery->shipping_uuid);
+            $response->assertSeeHtml($delivery->min_term);
+            $response->assertSeeHtml($delivery->max_term);
+            $response->assertSeeHtml($delivery->cost);
+            $response->assertSeeHtml(htmlspecialchars(json_encode("{$delivery->status_title}")));
+        }
         foreach ($order->transactions as $transaction) {
+            $response->assertSeeHtml($transaction->paymentMethod->title);
             $response->assertSeeHtml($transaction->payment_uuid);
-            $response->assertSeeHtml($transaction->date_added);
             $response->assertSeeHtml($transaction->amount);
             $response->assertSeeHtml(htmlspecialchars(json_encode("{$transaction->status_title}")));
         }
