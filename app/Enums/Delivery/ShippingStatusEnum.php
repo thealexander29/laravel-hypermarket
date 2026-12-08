@@ -26,6 +26,13 @@ enum ShippingStatusEnum: int
         ];
     }
 
+    public static function created(): array
+    {
+        return [
+            self::CREATED->value,
+        ];
+    }
+
     public static function delivered(): array
     {
         return [

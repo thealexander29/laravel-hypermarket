@@ -32,6 +32,15 @@ class OrderTest extends TestCase
         $this->assertInstanceOf(Order::class, $order);
     }
 
+    public function test_an_order_has_user(): void
+    {
+        $user = User::factory()->create();
+        $order = Order::factory()->create([
+            'user_id' => $user->id,
+        ]);
+        $this->assertInstanceOf(User::class, $order->user);
+    }
+
     public function test_an_order_has_carts(): void
     {
         $user = User::factory()->create();

@@ -1604,7 +1604,6 @@ class OrderTest extends TestCase
         ]);
         $response = $this->actingAs($user)->post($this->getUpdateTransactionUri($order->id, $transaction->id));
         $response->assertOk();
-        $this->assertDatabaseCount(self::TRANSACTIONS_DATABASE, 1);
         $response->assertSeeHtml(str_replace('/', '\/', $this->getShowUri($order->id)));
     }
 

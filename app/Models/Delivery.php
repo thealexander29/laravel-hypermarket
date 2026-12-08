@@ -35,4 +35,9 @@ class Delivery extends Model
     {
         return in_array($this->status, ShippingStatusEnum::canceled(), true);
     }
+
+    public function getCanSendAttribute(): bool
+    {
+        return in_array($this->status, ShippingStatusEnum::created(), true);
+    }
 }

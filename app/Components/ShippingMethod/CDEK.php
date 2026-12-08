@@ -7,6 +7,8 @@ use App\Components\Delivery\DeliveryInterface;
 use App\Components\Shipping\CDEKShipping;
 use App\Components\Shipping\ShippingInterface;
 use App\Enums\ShippingMethod\ShippingMethodEnum;
+use App\Models\Delivery;
+use App\Models\Order;
 use App\Models\Region;
 use Exception;
 use GuzzleHttp\Client;
@@ -63,7 +65,7 @@ class CDEK extends AbstractShippingMethod implements ShippingMethodInterface
     private function loadBearerToken(): string
     {
         $response = self::$client->post(config('cdek.app_upl') . '/v2/oauth/token', [
-            'json'=> [
+            'json' => [
                 'grant_type'    => config('cdek.grant_type'),
                 'client_id'     => config('cdek.client_id'),
                 'client_secret' => config('cdek.client_secret'),
@@ -196,7 +198,7 @@ class CDEK extends AbstractShippingMethod implements ShippingMethodInterface
         }
     }
 
-    private function getTariffList(ShippingInterface $shipping, int $weight): array
+    protected function getTariffList(ShippingInterface $shipping, int $weight): array
     {
         return Cache::remember(
             $this->getTariffListCacheKey($shipping, $weight),
@@ -319,6 +321,109 @@ class CDEK extends AbstractShippingMethod implements ShippingMethodInterface
                 'weight' => $weight,
             ],
         ];
+    }
+
+    public function storeShipment(Order $order, Delivery $delivery): void
+    {
+        try {
+            $shipping = CDEKShipping::makeFromDelivery($delivery);
+            $minTariffCode = $this->getMinTariffCode($shipping, $order->total_weight);
+            if ($minTariffCode === null) {
+                throw new Exception('Нет доступных тарифов.');
+            }
+            $this->storeOrder([
+                'number'                  => $this->getShipmentNumber($order, $delivery),
+                'tariff_code'             => $minTariffCode,
+                'delivery_recipient_cost' => [
+                    'value' => $order->need_to_pay_amount,
+                ],
+                'from_location'           => [
+                    'city'    => config('cdek.from_location.city'),
+                    'address' => config('cdek.from_location.address'),
+                ],
+                'delivery_point'          => $shipping->uuid,
+                'recipient'               => $this->getShipmentRecipient($order),
+                'packages'                => $this->getShipmentPackages($order, $delivery),
+            ]);
+        } catch (Exception $exception) {
+            Log::channel(self::LOG_CHANNEL)->error([
+                'exception' => $exception->getMessage(),
+            ]);
+            throw new Exception('Ошибка при отправке заказа в службу доставки.');
+        }
+    }
+
+    protected function storeOrder(array $data): void
+    {
+        self::$client->post(config('cdek.app_upl') . '/v2/orders', [
+            'headers' => $this->getHeaders(),
+            'json'    => $data,
+        ]);
+    }
+
+    private function getShipmentNumber(Order $order, Delivery $delivery): string
+    {
+        return str_replace(
+            ['order_id', 'delivery_id'],
+            [$order->id, $delivery->id],
+            config('cdek.shipment_template')
+        );
+    }
+
+    private function getShipmentRecipient(Order $order): array
+    {
+        return [
+            'name'   => $order->user->name,
+            'email'  => $order->user->email,
+            'phones' => [
+                ['number' => $order->user->phone],
+            ],
+        ];
+    }
+
+    private function getShipmentPackages(Order $order, Delivery $delivery): array
+    {
+        return [
+            [
+                'number' => $this->getShipmentBoxNumber($order, $delivery),
+                'weight' => $order->total_weight,
+                'length' => 20,
+                'width'  => 20,
+                'height' => 20,
+                'items'  => $this->getShipmentItems($order),
+            ],
+        ];
+    }
+
+    private function getShipmentBoxNumber(Order $order, Delivery $delivery): string
+    {
+        return str_replace(
+            ['order_id', 'delivery_id'],
+            [$order->id, $delivery->id],
+            config('cdek.shipment_box_template')
+        );
+    }
+
+    private function getShipmentItems(Order $order): array
+    {
+        $items = [];
+        $needToPayAmount = $order->need_to_pay_amount;
+        foreach ($order->carts as $cart) {
+            $needToPayCartItem = min($needToPayAmount, $cart->price);
+            $needToPayAmount -= $needToPayCartItem;
+            $items[] = [
+                'name'     => $cart->title,
+                'ware_key' => $cart->article,
+                'payment'  => [
+                    'value'   => $needToPayCartItem,
+                    'vat_sum' => 0,
+                ],
+                'weight'   => $cart->weight,
+                'amount'   => $cart->quantity,
+                'cost'     => $cart->price,
+            ];
+        }
+        return $items;
     }
 
     public function isEnabledPostpay(): bool

@@ -29,6 +29,7 @@ class UserFactory extends Factory
             'name'              => $this->faker->word,
             'email'             => $this->faker->unique()->safeEmail(),
             'email_verified_at' => now(),
+            'phone'             => $this->faker->unique()->phoneNumber(),
             'password'          => static::$password ??= Hash::make('password'),
             'remember_token'    => Str::random(10),
             'region_id'         => Region::query()->count() > 0 ? Region::query()->get()->random()->id : null,

@@ -7,11 +7,18 @@ use App\Enums\Order\OrderStatusEnum;
 use App\Enums\Transaction\PaymentStatusEnum;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Order extends Model
 {
     use HasFactory;
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
     public function carts(): HasMany
     {
         return $this->hasMany(Cart::class, 'order_id', 'id');

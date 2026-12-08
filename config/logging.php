@@ -126,6 +126,10 @@ return [
         'emergency' => [
             'path' => storage_path('logs/laravel.log'),
         ],
+        'delivery' => [
+            'driver' => 'single',
+            'path'   => storage_path('logs/delivery.log'),
+        ],
         'region' => [
             'driver' => 'single',
             'path'   => storage_path('logs/region.log'),

@@ -60,4 +60,22 @@ trait ShippingTrait
             ],
         ];
     }
+
+    protected function makeCdekTariffs(): array
+    {
+        return [
+            [
+                'tariff_code'  => 'test-1',
+                'delivery_sum' => 120,
+            ],
+            [
+                'tariff_code'  => 'test-2',
+                'delivery_sum' => 100,
+            ],
+            [
+                'tariff_code'  => 'test-3',
+                'delivery_sum' => 150,
+            ],
+        ];
+    }
 }

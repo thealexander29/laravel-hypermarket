@@ -36,6 +36,7 @@ class DeliveryResource extends JsonResource
             'cost'               => $this->cost,
             'is_delivered'       => $this->is_delivered,
             'is_canceled'        => $this->is_canceled,
+            'can_send'           => $this->can_send,
         ];
     }
 }

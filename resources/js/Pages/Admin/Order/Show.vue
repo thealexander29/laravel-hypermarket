@@ -6,7 +6,9 @@
     ></AdminEntityShowComponent>
     <AdminCartIndexComponent :carts="order.carts"
     ></AdminCartIndexComponent>
-    <AdminDeliveryIndexComponent :deliveries="order.deliveries"
+    <AdminDeliveryIndexComponent :routes="routes"
+                                 :order="order"
+                                 :deliveries="order.deliveries"
     ></AdminDeliveryIndexComponent>
     <AdminTransactionIndexComponent :transactions="order.transactions"
     ></AdminTransactionIndexComponent>
@@ -36,6 +38,9 @@ export default {
             title: 'Заказ #' + this.order.id,
             routes: {
                 index: 'admin.orders.index',
+                delivery: {
+                    update: 'admin.orders.deliveries.update',
+                },
             },
             rows: [
                 {

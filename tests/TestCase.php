@@ -37,6 +37,7 @@ abstract class TestCase extends BaseTestCase
         ], [
             'name'     => 'Test User',
             'email'    => 'test_user@test.ru',
+            'phone'    => '+70001234567',
             'password' => 'test_user',
         ]);
     }
@@ -48,6 +49,7 @@ abstract class TestCase extends BaseTestCase
         ], [
             'name'     => 'Test Admin',
             'email'    => 'test_admin@test.ru',
+            'phone'    => '+70001234567',
             'password' => 'test_admin',
         ]);
         $role = Role::query()->firstOrCreate(['title' => RoleEnum::ADMIN->value]);

@@ -1,12 +1,13 @@
 <template>
     <div class="p-4">
         <div class="mb-4">Отгрузки</div>
-        <div v-for="delivery in deliveries" class="flex items-center mb-2">
-            <div class="mr-2"
-                 :class="getColorClass(delivery)"
-                 :data-delivery-id="delivery.id"
-            >
-                <span>
+        <template v-if="deliveriesModel">
+            <div v-for="delivery in deliveriesModel" class="flex items-center mb-2">
+                <div class="mr-4 my-2"
+                     :class="getColorClass(delivery)"
+                     :data-delivery-id="delivery.id"
+                >
+                    <span>
                     {{ delivery.shipping_method.title }}
                     <strong>{{ delivery.shipping_name }}</strong>
                     сроком от <strong>{{ delivery.min_term }}</strong>
@@ -19,16 +20,36 @@
                     </template>
                     - {{ delivery.status_title }}
                 </span>
+                </div>
+                <div v-if="delivery.can_send">
+                    <AdminDeliveryUpdateComponent :routes="routes"
+                                                  :order="order"
+                                                  :delivery="delivery"
+                                                  @change-deliveries="(newDeliveries) => setDeliveries(newDeliveries)"
+                    ></AdminDeliveryUpdateComponent>
+                </div>
             </div>
-        </div>
+        </template>
     </div>
 </template>
 
 <script>
+import AdminDeliveryUpdateComponent from "@/Components/Admin/Delivery/Update.vue";
+
 export default {
     name: 'AdminDeliveryIndexComponent',
+    components: {
+        AdminDeliveryUpdateComponent,
+    },
     props: {
+        routes: Object,
+        order: Object,
         deliveries: Array,
+    },
+    data() {
+        return {
+            deliveriesModel: this.deliveries,
+        }
     },
     methods: {
         getColorClass(delivery) {
@@ -39,6 +60,10 @@ export default {
                 return 'text-red-600';
             }
             return '';
+        },
+        setDeliveries(newDeliveries) {
+            this.deliveriesModel = null;
+            this.deliveriesModel = newDeliveries;
         }
     }
 }
