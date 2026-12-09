@@ -19,6 +19,7 @@ class UserResource extends JsonResource
             'id'       => $this->id,
             'name'     => $this->name,
             'email'    => $this->email,
+            'phone'    => $this->phone,
             'roles'    => RoleResource::collection($this->roles)->resolve(),
             'role_ids' => $this->roles->pluck('id')->toArray(),
         ];

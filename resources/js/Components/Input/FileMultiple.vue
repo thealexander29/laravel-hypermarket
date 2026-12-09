@@ -4,7 +4,7 @@
             <input type="file"
                    :name="field.name"
                    multiple
-                   class="border border-gray-200 p-2 w-1/4"
+                   class="border border-gray-200 p-2 w-1/3"
                    @change.prevent="changeValue"
             >
         </div>

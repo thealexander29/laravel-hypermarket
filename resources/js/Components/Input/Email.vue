@@ -4,7 +4,7 @@
                :name="field.name"
                type="email"
                :placeholder="field.placeholder"
-               class="border border-gray-200 p-2 w-1/4"
+               class="border border-gray-200 p-2 w-1/3"
                @change.prevent="changeValue"
         >
         <ErrorIndexComponent :errors="errors[errorFieldName]"></ErrorIndexComponent>

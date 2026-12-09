@@ -38,6 +38,7 @@ class UserTest extends TestCase
         $response->assertSeeHtml($users->pluck('id')->toArray());
         $response->assertSeeHtml($users->pluck('name')->toArray());
         $response->assertSeeHtml($users->pluck('email')->toArray());
+        $response->assertSeeHtml($users->pluck('phone')->toArray());
     }
 
     public function test_a_user_index_cannot_be_viewed_by_guest(): void
@@ -132,6 +133,7 @@ class UserTest extends TestCase
             'user'     => [
                 'name'                  => 'Test user',
                 'email'                 => 'test_email@test.ru',
+                'phone'                 => '+70001234567',
                 'password'              => 'test_password',
                 'password_confirmation' => 'test_password',
             ],
@@ -145,10 +147,12 @@ class UserTest extends TestCase
         $user = User::query()->find(2);
         $this->assertEquals($data['user']['name'], $user->name);
         $this->assertEquals($data['user']['email'], $user->email);
+        $this->assertEquals($data['user']['phone'], $user->phone);
         $this->assertTrue(Hash::check($data['user']['password'], $user->password));
         $response->assertJsonFragment(['id' => $user->id]);
         $response->assertJsonFragment(['name' => $user->name]);
         $response->assertJsonFragment(['email' => $user->email]);
+        $response->assertJsonFragment(['phone' => $user->phone]);
         foreach ($user->roles as $key => $userRole) {
             $this->assertEquals($data['role_ids'][$key], $userRole->id);
             $response->assertJsonFragment([$userRole->id]);
@@ -354,6 +358,40 @@ class UserTest extends TestCase
         $this->assertDatabaseCount(self::DATABASE, 1);
     }
 
+    public function test_a_user_with_invalid_type_of_phone_cannot_be_stored(): void
+    {
+        $data = [
+            'user' => [
+                'name'                  => 'Test user',
+                'email'                 => 'test_email@test.ru',
+                'phone'                 => ['test'],
+                'password'              => 'test_password',
+                'password_confirmation' => 'test_password',
+            ],
+        ];
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
+        $response->assertRedirectBackWithErrors('user.phone');
+        $response->assertInvalid('user.phone');
+        $this->assertDatabaseCount(self::DATABASE, 1);
+    }
+
+    public function test_a_user_with_invalid_value_of_phone_cannot_be_stored(): void
+    {
+        $data = [
+            'user' => [
+                'name'                  => 'Test user',
+                'email'                 => 'test_email@test.ru',
+                'phone'                 => 'test_phone',
+                'password'              => 'test_password',
+                'password_confirmation' => 'test_password',
+            ],
+        ];
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
+        $response->assertRedirectBackWithErrors('user.phone');
+        $response->assertInvalid('user.phone');
+        $this->assertDatabaseCount(self::DATABASE, 1);
+    }
+
     public function test_a_user_with_invalid_type_of_role_ids_cannot_be_stored(): void
     {
         $data = [
@@ -444,6 +482,7 @@ class UserTest extends TestCase
         $response->assertSeeHtml($user->id);
         $response->assertSeeHtml($user->name);
         $response->assertSeeHtml($user->email);
+        $response->assertSeeHtml($user->phone);
         $response->assertSeeHtml($user->roles->pluck('title')->toArray());
     }
 
@@ -484,6 +523,7 @@ class UserTest extends TestCase
         $response->assertOk();
         $response->assertSeeHtml($user->name);
         $response->assertSeeHtml($user->email);
+        $response->assertSeeHtml($user->phone);
         $response->assertSeeHtml($user->roles->pluck('title')->toArray());
     }
 
@@ -569,6 +609,7 @@ class UserTest extends TestCase
             'user'    => [
                 'name'                  => 'Test user',
                 'email'                 => 'test_email@test.ru',
+                'phone'                 => '+70001234567',
                 'password'              => 'test_password',
                 'password_confirmation' => 'test_password',
             ],
@@ -582,10 +623,12 @@ class UserTest extends TestCase
         $updatedUser = User::query()->find($user->id);
         $this->assertEquals($data['user']['name'], $updatedUser->name);
         $this->assertEquals($data['user']['email'], $updatedUser->email);
+        $this->assertEquals($data['user']['phone'], $updatedUser->phone);
         $this->assertTrue(Hash::check($data['user']['password'], $updatedUser->password));
         $response->assertJsonFragment(['id' => $updatedUser->id]);
         $response->assertJsonFragment(['name' => $updatedUser->name]);
         $response->assertJsonFragment(['email' => $updatedUser->email]);
+        $response->assertJsonFragment(['phone' => $updatedUser->phone]);
         foreach ($updatedUser->roles as $key => $userRole) {
             $this->assertEquals($data['role_ids'][$key], $userRole->id);
             $response->assertJsonFragment([$userRole->id]);
@@ -599,11 +642,13 @@ class UserTest extends TestCase
         $roles = Role::factory(2)->create();
         $roleIds = $roles->pluck('id')->toArray();
         $user->roles()->attach($roleIds);
+        $this->assertNotEmpty($user->phone);
         $this->assertNotEmpty($user->roles);
         $data = [
             'user'     => [
                 'name'     => $user->name,
                 'email'    => $user->email,
+                'phone'    => null,
                 'password' => null,
             ],
             'role_ids' => null,
@@ -613,6 +658,7 @@ class UserTest extends TestCase
         $updatedUser = User::query()->find($user->id);
         $this->assertEquals($user->id, $updatedUser->id);
         $this->assertEquals($user->password, $updatedUser->password);
+        $this->assertEmpty($updatedUser->phone);
         $this->assertEmpty($updatedUser->roles);
         $response->assertJsonFragment(['role_ids' => []]);
     }
@@ -784,6 +830,36 @@ class UserTest extends TestCase
         $response = $this->actingAsAdmin()->patch($this->getUpdateUri($user->id), $data);
         $response->assertRedirectBackWithErrors('user.password');
         $response->assertInvalid('user.password');
+    }
+
+    public function test_a_user_with_invalid_type_of_phone_cannot_be_updated(): void
+    {
+        $user = User::factory()->create();
+        $data = [
+            'user' => [
+                'name'  => 'Test user',
+                'email' => 'test_email@test.ru',
+                'phone' => ['test'],
+            ],
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($user->id), $data);
+        $response->assertRedirectBackWithErrors('user.phone');
+        $response->assertInvalid('user.phone');
+    }
+
+    public function test_a_user_with_invalid_value_of_phone_cannot_be_updated(): void
+    {
+        $user = User::factory()->create();
+        $data = [
+            'user' => [
+                'name'  => 'Test user',
+                'email' => 'test_email@test.ru',
+                'phone' => 'test_phone',
+            ],
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($user->id), $data);
+        $response->assertRedirectBackWithErrors('user.phone');
+        $response->assertInvalid('user.phone');
     }
 
     public function test_a_user_with_invalid_type_of_role_ids_cannot_be_updated(): void

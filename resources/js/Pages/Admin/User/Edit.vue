@@ -46,6 +46,12 @@ export default {
                             component: 'InputEmailComponent'
                         },
                         {
+                            name: 'phone',
+                            type: 'tel',
+                            placeholder: 'Номер телефона',
+                            component: 'InputPhoneComponent'
+                        },
+                        {
                             name: 'password',
                             type: 'password',
                             placeholder: 'Пароль',
@@ -71,6 +77,7 @@ export default {
                 user: {
                     name: this.user.name,
                     email: this.user.email,
+                    phone: this.user.phone,
                     password: null,
                     password_confirmation: null,
                 },

@@ -1,5 +1,5 @@
 <template>
-    <div>
+    <div class="mb-4">
         <Link :href="route(routes.auth.logout)"
               method="post"
               class="inline-block py-2 px-3 bg-indigo-800 border border-indigo-900 text-center text-white"

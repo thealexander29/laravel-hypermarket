@@ -4,7 +4,7 @@
                :name="field.name"
                type="number"
                :placeholder="field.placeholder"
-               class="border border-gray-200 p-2 w-1/4"
+               class="border border-gray-200 p-2 w-1/3"
                :min="`${field.min ?? ''}`"
                :max="`${field.max ?? ''}`"
                @change.prevent="changeValue"

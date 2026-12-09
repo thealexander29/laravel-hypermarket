@@ -47,6 +47,12 @@ export default {
                     component: 'AdminEntityShowTextComponent',
                 },
                 {
+                    key: 'phone',
+                    title: 'Номер телефона',
+                    type: 'text',
+                    component: 'AdminEntityShowTextComponent',
+                },
+                {
                     key: 'roles',
                     title: 'Роли',
                     type: 'text_multiple',

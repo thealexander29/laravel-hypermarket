@@ -19,6 +19,7 @@ class UserFormResource extends JsonResource
                 'id'    => $this->id,
                 'name'  => $this->name,
                 'email' => $this->email,
+                'phone' => $this->phone,
             ],
             'role_ids' => $this->roles->pluck('id')->toArray(),
         ];

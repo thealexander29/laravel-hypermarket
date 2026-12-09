@@ -21,6 +21,7 @@ class UpdateRequest extends FormRequest
             'user.name'     => 'required|string|max:255',
             'user.email'    => "required|string|lowercase|email|max:255|unique:users,email,{$this->route('user')->id}",
             'user.password' => 'nullable|string|min:8|confirmed',
+            'user.phone'    => 'nullable|string|max:255|regex:/^\+?[\d\s\-\(\)]{10,15}$/',
             'role_ids'      => 'nullable|array',
             'role_ids.*'    => 'required|integer|exists:roles,id',
         ];

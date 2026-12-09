@@ -3,7 +3,7 @@
         <select v-model="dataModel[field.name]"
                 @change.prevent="changeValue"
                 :name="field.name"
-                class="border border-gray-200 p-2 w-1/4"
+                class="border border-gray-200 p-2 w-1/3"
                 multiple
         >
             <template v-for="value in field.values">

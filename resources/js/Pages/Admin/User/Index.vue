@@ -47,6 +47,12 @@ export default {
                     type: 'text',
                     component: 'AdminEntityIndexTextComponent',
                 },
+                {
+                    key: 'phone',
+                    title: 'Номер телефона',
+                    type: 'text',
+                    component: 'AdminEntityIndexTextComponent',
+                },
             ],
         }
     }

@@ -21,6 +21,7 @@ class UserWithCartResource extends JsonResource
             'id'                 => $this->id,
             'name'               => $this->name,
             'email'              => $this->email,
+            'phone'              => $this->phone,
             'carts'              => CartResource::collection($this->carts)->resolve(),
             'carts_total_sum'    => $this->carts_total_sum,
             'carts_total_weight' => $this->carts_total_weight,

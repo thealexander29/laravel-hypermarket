@@ -53,10 +53,17 @@ export default {
                     placeholder: 'Email',
                     component: 'InputEmailComponent'
                 },
+                {
+                    name: 'phone',
+                    type: 'tel',
+                    placeholder: 'Номер телефона',
+                    component: 'InputPhoneComponent'
+                },
             ],
             values: {
                 name: this.$page.props.auth.user.name,
                 email: this.$page.props.auth.user.email,
+                phone: this.$page.props.auth.user.phone,
             },
             componentKey: 0,
             data: this.values,
@@ -69,6 +76,7 @@ export default {
     methods: {
         setData(data) {
             this.data = data;
+            this.success = false;
         },
         updateProfile() {
             this.errors = [];

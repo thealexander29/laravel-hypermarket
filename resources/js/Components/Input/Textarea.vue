@@ -3,7 +3,7 @@
         <textarea v-model="dataModel[field.name]"
                   :name="field.name"
                   :placeholder="field.placeholder"
-                  class="border border-gray-200 p-2 w-1/4"
+                  class="border border-gray-200 p-2 w-1/3"
                   @change.prevent="changeValue"
         ></textarea>
         <ErrorIndexComponent :errors="errors[errorFieldName]"></ErrorIndexComponent>

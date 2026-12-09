@@ -30,6 +30,7 @@ import InputFileMultipleComponent from "@/Components/Input/FileMultiple.vue";
 import InputNumberComponent from "@/Components/Input/Number.vue";
 import InputParametersComponent from "@/Components/Input/Parameters.vue";
 import InputPasswordComponent from "@/Components/Input/Password.vue";
+import InputPhoneComponent from "@/Components/Input/Phone.vue";
 import InputSelectComponent from "@/Components/Input/Select.vue";
 import InputSelectMultipleComponent from "@/Components/Input/SelectMultiple.vue";
 import InputTextComponent from "@/Components/Input/Text.vue";
@@ -45,6 +46,7 @@ export default {
         InputNumberComponent,
         InputParametersComponent,
         InputPasswordComponent,
+        InputPhoneComponent,
         InputSelectComponent,
         InputSelectMultipleComponent,
         InputTextComponent,
