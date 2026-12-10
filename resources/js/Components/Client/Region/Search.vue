@@ -10,21 +10,28 @@
                 <div>{{ defaultText }}</div>
             </template>
         </div>
-        <div v-if="isVisibleInput" class="absolute mt-2 bg-white">
-            <div>
-                <input v-model="query"
-                       placeholder="Начните вводить регион"
-                       @change.prevent="getRegions"
-                />
-            </div>
-            <div v-if="regions" class="text-center border border-gray-300 mt-2">
-                <template v-for="region in regions">
-                    <div class="m-2 cursor-pointer"
-                         @click="setRegion(region)"
-                    >{{ region.city }} ({{ region.region }})</div>
+        <template v-if="isVisibleInput">
+            <div class="absolute top-0 left-0 right-0 bottom-0 min-h-screen overflow-hidden bg-gray-500 opacity-30 z-10"
+                 @click.prevent="toggleRegionInput"
+            ></div>
+            <div class="absolute mt-2 bg-white z-20">
+                <div>
+                    <input v-model="query"
+                           placeholder="Начните вводить регион"
+                           @input="getRegions"
+                    />
+                </div>
+                <template v-if="regions">
+                    <div class="text-center border border-gray-300 mt-2">
+                        <template v-for="region in regions">
+                            <div class="m-2 cursor-pointer"
+                                 @click="setRegion(region)"
+                            >{{ region.city }} ({{ region.region }})</div>
+                        </template>
+                    </div>
                 </template>
             </div>
-        </div>
+        </template>
     </div>
 </template>
 
@@ -51,6 +58,11 @@ export default {
     methods: {
         toggleRegionInput() {
             this.isVisibleInput = !this.isVisibleInput;
+            if (this.isVisibleInput) {
+                document.body.style['overflow'] = 'hidden';
+            } else {
+                document.body.style['overflow'] = 'auto';
+            }
         },
         getRegions() {
             if (this.query.length < 3) {
@@ -71,6 +83,9 @@ export default {
                 console.log(result);
                 this.$page.props.auth.user = result.data.data.user;
                 this.toggleRegionInput();
+                this.query = '';
+                this.regions = null;
+                this.$inertia.reload();
             });
         }
     }
