@@ -39,6 +39,7 @@ class OrderService
             CartService::setOrder($order);
             DeliveryService::store($order, $orderDraft);
             TransactionService::store($order, $orderDraft);
+            ContactService::store($order, $data);
             DB::commit();
         } catch (OrderStoreException $exception) {
             DB::rollBack();

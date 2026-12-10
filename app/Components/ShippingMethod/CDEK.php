@@ -373,12 +373,19 @@ class CDEK extends AbstractShippingMethod implements ShippingMethodInterface
     private function getShipmentRecipient(Order $order): array
     {
         return [
-            'name'   => $order->user->name,
-            'email'  => $order->user->email,
-            'phones' => [
-                ['number' => $order->user->phone],
-            ],
+            'name'   => $order->contact->name,
+            'email'  => $order->contact->email,
+            'phones' => $this->getShipmentRecipientPhones($order),
         ];
+    }
+
+    private function getShipmentRecipientPhones(Order $order): array
+    {
+        $phones = [];
+        foreach ($order->contacts as $contact) {
+            $phones[] = ['number' => $contact->phone];
+        }
+        return $phones;
     }
 
     private function getShipmentPackages(Order $order, Delivery $delivery): array

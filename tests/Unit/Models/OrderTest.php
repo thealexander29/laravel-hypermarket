@@ -7,6 +7,7 @@ use App\Enums\Order\OrderStatusEnum;
 use App\Enums\Transaction\PaymentStatusEnum;
 use App\Models\Cart;
 use App\Models\Category;
+use App\Models\Contact;
 use App\Models\Delivery;
 use App\Models\Order;
 use App\Models\PaymentMethod;
@@ -231,6 +232,32 @@ class OrderTest extends TestCase
         ]);
         $transactions = Transaction::query()->where('order_id', $order->id)->get();
         $this->assertEquals($transactions, $order->transactions);
+    }
+
+    public function test_an_order_has_contacts(): void
+    {
+        $user = User::factory()->create();
+        $order = Order::factory()->create([
+            'user_id' => $user->id,
+        ]);
+        Contact::factory(2)->create([
+            'order_id' => $order->id,
+        ]);
+        $contacts = Contact::query()->where('order_id', $order->id)->get();
+        $this->assertEquals($contacts, $order->contacts);
+    }
+
+    public function test_an_order_has_contact(): void
+    {
+        $user = User::factory()->create();
+        $order = Order::factory()->create([
+            'user_id' => $user->id,
+        ]);
+        Contact::factory()->create([
+            'order_id' => $order->id,
+        ]);
+        $contact = Contact::query()->where('order_id', $order->id)->first();
+        $this->assertEquals($contact, $order->contact);
     }
 
     public function test_an_order_can_get_status_title_attribute(): void

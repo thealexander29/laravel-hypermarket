@@ -22,12 +22,10 @@ import ClientCartEmptyComponent from "@/Components/Client/Cart/Empty.vue";
 import ClientOrderCreateBackComponent from "@/Components/Client/Order/Create/Back.vue";
 import ClientOrderCreateSuccessComponent from "@/Components/Client/Order/Create/Success.vue";
 import ClientOrderCreateFormComponent from "@/Components/Client/Order/Create/Form.vue";
-import FormIndexComponent from "@/Components/Form/Index.vue";
 
 export default {
     name: 'ClientOrderCreateComponent',
     components: {
-        FormIndexComponent,
         ClientOrderCreateBackComponent,
         ClientOrderCreateFormComponent,
         ClientOrderCreateSuccessComponent,

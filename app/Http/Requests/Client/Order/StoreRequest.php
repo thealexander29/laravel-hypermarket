@@ -18,6 +18,10 @@ class StoreRequest extends FormRequest
             'shipping_method_id' => 'required|integer|exists:shipping_methods,id',
             'shipping_uuid'      => 'required|string',
             'payment_method_id'  => 'required|integer|exists:payment_methods,id',
+            'contact'            => 'required|array',
+            'contact.name'       => 'required|string|max:255',
+            'contact.email'      => 'required|string|max:255|lowercase|email',
+            'contact.phone'      => 'required|string|max:255|regex:/^\+?[\d\s\-\(\)]{10,15}$/',
         ];
     }
 }

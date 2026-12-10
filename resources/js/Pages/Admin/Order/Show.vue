@@ -12,11 +12,14 @@
     ></AdminDeliveryIndexComponent>
     <AdminTransactionIndexComponent :transactions="order.transactions"
     ></AdminTransactionIndexComponent>
+    <AdminContactIndexComponent :contacts="order.contacts"
+    ></AdminContactIndexComponent>
 </template>
 
 <script>
 import AdminLayout from "@/Layouts/AdminLayout.vue";
 import AdminCartIndexComponent from "@/Components/Admin/Cart/Index.vue";
+import AdminContactIndexComponent from "@/Components/Admin/Contact/Index.vue";
 import AdminDeliveryIndexComponent from "@/Components/Admin/Delivery/Index.vue";
 import AdminEntityShowComponent from "@/Components/Admin/Entity/Show.vue";
 import AdminTransactionIndexComponent from "@/Components/Admin/Transaction/Index.vue";
@@ -26,6 +29,7 @@ export default {
     layout: AdminLayout,
     components: {
         AdminCartIndexComponent,
+        AdminContactIndexComponent,
         AdminDeliveryIndexComponent,
         AdminEntityShowComponent,
         AdminTransactionIndexComponent

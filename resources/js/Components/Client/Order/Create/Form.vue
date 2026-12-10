@@ -25,6 +25,21 @@
                 <div class="mb-4">Загрузка...</div>
             </template>
         </div>
+        <div class="mb-4">
+            <div class="mb-4 text-lg">
+                Контактные данные:
+            </div>
+            <template v-if="loaded">
+                <ClientOrderCreateContactComponent :contact="contact"
+                                                   :fields="contactFields"
+                                                   :errors="errors"
+                                                   @change-contact="(updatedContact) => setContact(updatedContact)"
+                ></ClientOrderCreateContactComponent>
+            </template>
+            <template v-else>
+                <div class="mb-4">Загрузка...</div>
+            </template>
+        </div>
         <template v-if="loaded">
             <ClientOrderCreateTotalComponent :shipping_method="shippingMethod"
                                              :shipping="shipping"
@@ -52,19 +67,19 @@
 
 <script>
 import ClientOrderCreateCartComponent from "@/Components/Client/Order/Create/Cart.vue";
+import ClientOrderCreateContactComponent from "@/Components/Client/Order/Create/Contact.vue";
 import ClientOrderCreatePaymentComponent from "@/Components/Client/Order/Create/Payment.vue";
 import ClientOrderCreateShippingComponent from "@/Components/Client/Order/Create/Shipping.vue";
 import ClientOrderCreateSubmitComponent from "@/Components/Client/Order/Create/Submit.vue";
 import ClientOrderCreateSubmitDisabledComponent from "@/Components/Client/Order/Create/SubmitDisabled.vue";
 import ClientOrderCreateTotalComponent from "@/Components/Client/Order/Create/Total.vue";
 import ErrorIndexComponent from "@/Components/Error/Index.vue";
-import FormFieldComponent from "@/Components/Form/Field.vue";
 
 export default {
     name: 'ClientOrderCreateFormComponent',
     components: {
-        FormFieldComponent,
         ClientOrderCreateCartComponent,
+        ClientOrderCreateContactComponent,
         ClientOrderCreatePaymentComponent,
         ClientOrderCreateShippingComponent,
         ClientOrderCreateSubmitComponent,
@@ -98,6 +113,31 @@ export default {
             paymentMethods: null,
             paymentMethod: null,
             totalSum: null,
+            contact: {
+                name: this.user.name,
+                email: this.user.email,
+                phone: this.user.phone,
+            },
+            contactFields: {
+                name: {
+                    name: 'name',
+                    type: 'text',
+                    placeholder: 'Введите имя',
+                    component: 'InputTextComponent'
+                },
+                email: {
+                    name: 'email',
+                    type: 'email',
+                    placeholder: 'Введите email',
+                    component: 'InputEmailComponent'
+                },
+                phone: {
+                    name: 'phone',
+                    type: 'tel',
+                    placeholder: 'Введите номер телефона',
+                    component: 'InputPhoneComponent'
+                },
+            },
         }
     },
     mounted() {
@@ -112,6 +152,9 @@ export default {
         setPaymentMethod(payment) {
             this.paymentMethod = payment;
             this.calculateOrder();
+        },
+        setContact(contact) {
+            this.contact = contact;
         },
         calculateOrder() {
             this.loaded = false;
@@ -141,7 +184,10 @@ export default {
             return this.loaded
                 && this.shippingMethod !== null
                 && this.shipping !== null
-                && this.paymentMethod !== null;
+                && this.paymentMethod !== null
+                && this.contact.name
+                && this.contact.email
+                && this.contact.phone;
         },
         storeOrder() {
             this.errors = {};
@@ -149,6 +195,7 @@ export default {
                 shipping_method_id: this.shippingMethod.id,
                 shipping_uuid: this.shipping.uuid,
                 payment_method_id: this.paymentMethod.id,
+                contact: this.contact,
             })
             .then(result => {
                 console.log(result);

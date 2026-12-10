@@ -19,14 +19,17 @@
         </div>
         <ClientOrderCartIndexComponent :order="order"></ClientOrderCartIndexComponent>
         <template v-if="order.deliveries.length > 0">
-            <ClientOrderDeliveryIndexComponent :routes="routes"
-                                               :order="order"
+            <ClientOrderDeliveryIndexComponent :order="order"
             ></ClientOrderDeliveryIndexComponent>
         </template>
         <template v-if="order.transactions.length > 0">
             <ClientOrderTransactionIndexComponent :routes="routes"
                                                   :order="order"
             ></ClientOrderTransactionIndexComponent>
+        </template>
+        <template v-if="order.contacts.length > 0">
+            <ClientOrderContactIndexComponent :order="order"
+            ></ClientOrderContactIndexComponent>
         </template>
         <div class="flex justify-between">
             <ClientOrderShowBackComponent :routes="routes"></ClientOrderShowBackComponent>
@@ -37,6 +40,7 @@
 <script>
 import {Link} from "@inertiajs/vue3";
 import ClientOrderCartIndexComponent from "@/Components/Client/Order/Cart/Index.vue";
+import ClientOrderContactIndexComponent from "@/Components/Client/Order/Contact/Index.vue";
 import ClientOrderDeliveryIndexComponent from "@/Components/Client/Order/Delivery/Index.vue";
 import ClientOrderShowBackComponent from "@/Components/Client/Order/Show/Back.vue";
 import ClientOrderTransactionIndexComponent from "@/Components/Client/Order/Transaction/Index.vue";
@@ -45,6 +49,7 @@ export default {
     name: 'ClientOrderShowComponent',
     components: {
         ClientOrderCartIndexComponent,
+        ClientOrderContactIndexComponent,
         ClientOrderDeliveryIndexComponent,
         ClientOrderShowBackComponent,
         ClientOrderTransactionIndexComponent,

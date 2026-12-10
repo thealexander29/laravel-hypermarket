@@ -13,6 +13,7 @@ use App\Enums\ShippingMethod\ShippingMethodEnum;
 use App\Enums\Transaction\PaymentStatusEnum;
 use App\Models\Cart;
 use App\Models\Category;
+use App\Models\Contact;
 use App\Models\Delivery;
 use App\Models\Order;
 use App\Models\PaymentMethod;
@@ -37,6 +38,7 @@ class OrderTest extends TestCase
     public const string DATABASE = 'orders';
     public const string DELIVERIES_DATABASE = 'deliveries';
     public const string TRANSACTIONS_DATABASE = 'transactions';
+    public const string CONTACTS_DATABASE = 'contacts';
     protected const string INDEX_URI = '/orders';
     protected const string CREATE_URI = '/orders/create';
     protected const string CALCULATE_URI = '/orders/calculate';
@@ -748,16 +750,23 @@ class OrderTest extends TestCase
             'shipping_method_id' => $shippingMethod->id,
             'shipping_uuid'      => $warehouse->uuid,
             'payment_method_id'  => $paymentMethod->id,
+            'contact'            => [
+                'name'  => $user->name,
+                'email' => $user->email,
+                'phone' => $user->phone,
+            ],
         ];
         $response = $this->actingAs($user)->post($this->getStoreUri(), $data);
         $this->assertDatabaseCount(self::DATABASE, 1);
         $this->assertDatabaseCount(self::DELIVERIES_DATABASE, 1);
         $this->assertDatabaseCount(self::TRANSACTIONS_DATABASE, 1);
+        $this->assertDatabaseCount(self::CONTACTS_DATABASE, 1);
         $order = Order::query()->first();
         $response->assertOk();
         $updatedCart = Cart::query()->find($cart->id);
         $delivery = Delivery::query()->first();
         $transaction = Transaction::query()->first();
+        $contact = Contact::query()->first();
         $this->assertEquals($order->id, $updatedCart->order_id);
         $this->assertEquals($product->article, $updatedCart->article);
         $this->assertEquals($product->title, $updatedCart->title);
@@ -781,6 +790,9 @@ class OrderTest extends TestCase
         $this->assertEquals($order->id, $transaction->order_id);
         $this->assertEquals($paymentMethod->id, $transaction->payment_method_id);
         $this->assertEquals($order->total_sum, $transaction->amount);
+        $this->assertEquals($user->name, $contact->name);
+        $this->assertEquals($user->email, $contact->email);
+        $this->assertEquals($user->phone, $contact->phone);
     }
 
     public function test_an_order_cannot_be_stored_by_guest(): void
@@ -788,7 +800,7 @@ class OrderTest extends TestCase
         $city = 'Москва';
         $region = Region::factory()->create(['city' => $city]);
         $createdUser = User::factory()->create(['region_id' => $region->id]);
-        User::query()->find($createdUser->id);
+        $user = User::query()->find($createdUser->id);
         $warehouse = Warehouse::factory()->create(['city' => $city]);
         $shippingMethod = ShippingMethod::factory()->create(['code' => ShippingMethodEnum::PICKUP->value]);
         $paymentMethod = PaymentMethod::factory()->create(['code' => PaymentMethodEnum::POSTPAY->value]);
@@ -796,6 +808,11 @@ class OrderTest extends TestCase
             'shipping_method_id' => $shippingMethod->id,
             'shipping_uuid'      => $warehouse->uuid,
             'payment_method_id'  => $paymentMethod->id,
+            'contact'            => [
+                'name'  => $user->name,
+                'email' => $user->email,
+                'phone' => $user->phone,
+            ],
         ];
         $response = $this->post($this->getStoreUri(), $data);
         $response->assertRedirect($this->getLoginUri());
@@ -815,6 +832,11 @@ class OrderTest extends TestCase
             'shipping_method_id' => $shippingMethod->id,
             'shipping_uuid'      => $warehouse->uuid,
             'payment_method_id'  => $paymentMethod->id,
+            'contact'            => [
+                'name'  => $user->name,
+                'email' => $user->email,
+                'phone' => $user->phone,
+            ],
         ];
         $response = $this->actingAs($user)->post($this->getStoreUri(), $data);
         $response->assertBadRequest();
@@ -843,6 +865,11 @@ class OrderTest extends TestCase
             'shipping_method_id' => $shippingMethod->id,
             'shipping_uuid'      => $warehouse->uuid,
             'payment_method_id'  => $paymentMethod->id,
+            'contact'            => [
+                'name'  => $user->name,
+                'email' => $user->email,
+                'phone' => $user->phone,
+            ],
         ];
         $response = $this->actingAs($user)->post($this->getStoreUri(), $data);
         $response->assertBadRequest();
@@ -872,10 +899,18 @@ class OrderTest extends TestCase
             'shipping_method_id',
             'shipping_uuid',
             'payment_method_id',
+            'contact',
+            'contact.name',
+            'contact.email',
+            'contact.phone',
         ]);
         $response->assertInvalid('shipping_method_id');
         $response->assertInvalid('shipping_uuid');
         $response->assertInvalid('payment_method_id');
+        $response->assertInvalid('contact');
+        $response->assertInvalid('contact.name');
+        $response->assertInvalid('contact.email');
+        $response->assertInvalid('contact.phone');
         $this->assertDatabaseCount(self::DATABASE, 0);
     }
 
@@ -901,6 +936,11 @@ class OrderTest extends TestCase
             'shipping_method_id' => '',
             'shipping_uuid'      => $warehouse->uuid,
             'payment_method_id'  => $paymentMethod->id,
+            'contact'            => [
+                'name'  => $user->name,
+                'email' => $user->email,
+                'phone' => $user->phone,
+            ],
         ];
         $response = $this->actingAs($user)->post($this->getStoreUri(), $data);
         $response->assertRedirectBackWithErrors([
@@ -932,6 +972,11 @@ class OrderTest extends TestCase
             'shipping_method_id' => 'test_shipping_method_id',
             'shipping_uuid'      => $warehouse->uuid,
             'payment_method_id'  => $paymentMethod->id,
+            'contact'            => [
+                'name'  => $user->name,
+                'email' => $user->email,
+                'phone' => $user->phone,
+            ],
         ];
         $response = $this->actingAs($user)->post($this->getStoreUri(), $data);
         $response->assertRedirectBackWithErrors([
@@ -963,6 +1008,11 @@ class OrderTest extends TestCase
             'shipping_method_id' => 10,
             'shipping_uuid'      => $warehouse->uuid,
             'payment_method_id'  => $paymentMethod->id,
+            'contact'            => [
+                'name'  => $user->name,
+                'email' => $user->email,
+                'phone' => $user->phone,
+            ],
         ];
         $response = $this->actingAs($user)->post($this->getStoreUri(), $data);
         $response->assertRedirectBackWithErrors([
@@ -994,6 +1044,11 @@ class OrderTest extends TestCase
             'shipping_method_id' => $shippingMethod->id,
             'shipping_uuid'      => '',
             'payment_method_id'  => $paymentMethod->id,
+            'contact'            => [
+                'name'  => $user->name,
+                'email' => $user->email,
+                'phone' => $user->phone,
+            ],
         ];
         $response = $this->actingAs($user)->post($this->getStoreUri(), $data);
         $response->assertRedirectBackWithErrors([
@@ -1025,6 +1080,11 @@ class OrderTest extends TestCase
             'shipping_method_id' => $shippingMethod->id,
             'shipping_uuid'      => 123,
             'payment_method_id'  => $paymentMethod->id,
+            'contact'            => [
+                'name'  => $user->name,
+                'email' => $user->email,
+                'phone' => $user->phone,
+            ],
         ];
         $response = $this->actingAs($user)->post($this->getStoreUri(), $data);
         $response->assertRedirectBackWithErrors([
@@ -1056,6 +1116,11 @@ class OrderTest extends TestCase
             'shipping_method_id' => $shippingMethod->id,
             'shipping_uuid'      => $warehouse->uuid,
             'payment_method_id'  => '',
+            'contact'            => [
+                'name'  => $user->name,
+                'email' => $user->email,
+                'phone' => $user->phone,
+            ],
         ];
         $response = $this->actingAs($user)->post($this->getStoreUri(), $data);
         $response->assertRedirectBackWithErrors([
@@ -1087,6 +1152,11 @@ class OrderTest extends TestCase
             'shipping_method_id' => $shippingMethod->id,
             'shipping_uuid'      => $warehouse->uuid,
             'payment_method_id'  => 'test_payment_method_id',
+            'contact'            => [
+                'name'  => $user->name,
+                'email' => $user->email,
+                'phone' => $user->phone,
+            ],
         ];
         $response = $this->actingAs($user)->post($this->getStoreUri(), $data);
         $response->assertRedirectBackWithErrors([
@@ -1118,6 +1188,11 @@ class OrderTest extends TestCase
             'shipping_method_id' => $shippingMethod->id,
             'shipping_uuid'      => $warehouse->uuid,
             'payment_method_id'  => 10,
+            'contact'            => [
+                'name'  => $user->name,
+                'email' => $user->email,
+                'phone' => $user->phone,
+            ],
         ];
         $response = $this->actingAs($user)->post($this->getStoreUri(), $data);
         $response->assertRedirectBackWithErrors([
@@ -1154,6 +1229,11 @@ class OrderTest extends TestCase
             'shipping_method_id' => $shippingMethod->id,
             'shipping_uuid'      => $shipping->uuid,
             'payment_method_id'  => $paymentMethod->id,
+            'contact'            => [
+                'name'  => $user->name,
+                'email' => $user->email,
+                'phone' => $user->phone,
+            ],
         ];
         $response = $this->actingAs($user)->post($this->getStoreUri(), $data);
         $this->assertDatabaseCount(self::DATABASE, 1);
@@ -1208,6 +1288,11 @@ class OrderTest extends TestCase
             'shipping_method_id' => $shippingMethod->id,
             'shipping_uuid'      => $shipping->uuid,
             'payment_method_id'  => $paymentMethod->id,
+            'contact'            => [
+                'name'  => $user->name,
+                'email' => $user->email,
+                'phone' => $user->phone,
+            ],
         ];
         $response = $this->actingAs($user)->post($this->getStoreUri(), $data);
         $this->assertDatabaseCount(self::DATABASE, 1);
@@ -1256,6 +1341,11 @@ class OrderTest extends TestCase
             'shipping_method_id' => $shippingMethod->id,
             'shipping_uuid'      => $shipping->uuid,
             'payment_method_id'  => $paymentMethod->id,
+            'contact'            => [
+                'name'  => $user->name,
+                'email' => $user->email,
+                'phone' => $user->phone,
+            ],
         ];
         $response = $this->actingAs($user)->post($this->getStoreUri(), $data);
         $response->assertBadRequest();
@@ -1284,6 +1374,11 @@ class OrderTest extends TestCase
             'shipping_method_id' => $shippingMethod->id,
             'shipping_uuid'      => 'test_uuid',
             'payment_method_id'  => $paymentMethod->id,
+            'contact'            => [
+                'name'  => $user->name,
+                'email' => $user->email,
+                'phone' => $user->phone,
+            ],
         ];
         $response = $this->actingAs($user)->post($this->getStoreUri(), $data);
         $response->assertBadRequest();
@@ -1315,6 +1410,11 @@ class OrderTest extends TestCase
             'shipping_method_id' => $shippingMethod->id,
             'shipping_uuid'      => $shipping->uuid,
             'payment_method_id'  => $paymentMethod->id,
+            'contact'            => [
+                'name'  => $user->name,
+                'email' => $user->email,
+                'phone' => $user->phone,
+            ],
         ];
         $response = $this->actingAs($user)->post($this->getStoreUri(), $data);
         $response->assertBadRequest();
@@ -1351,9 +1451,366 @@ class OrderTest extends TestCase
             'shipping_method_id' => $shippingMethod->id,
             'shipping_uuid'      => $shipping->uuid,
             'payment_method_id'  => $paymentMethod->id,
+            'contact'            => [
+                'name'  => $user->name,
+                'email' => $user->email,
+                'phone' => $user->phone,
+            ],
         ];
         $response = $this->actingAs($user)->post($this->getStoreUri(), $data);
         $response->assertBadRequest();
+        $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_an_order_with_empty_contact_cannot_be_stored(): void
+    {
+        $city = 'Москва';
+        $region = Region::factory()->create(['city' => $city]);
+        $createdUser = User::factory()->create(['region_id' => $region->id]);
+        $user = User::query()->find($createdUser->id);
+        $warehouse = Warehouse::factory()->create(['city' => $city]);
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create(['quantity' => 10]);
+        $cart = Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => null,
+            'quantity'   => 1,
+        ]);
+        $shippingMethod = ShippingMethod::factory()->create(['code' => ShippingMethodEnum::PICKUP->value]);
+        $paymentMethod = PaymentMethod::factory()->create(['code' => PaymentMethodEnum::POSTPAY->value]);
+        $data = [
+            'shipping_method_id' => $shippingMethod->id,
+            'shipping_uuid'      => $warehouse->uuid,
+            'payment_method_id'  => $paymentMethod->id,
+            'contact'            => '',
+        ];
+        $response = $this->actingAs($user)->post($this->getStoreUri(), $data);
+        $response->assertRedirectBackWithErrors([
+            'contact',
+        ]);
+        $response->assertInvalid('contact');
+        $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_an_order_with_invalid_type_of_contact_cannot_be_stored(): void
+    {
+        $city = 'Москва';
+        $region = Region::factory()->create(['city' => $city]);
+        $createdUser = User::factory()->create(['region_id' => $region->id]);
+        $user = User::query()->find($createdUser->id);
+        $warehouse = Warehouse::factory()->create(['city' => $city]);
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create(['quantity' => 10]);
+        $cart = Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => null,
+            'quantity'   => 1,
+        ]);
+        $shippingMethod = ShippingMethod::factory()->create(['code' => ShippingMethodEnum::PICKUP->value]);
+        $paymentMethod = PaymentMethod::factory()->create(['code' => PaymentMethodEnum::POSTPAY->value]);
+        $data = [
+            'shipping_method_id' => $shippingMethod->id,
+            'shipping_uuid'      => $warehouse->uuid,
+            'payment_method_id'  => $paymentMethod->id,
+            'contact'            => 123,
+        ];
+        $response = $this->actingAs($user)->post($this->getStoreUri(), $data);
+        $response->assertRedirectBackWithErrors([
+            'contact',
+        ]);
+        $response->assertInvalid('contact');
+        $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_an_order_with_empty_contact_name_cannot_be_stored(): void
+    {
+        $city = 'Москва';
+        $region = Region::factory()->create(['city' => $city]);
+        $createdUser = User::factory()->create(['region_id' => $region->id]);
+        $user = User::query()->find($createdUser->id);
+        $warehouse = Warehouse::factory()->create(['city' => $city]);
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create(['quantity' => 10]);
+        $cart = Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => null,
+            'quantity'   => 1,
+        ]);
+        $shippingMethod = ShippingMethod::factory()->create(['code' => ShippingMethodEnum::PICKUP->value]);
+        $paymentMethod = PaymentMethod::factory()->create(['code' => PaymentMethodEnum::POSTPAY->value]);
+        $data = [
+            'shipping_method_id' => $shippingMethod->id,
+            'shipping_uuid'      => $warehouse->uuid,
+            'payment_method_id'  => $paymentMethod->id,
+            'contact'            => [
+                'name'  => '',
+                'email' => $user->email,
+                'phone' => $user->phone,
+            ],
+        ];
+        $response = $this->actingAs($user)->post($this->getStoreUri(), $data);
+        $response->assertRedirectBackWithErrors([
+            'contact.name',
+        ]);
+        $response->assertInvalid('contact.name');
+        $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_an_order_with_invalid_type_of_contact_name_cannot_be_stored(): void
+    {
+        $city = 'Москва';
+        $region = Region::factory()->create(['city' => $city]);
+        $createdUser = User::factory()->create(['region_id' => $region->id]);
+        $user = User::query()->find($createdUser->id);
+        $warehouse = Warehouse::factory()->create(['city' => $city]);
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create(['quantity' => 10]);
+        $cart = Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => null,
+            'quantity'   => 1,
+        ]);
+        $shippingMethod = ShippingMethod::factory()->create(['code' => ShippingMethodEnum::PICKUP->value]);
+        $paymentMethod = PaymentMethod::factory()->create(['code' => PaymentMethodEnum::POSTPAY->value]);
+        $data = [
+            'shipping_method_id' => $shippingMethod->id,
+            'shipping_uuid'      => $warehouse->uuid,
+            'payment_method_id'  => $paymentMethod->id,
+            'contact'            => [
+                'name'  => 123,
+                'email' => $user->email,
+                'phone' => $user->phone,
+            ],
+        ];
+        $response = $this->actingAs($user)->post($this->getStoreUri(), $data);
+        $response->assertRedirectBackWithErrors([
+            'contact.name',
+        ]);
+        $response->assertInvalid('contact.name');
+        $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_an_order_with_empty_contact_email_cannot_be_stored(): void
+    {
+        $city = 'Москва';
+        $region = Region::factory()->create(['city' => $city]);
+        $createdUser = User::factory()->create(['region_id' => $region->id]);
+        $user = User::query()->find($createdUser->id);
+        $warehouse = Warehouse::factory()->create(['city' => $city]);
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create(['quantity' => 10]);
+        $cart = Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => null,
+            'quantity'   => 1,
+        ]);
+        $shippingMethod = ShippingMethod::factory()->create(['code' => ShippingMethodEnum::PICKUP->value]);
+        $paymentMethod = PaymentMethod::factory()->create(['code' => PaymentMethodEnum::POSTPAY->value]);
+        $data = [
+            'shipping_method_id' => $shippingMethod->id,
+            'shipping_uuid'      => $warehouse->uuid,
+            'payment_method_id'  => $paymentMethod->id,
+            'contact'            => [
+                'name'  => $user->name,
+                'email' => '',
+                'phone' => $user->phone,
+            ],
+        ];
+        $response = $this->actingAs($user)->post($this->getStoreUri(), $data);
+        $response->assertRedirectBackWithErrors([
+            'contact.email',
+        ]);
+        $response->assertInvalid('contact.email');
+        $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_an_order_with_invalid_type_of_contact_email_cannot_be_stored(): void
+    {
+        $city = 'Москва';
+        $region = Region::factory()->create(['city' => $city]);
+        $createdUser = User::factory()->create(['region_id' => $region->id]);
+        $user = User::query()->find($createdUser->id);
+        $warehouse = Warehouse::factory()->create(['city' => $city]);
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create(['quantity' => 10]);
+        $cart = Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => null,
+            'quantity'   => 1,
+        ]);
+        $shippingMethod = ShippingMethod::factory()->create(['code' => ShippingMethodEnum::PICKUP->value]);
+        $paymentMethod = PaymentMethod::factory()->create(['code' => PaymentMethodEnum::POSTPAY->value]);
+        $data = [
+            'shipping_method_id' => $shippingMethod->id,
+            'shipping_uuid'      => $warehouse->uuid,
+            'payment_method_id'  => $paymentMethod->id,
+            'contact'            => [
+                'name'  => $user->name,
+                'email' => 123,
+                'phone' => $user->phone,
+            ],
+        ];
+        $response = $this->actingAs($user)->post($this->getStoreUri(), $data);
+        $response->assertRedirectBackWithErrors([
+            'contact.email',
+        ]);
+        $response->assertInvalid('contact.email');
+        $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_an_order_with_invalid_value_of_contact_email_cannot_be_stored(): void
+    {
+        $city = 'Москва';
+        $region = Region::factory()->create(['city' => $city]);
+        $createdUser = User::factory()->create(['region_id' => $region->id]);
+        $user = User::query()->find($createdUser->id);
+        $warehouse = Warehouse::factory()->create(['city' => $city]);
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create(['quantity' => 10]);
+        $cart = Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => null,
+            'quantity'   => 1,
+        ]);
+        $shippingMethod = ShippingMethod::factory()->create(['code' => ShippingMethodEnum::PICKUP->value]);
+        $paymentMethod = PaymentMethod::factory()->create(['code' => PaymentMethodEnum::POSTPAY->value]);
+        $data = [
+            'shipping_method_id' => $shippingMethod->id,
+            'shipping_uuid'      => $warehouse->uuid,
+            'payment_method_id'  => $paymentMethod->id,
+            'contact'            => [
+                'name'  => $user->name,
+                'email' => 'test_email',
+                'phone' => $user->phone,
+            ],
+        ];
+        $response = $this->actingAs($user)->post($this->getStoreUri(), $data);
+        $response->assertRedirectBackWithErrors([
+            'contact.email',
+        ]);
+        $response->assertInvalid('contact.email');
+        $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_an_order_with_empty_contact_phone_cannot_be_stored(): void
+    {
+        $city = 'Москва';
+        $region = Region::factory()->create(['city' => $city]);
+        $createdUser = User::factory()->create(['region_id' => $region->id]);
+        $user = User::query()->find($createdUser->id);
+        $warehouse = Warehouse::factory()->create(['city' => $city]);
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create(['quantity' => 10]);
+        $cart = Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => null,
+            'quantity'   => 1,
+        ]);
+        $shippingMethod = ShippingMethod::factory()->create(['code' => ShippingMethodEnum::PICKUP->value]);
+        $paymentMethod = PaymentMethod::factory()->create(['code' => PaymentMethodEnum::POSTPAY->value]);
+        $data = [
+            'shipping_method_id' => $shippingMethod->id,
+            'shipping_uuid'      => $warehouse->uuid,
+            'payment_method_id'  => $paymentMethod->id,
+            'contact'            => [
+                'name'  => $user->name,
+                'email' => $user->email,
+                'phone' => '',
+            ],
+        ];
+        $response = $this->actingAs($user)->post($this->getStoreUri(), $data);
+        $response->assertRedirectBackWithErrors([
+            'contact.phone',
+        ]);
+        $response->assertInvalid('contact.phone');
+        $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_an_order_with_invalid_type_of_contact_phone_cannot_be_stored(): void
+    {
+        $city = 'Москва';
+        $region = Region::factory()->create(['city' => $city]);
+        $createdUser = User::factory()->create(['region_id' => $region->id]);
+        $user = User::query()->find($createdUser->id);
+        $warehouse = Warehouse::factory()->create(['city' => $city]);
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create(['quantity' => 10]);
+        $cart = Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => null,
+            'quantity'   => 1,
+        ]);
+        $shippingMethod = ShippingMethod::factory()->create(['code' => ShippingMethodEnum::PICKUP->value]);
+        $paymentMethod = PaymentMethod::factory()->create(['code' => PaymentMethodEnum::POSTPAY->value]);
+        $data = [
+            'shipping_method_id' => $shippingMethod->id,
+            'shipping_uuid'      => $warehouse->uuid,
+            'payment_method_id'  => $paymentMethod->id,
+            'contact'            => [
+                'name'  => $user->name,
+                'email' => $user->email,
+                'phone' => 123,
+            ],
+        ];
+        $response = $this->actingAs($user)->post($this->getStoreUri(), $data);
+        $response->assertRedirectBackWithErrors([
+            'contact.phone',
+        ]);
+        $response->assertInvalid('contact.phone');
+        $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_an_order_with_invalid_value_of_contact_phone_cannot_be_stored(): void
+    {
+        $city = 'Москва';
+        $region = Region::factory()->create(['city' => $city]);
+        $createdUser = User::factory()->create(['region_id' => $region->id]);
+        $user = User::query()->find($createdUser->id);
+        $warehouse = Warehouse::factory()->create(['city' => $city]);
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create(['quantity' => 10]);
+        $cart = Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => null,
+            'quantity'   => 1,
+        ]);
+        $shippingMethod = ShippingMethod::factory()->create(['code' => ShippingMethodEnum::PICKUP->value]);
+        $paymentMethod = PaymentMethod::factory()->create(['code' => PaymentMethodEnum::POSTPAY->value]);
+        $data = [
+            'shipping_method_id' => $shippingMethod->id,
+            'shipping_uuid'      => $warehouse->uuid,
+            'payment_method_id'  => $paymentMethod->id,
+            'contact'            => [
+                'name'  => $user->name,
+                'email' => $user->email,
+                'phone' => 'test_phone',
+            ],
+        ];
+        $response = $this->actingAs($user)->post($this->getStoreUri(), $data);
+        $response->assertRedirectBackWithErrors([
+            'contact.phone',
+        ]);
+        $response->assertInvalid('contact.phone');
         $this->assertDatabaseCount(self::DATABASE, 0);
     }
 
@@ -1429,6 +1886,12 @@ class OrderTest extends TestCase
             'external_amount'   => $order->need_to_pay_amount,
             'status'            => PaymentStatusEnum::SUCCEEDED->value,
         ]);
+        Contact::factory()->create([
+            'order_id' => $order->id,
+            'name'     => $user->name,
+            'email'    => $user->email,
+            'phone'    => $user->phone,
+        ]);
         $response = $this->actingAs($user)->get($this->getShowUri($order->id));
         $response->assertOk();
         $response->assertSeeHtml($order->id);
@@ -1437,6 +1900,7 @@ class OrderTest extends TestCase
         $response->assertSeeHtml($order->total_weight);
         $response->assertSeeHtml($order->deliveries->pluck('shipping_uuid')->toArray());
         $response->assertSeeHtml($order->transactions->pluck('payment_uuid')->toArray());
+        $response->assertSeeHtml($order->contacts->pluck('name')->toArray());
         $carts = Cart::query()->where('order_id', $order->id)->get();
         $this->assertEquals($carts->sum('total_sum'), $order->carts_total_sum);
         $this->assertEquals($carts->sum('total_weight'), $order->total_weight);

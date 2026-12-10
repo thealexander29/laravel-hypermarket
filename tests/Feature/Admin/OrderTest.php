@@ -8,6 +8,7 @@ use App\Enums\Order\OrderStatusEnum;
 use App\Enums\ShippingMethod\ShippingMethodEnum;
 use App\Models\Cart;
 use App\Models\Category;
+use App\Models\Contact;
 use App\Models\Delivery;
 use App\Models\Order;
 use App\Models\PaymentMethod;
@@ -117,6 +118,12 @@ class OrderTest extends TestCase
             'order_id'          => $order->id,
             'payment_method_id' => $paymentMethod->id,
         ]);
+        Contact::factory()->create([
+            'order_id' => $order->id,
+            'name'     => $user->name,
+            'email'    => $user->email,
+            'phone'    => $user->phone,
+        ]);
         $response = $this->actingAsAdmin()->get($this->getShowUri($order->id));
         $response->assertOk();
         $response->assertSeeHtml($order->id);
@@ -148,6 +155,11 @@ class OrderTest extends TestCase
             $response->assertSeeHtml($transaction->payment_uuid);
             $response->assertSeeHtml($transaction->amount);
             $response->assertSeeHtml(htmlspecialchars(json_encode("{$transaction->status_title}")));
+        }
+        foreach ($order->contacts as $contact) {
+            $response->assertSeeHtml($contact->name);
+            $response->assertSeeHtml($contact->email);
+            $response->assertSeeHtml($contact->phone);
         }
     }
 
@@ -208,6 +220,12 @@ class OrderTest extends TestCase
             'status'             => ShippingStatusEnum::CREATED->value,
         ]);
         $this->assertTrue($delivery->can_send);
+        Contact::factory()->create([
+            'order_id' => $order->id,
+            'name'     => $user->name,
+            'email'    => $user->email,
+            'phone'    => $user->phone,
+        ]);
         $response = $this->actingAsAdmin()->post($this->getUpdateDeliveryUri($order->id, $delivery->id));
         $response->assertOk();
         $updatedDelivery = Delivery::query()->find($delivery->id);
@@ -244,6 +262,12 @@ class OrderTest extends TestCase
             'warehouse_id'       => $warehouse->id,
             'status'             => ShippingStatusEnum::CREATED->value,
         ]);
+        Contact::factory()->create([
+            'order_id' => $order->id,
+            'name'     => $user->name,
+            'email'    => $user->email,
+            'phone'    => $user->phone,
+        ]);
         $response = $this->post($this->getUpdateDeliveryUri($order->id, $delivery->id));
         $response->assertRedirect($this->getLoginUri());
     }
@@ -273,7 +297,13 @@ class OrderTest extends TestCase
             'warehouse_id'       => $warehouse->id,
             'status'             => ShippingStatusEnum::CREATED->value,
         ]);
-        $response = $this->actingAsUser()->post($this->getUpdateDeliveryUri($order->id, $delivery->id));
+        Contact::factory()->create([
+            'order_id' => $order->id,
+            'name'     => $user->name,
+            'email'    => $user->email,
+            'phone'    => $user->phone,
+        ]);
+        $response = $this->actingAs($user)->post($this->getUpdateDeliveryUri($order->id, $delivery->id));
         $response->assertForbidden();
     }
 
@@ -303,6 +333,12 @@ class OrderTest extends TestCase
             'shipping_method_id' => $shippingMethod->id,
             'warehouse_id'       => $warehouse->id,
             'status'             => ShippingStatusEnum::SENT->value,
+        ]);
+        Contact::factory()->create([
+            'order_id' => $order->id,
+            'name'     => $user->name,
+            'email'    => $user->email,
+            'phone'    => $user->phone,
         ]);
         $this->assertFalse($delivery->can_send);
         $response = $this->actingAsAdmin()->post($this->getUpdateDeliveryUri($order->id, $delivery->id));
@@ -335,6 +371,12 @@ class OrderTest extends TestCase
             'shipping_method_id' => $shippingMethod->id,
             'warehouse_id'       => $warehouse->id,
             'status'             => ShippingStatusEnum::CREATED->value,
+        ]);
+        Contact::factory()->create([
+            'order_id' => $order->id,
+            'name'     => $user->name,
+            'email'    => $user->email,
+            'phone'    => $user->phone,
         ]);
         $response = $this->actingAsAdmin()->post($this->getUpdateDeliveryUri($order->id, $delivery->id));
         $response->assertBadRequest();
@@ -369,6 +411,12 @@ class OrderTest extends TestCase
             'status'             => ShippingStatusEnum::CREATED->value,
         ]);
         $this->assertTrue($delivery->can_send);
+        Contact::factory()->create([
+            'order_id' => $order->id,
+            'name'     => $user->name,
+            'email'    => $user->email,
+            'phone'    => $user->phone,
+        ]);
         $this->partialMock(CDEK::class, function (MockInterface $mock) {
             $mock->shouldAllowMockingProtectedMethods();
             $mock->shouldReceive('getTariffList')->once()->andReturn($this->makeCdekTariffs());
@@ -408,6 +456,12 @@ class OrderTest extends TestCase
             'warehouse_id'       => $warehouse->id,
             'status'             => ShippingStatusEnum::CREATED->value,
         ]);
+        Contact::factory()->create([
+            'order_id' => $order->id,
+            'name'     => $user->name,
+            'email'    => $user->email,
+            'phone'    => $user->phone,
+        ]);
         $response = $this->actingAsAdmin()->post($this->getUpdateDeliveryUri('test', $delivery->id));
         $response->assertNotFound();
     }
@@ -435,6 +489,12 @@ class OrderTest extends TestCase
             'warehouse_id'       => $warehouse->id,
             'status'             => ShippingStatusEnum::CREATED->value,
         ]);
+        Contact::factory()->create([
+            'order_id' => $order->id,
+            'name'     => $user->name,
+            'email'    => $user->email,
+            'phone'    => $user->phone,
+        ]);
         $response = $this->actingAsAdmin()->post($this->getUpdateDeliveryUri(10, $delivery->id));
         $response->assertNotFound();
     }
@@ -454,6 +514,12 @@ class OrderTest extends TestCase
             'product_id' => $product->id,
             'order_id'   => $order->id,
         ]);
+        Contact::factory()->create([
+            'order_id' => $order->id,
+            'name'     => $user->name,
+            'email'    => $user->email,
+            'phone'    => $user->phone,
+        ]);
         $response = $this->actingAsAdmin()->post($this->getUpdateDeliveryUri($order->id, 'test'));
         $response->assertNotFound();
     }
@@ -472,6 +538,12 @@ class OrderTest extends TestCase
             'user_id'    => $user->id,
             'product_id' => $product->id,
             'order_id'   => $order->id,
+        ]);
+        Contact::factory()->create([
+            'order_id' => $order->id,
+            'name'     => $user->name,
+            'email'    => $user->email,
+            'phone'    => $user->phone,
         ]);
         $response = $this->actingAsAdmin()->post($this->getUpdateDeliveryUri($order->id, 10));
         $response->assertNotFound();
@@ -503,6 +575,12 @@ class OrderTest extends TestCase
             'shipping_method_id' => $shippingMethod->id,
             'warehouse_id'       => $warehouse->id,
             'status'             => ShippingStatusEnum::CREATED->value,
+        ]);
+        Contact::factory()->create([
+            'order_id' => $order->id,
+            'name'     => $user->name,
+            'email'    => $user->email,
+            'phone'    => $user->phone,
         ]);
         $response = $this->actingAsAdmin()->post($this->getUpdateDeliveryUri($order->id, $delivery->id));
         $response->assertBadRequest();

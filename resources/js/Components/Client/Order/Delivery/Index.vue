@@ -35,7 +35,6 @@ export default {
         Link,
     },
     props: {
-        routes: Object,
         order: Object,
     },
     methods: {
