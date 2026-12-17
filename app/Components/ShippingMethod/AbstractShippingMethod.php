@@ -2,6 +2,8 @@
 
 namespace App\Components\ShippingMethod;
 
+use App\Enums\ShippingMethod\ShippingMethodEnum;
+
 abstract class AbstractShippingMethod implements ShippingMethodInterface
 {
     abstract public static function make(): self;
@@ -10,11 +12,11 @@ abstract class AbstractShippingMethod implements ShippingMethodInterface
 
     public function isEnabledPostpay(): bool
     {
-        return true;
+        return in_array(static::getCode(), ShippingMethodEnum::enabledPostpay(), true);
     }
 
     public function isEnabledPrepay(): bool
     {
-        return true;
+        return in_array(static::getCode(), ShippingMethodEnum::enabledPrepay(), true);
     }
 }

@@ -137,6 +137,54 @@ class DeliveryTest extends TestCase
         $this->assertFalse($delivery2->is_canceled);
     }
 
+    public function test_a_delivery_can_get_is_ready_attribute(): void
+    {
+        $user = User::factory()->create();
+        $order = Order::factory()->create([
+            'user_id' => $user->id,
+        ]);
+        $shippingMethod = ShippingMethod::factory()->create();
+        $warehouse = Warehouse::factory()->create();
+        $delivery = Delivery::factory()->create([
+            'order_id'           => $order->id,
+            'shipping_method_id' => $shippingMethod->id,
+            'warehouse_id'       => $warehouse->id,
+            'status'             => ShippingStatusEnum::WAS_READY_TO_ISSUE->value,
+        ]);
+        $delivery2 = Delivery::factory()->create([
+            'order_id'           => $order->id,
+            'shipping_method_id' => $shippingMethod->id,
+            'warehouse_id'       => $warehouse->id,
+            'status'             => ShippingStatusEnum::SENT->value,
+        ]);
+        $this->assertTrue($delivery->is_ready);
+        $this->assertFalse($delivery2->is_ready);
+    }
+
+    public function test_a_delivery_can_get_is_invalided_attribute(): void
+    {
+        $user = User::factory()->create();
+        $order = Order::factory()->create([
+            'user_id' => $user->id,
+        ]);
+        $shippingMethod = ShippingMethod::factory()->create();
+        $warehouse = Warehouse::factory()->create();
+        $delivery = Delivery::factory()->create([
+            'order_id'           => $order->id,
+            'shipping_method_id' => $shippingMethod->id,
+            'warehouse_id'       => $warehouse->id,
+            'status'             => ShippingStatusEnum::INVALIDED->value,
+        ]);
+        $delivery2 = Delivery::factory()->create([
+            'order_id'           => $order->id,
+            'shipping_method_id' => $shippingMethod->id,
+            'warehouse_id'       => $warehouse->id,
+            'status'             => ShippingStatusEnum::SENT->value,
+        ]);
+        $this->assertTrue($delivery->is_invalided);
+        $this->assertFalse($delivery2->is_invalided);
+    }
+
     public function test_a_delivery_can_get_can_send_attribute(): void
     {
         $user = User::factory()->create();

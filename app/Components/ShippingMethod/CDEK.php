@@ -6,6 +6,8 @@ use App\Components\Delivery\CDEKDelivery;
 use App\Components\Delivery\DeliveryInterface;
 use App\Components\Shipping\CDEKShipping;
 use App\Components\Shipping\ShippingInterface;
+use App\Enums\Delivery\CDEKShippingStatusEnum;
+use App\Enums\Delivery\ShippingStatusEnum;
 use App\Enums\ShippingMethod\ShippingMethodEnum;
 use App\Models\Delivery;
 use App\Models\Order;
@@ -323,7 +325,11 @@ class CDEK extends AbstractShippingMethod implements ShippingMethodInterface
         ];
     }
 
-    public function storeShipment(Order $order, Delivery $delivery): void
+    /**
+     * @throws GuzzleException
+     * @throws Exception
+     */
+    public function storeOrder(Order $order, Delivery $delivery): string
     {
         try {
             $shipping = CDEKShipping::makeFromDelivery($delivery);
@@ -331,8 +337,8 @@ class CDEK extends AbstractShippingMethod implements ShippingMethodInterface
             if ($minTariffCode === null) {
                 throw new Exception('Нет доступных тарифов.');
             }
-            $this->storeOrder([
-                'number'                  => $this->getShipmentNumber($order, $delivery),
+            return $this->sendStoreOrder([
+                'number'                  => $this->getOrderNumber($order, $delivery),
                 'tariff_code'             => $minTariffCode,
                 'delivery_recipient_cost' => [
                     'value' => $order->need_to_pay_amount,
@@ -342,8 +348,8 @@ class CDEK extends AbstractShippingMethod implements ShippingMethodInterface
                     'address' => config('cdek.from_location.address'),
                 ],
                 'delivery_point'          => $shipping->uuid,
-                'recipient'               => $this->getShipmentRecipient($order),
-                'packages'                => $this->getShipmentPackages($order, $delivery),
+                'recipient'               => $this->getOrderRecipient($order),
+                'packages'                => $this->getOrderPackages($order, $delivery),
             ]);
         } catch (Exception $exception) {
             Log::channel(self::LOG_CHANNEL)->error([
@@ -353,33 +359,43 @@ class CDEK extends AbstractShippingMethod implements ShippingMethodInterface
         }
     }
 
-    protected function storeOrder(array $data): void
+    /**
+     * @throws GuzzleException
+     * @throws Exception
+     */
+    protected function sendStoreOrder(array $data): string
     {
-        self::$client->post(config('cdek.app_upl') . '/v2/orders', [
+        $response = self::$client->post(config('cdek.app_upl') . '/v2/orders', [
             'headers' => $this->getHeaders(),
             'json'    => $data,
         ]);
+        $data = json_decode($response->getBody()->getContents());
+        $orderUuid = $data?->entity?->uuid;
+        if (empty($orderUuid)) {
+            throw new Exception('Не удалось отправить заказ.');
+        }
+        return $orderUuid;
     }
 
-    private function getShipmentNumber(Order $order, Delivery $delivery): string
+    private function getOrderNumber(Order $order, Delivery $delivery): string
     {
         return str_replace(
-            ['order_id', 'delivery_id'],
+            ['{order_id}', '{delivery_id}'],
             [$order->id, $delivery->id],
-            config('cdek.shipment_template')
+            config('cdek.order_template')
         );
     }
 
-    private function getShipmentRecipient(Order $order): array
+    private function getOrderRecipient(Order $order): array
     {
         return [
             'name'   => $order->contact->name,
             'email'  => $order->contact->email,
-            'phones' => $this->getShipmentRecipientPhones($order),
+            'phones' => $this->getOrderRecipientPhones($order),
         ];
     }
 
-    private function getShipmentRecipientPhones(Order $order): array
+    private function getOrderRecipientPhones(Order $order): array
     {
         $phones = [];
         foreach ($order->contacts as $contact) {
@@ -388,30 +404,30 @@ class CDEK extends AbstractShippingMethod implements ShippingMethodInterface
         return $phones;
     }
 
-    private function getShipmentPackages(Order $order, Delivery $delivery): array
+    private function getOrderPackages(Order $order, Delivery $delivery): array
     {
         return [
             [
-                'number' => $this->getShipmentBoxNumber($order, $delivery),
+                'number' => $this->getOrderBoxNumber($order, $delivery),
                 'weight' => $order->total_weight,
                 'length' => 20,
                 'width'  => 20,
                 'height' => 20,
-                'items'  => $this->getShipmentItems($order),
+                'items'  => $this->getOrderItems($order),
             ],
         ];
     }
 
-    private function getShipmentBoxNumber(Order $order, Delivery $delivery): string
+    private function getOrderBoxNumber(Order $order, Delivery $delivery): string
     {
         return str_replace(
-            ['order_id', 'delivery_id'],
+            ['{order_id}', '{delivery_id}'],
             [$order->id, $delivery->id],
-            config('cdek.shipment_box_template')
+            config('cdek.order_box_template')
         );
     }
 
-    private function getShipmentItems(Order $order): array
+    private function getOrderItems(Order $order): array
     {
         $items = [];
         $needToPayAmount = $order->need_to_pay_amount;
@@ -433,8 +449,33 @@ class CDEK extends AbstractShippingMethod implements ShippingMethodInterface
         return $items;
     }
 
-    public function isEnabledPostpay(): bool
+    public function getShippingStatus(Delivery $delivery): ShippingStatusEnum
     {
-        return false;
+        $externalOrder = $this->getOrder($delivery);
+        $externalStatus = $externalOrder?->entity?->statuses[0]?->code ?? null;
+        return $externalStatus ? $this->convertStatus($externalStatus) : ShippingStatusEnum::INVALIDED;
+    }
+
+    protected function getOrder(Delivery $delivery): ?stdClass
+    {
+        try {
+            $response = self::$client->get(
+                config('cdek.app_upl') . "/v2/orders/{$delivery->shipping_order_uuid}",
+                [
+                    'headers' => $this->getHeaders(),
+                ]
+            );
+        } catch (Exception $exception) {
+            Log::channel(self::LOG_CHANNEL)->error([
+                'exception' => $exception->getMessage(),
+            ]);
+            return null;
+        }
+        return json_decode($response->getBody()->getContents());
+    }
+
+    private function convertStatus(string $externalStatus): ShippingStatusEnum
+    {
+        return CDEKShippingStatusEnum::valueMap()[$externalStatus] ?? ShippingStatusEnum::INVALIDED;
     }
 }

@@ -7,7 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Mappers\Admin\OrderMapper;
 use App\Models\Delivery;
 use App\Models\Order;
-use App\Services\DeliveryService;
+use App\Services\OrderService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response as HttpResponse;
 use Inertia\Response;
@@ -36,7 +36,7 @@ class OrderController extends Controller
         Delivery $delivery
     ): JsonResponse {
         try {
-            DeliveryService::storeShipment($order, $delivery);
+            OrderService::updateDelivery($order, $delivery);
         } catch (OrderStoreDeliveryException $exception) {
             return $this->sendErrorResponse(
                 HttpResponse::HTTP_BAD_REQUEST,

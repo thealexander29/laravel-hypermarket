@@ -36,8 +36,18 @@ class Delivery extends Model
         return in_array($this->status, ShippingStatusEnum::canceled(), true);
     }
 
+    public function getIsReadyAttribute(): bool
+    {
+        return in_array($this->status, ShippingStatusEnum::isReady(), true);
+    }
+
+    public function getIsInvalidedAttribute(): bool
+    {
+        return in_array($this->status, ShippingStatusEnum::invalided(), true);
+    }
+
     public function getCanSendAttribute(): bool
     {
-        return in_array($this->status, ShippingStatusEnum::created(), true);
+        return in_array($this->status, ShippingStatusEnum::canSend(), true);
     }
 }

@@ -39,10 +39,10 @@ export default {
     },
     methods: {
         getColorClass(delivery) {
-            if (delivery.is_delivered) {
+            if (delivery.is_delivered || delivery.is_ready) {
                 return 'text-green-600';
             }
-            if (delivery.is_canceled) {
+            if (delivery.is_canceled || delivery.is_invalided) {
                 return 'text-red-600';
             }
             return '';

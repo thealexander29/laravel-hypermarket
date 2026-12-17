@@ -15,21 +15,28 @@ enum ShippingStatusEnum: int
     case SUCCEEDED = 2;
     /** Отменен клиентом или магазином */
     case CANCELED = 3;
+    /** Готов к выдаче */
+    case WAS_READY_TO_ISSUE = 4;
+    /** Ошибка обработки */
+    case INVALIDED = 5;
 
     public static function titles(): array
     {
         return [
-            self::CREATED->value   => 'Создан',
-            self::SENT->value      => 'Отправлен',
-            self::SUCCEEDED->value => 'Доставлен',
-            self::CANCELED->value  => 'Отменен',
+            self::CREATED->value             => 'Создан',
+            self::SENT->value                => 'Отправлен',
+            self::SUCCEEDED->value           => 'Доставлен',
+            self::CANCELED->value            => 'Отменен',
+            self::WAS_READY_TO_ISSUE->value  => 'Готов к выдаче',
+            self::INVALIDED->value           => 'Ошибка обработки',
         ];
     }
 
-    public static function created(): array
+    public static function canSend(): array
     {
         return [
             self::CREATED->value,
+            self::INVALIDED->value,
         ];
     }
 
@@ -44,6 +51,20 @@ enum ShippingStatusEnum: int
     {
         return [
             self::CANCELED->value,
+        ];
+    }
+
+    public static function isReady(): array
+    {
+        return [
+            self::WAS_READY_TO_ISSUE->value,
+        ];
+    }
+
+    public static function invalided(): array
+    {
+        return [
+            self::INVALIDED->value,
         ];
     }
 }

@@ -3,17 +3,17 @@
 namespace App\Services;
 
 use App\Components\Order\OrderDraft;
-use App\Components\Shipment\AbstractShipment;
-use App\Components\Shipment\CDEKShipment;
 use App\Components\ShippingMethod\CDEK;
 use App\Components\ShippingMethod\Pickup;
 use App\Enums\Delivery\ShippingStatusEnum;
 use App\Enums\ShippingMethod\ShippingMethodEnum;
+use App\Exceptions\Delivery\DeliveryUpdateStatusException;
 use App\Exceptions\Order\OrderStoreDeliveryException;
 use App\Models\Delivery;
 use App\Models\Order;
 use Exception;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 
 class DeliveryService
 {
@@ -50,48 +50,75 @@ class DeliveryService
     }
 
     /**
-     * @throws OrderStoreDeliveryException
+     * @throws Exception
      */
-    public static function storeShipment(Order $order, Delivery $delivery): void
+    public static function send(Order $order, Delivery $delivery): void
     {
-        try {
-            if ($delivery->order->id !== $order->id) {
-                throw new Exception('Доставка и заказ не соответствуют друг другу.');
-            }
-            if ($delivery->can_send === false) {
-                throw new Exception('Невозможно отправить отгрузку.');
-            }
-            match ($delivery->shippingMethod->code) {
-                ShippingMethodEnum::PICKUP->value => self::storePickupShipment($order, $delivery),
-                ShippingMethodEnum::CDEK->value   => self::storeCdekShipment($order, $delivery),
-                default                           => throw new Exception('Неизвестный метод доставки.'),
-            };
-        } catch (Exception $exception) {
-            Log::channel(self::LOG_CHANNEL)->error([
-                'exception' => $exception->getMessage(),
-            ]);
-            throw new OrderStoreDeliveryException($exception->getMessage());
-        }
+        match ($delivery->shippingMethod->code) {
+            ShippingMethodEnum::PICKUP->value => self::sendPickup($order, $delivery),
+            ShippingMethodEnum::CDEK->value   => self::sendCdek($order, $delivery),
+            default                           => throw new Exception('Неизвестный метод доставки.'),
+        };
     }
 
-    public static function storePickupShipment(Order $order, Delivery $delivery): void
+    private static function sendPickup(Order $order, Delivery $delivery): void
     {
-        DeliveryService::sendDelivery($delivery);
+        DeliveryService::updateStatus($delivery, ShippingStatusEnum::SENT);
     }
 
     /**
      * @throws Exception
      */
-    public static function storeCdekShipment(Order $order, Delivery $delivery): void
+    private static function sendCdek(Order $order, Delivery $delivery): void
     {
-        CDEK::make()->storeShipment($order, $delivery);
-        DeliveryService::sendDelivery($delivery);
+        $shippingOrderUuid = CDEK::make()->storeOrder($order, $delivery);
+        try {
+            DB::beginTransaction();
+            DeliveryService::updateShippingOrderId($delivery, $shippingOrderUuid);
+            DeliveryService::updateStatus($delivery, ShippingStatusEnum::SENT);
+            DB::commit();
+        } catch (Exception $exception) {
+            DB::rollBack();
+            throw new Exception($exception->getMessage());
+        }
     }
 
-    public static function sendDelivery(Delivery $delivery): void
+    private static function updateStatus(Delivery $delivery, ShippingStatusEnum $shippingStatusEnum): void
     {
         $delivery->update([
-            'status' => ShippingStatusEnum::SENT,
+            'status' => $shippingStatusEnum->value,
         ]);
+    }
+
+    private static function updateShippingOrderId(Delivery $delivery, string $shippingOrderUuid): void
+    {
+        $delivery->update([
+            'shipping_order_uuid' => $shippingOrderUuid,
+        ]);
+    }
+
+    public static function getToSynchronizeStatus(): Collection
+    {
+        $shippingMethods = ShippingMethodService::getByCodes(ShippingMethodEnum::withSyncronizeStatus());
+        return Delivery::query()
+            ->whereIn('shipping_method_id', $shippingMethods->pluck('id')->toArray())
+            ->where('status', ShippingStatusEnum::SENT->value)
+            ->get();
+    }
+
+    /**
+     * @throws DeliveryUpdateStatusException
+     * @throws Exception
+     */
+    public static function synchronizeStatus(Delivery $delivery): void
+    {
+        $shippingStatus = match ($delivery->shippingMethod->code) {
+            ShippingMethodEnum::CDEK->value => CDEK::make()->getShippingStatus($delivery),
+            default                         => throw new Exception('Неизвестный метод доставки.'),
+        };
+        if ($shippingStatus->value === $delivery->status) {
+            throw new DeliveryUpdateStatusException('Текущий и новый статусы совпадают.');
+        }
+        DeliveryService::updateStatus($delivery, $shippingStatus);
     }
 }

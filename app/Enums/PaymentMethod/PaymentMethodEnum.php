@@ -19,4 +19,18 @@ enum PaymentMethodEnum: string
             self::YOOKASSA->value => 'Онлайн оплата',
         ];
     }
+
+    public static function prepay(): array
+    {
+        return [
+            self::YOOKASSA->value,
+        ];
+    }
+
+    public static function postpay(): array
+    {
+        return [
+            self::POSTPAY->value,
+        ];
+    }
 }

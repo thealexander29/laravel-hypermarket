@@ -417,15 +417,17 @@ class OrderTest extends TestCase
             'email'    => $user->email,
             'phone'    => $user->phone,
         ]);
-        $this->partialMock(CDEK::class, function (MockInterface $mock) {
+        $shippingOrderUuid = '23d93cac-000f-5000-8000-126628f15142';
+        $this->partialMock(CDEK::class, function (MockInterface $mock) use ($shippingOrderUuid) {
             $mock->shouldAllowMockingProtectedMethods();
             $mock->shouldReceive('getTariffList')->once()->andReturn($this->makeCdekTariffs());
-            $mock->shouldReceive('storeOrder')->once();
+            $mock->shouldReceive('sendStoreOrder')->once()->andReturn($shippingOrderUuid);
         });
         $response = $this->actingAsAdmin()->post($this->getUpdateDeliveryUri($order->id, $delivery->id));
         $response->assertOk();
         $updatedDelivery = Delivery::query()->find($delivery->id);
         $this->assertEquals(ShippingStatusEnum::SENT->value, $updatedDelivery->status);
+        $this->assertEquals($shippingOrderUuid, $updatedDelivery->shipping_order_uuid);
         $this->assertFalse($updatedDelivery->can_send);
         $response->assertSeeHtml($order->id);
         $response->assertSeeHtml($order->status);

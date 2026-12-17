@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\PaymentMethod\PaymentMethodEnum;
 use App\Enums\Transaction\PaymentStatusEnum;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -40,6 +41,6 @@ class Transaction extends Model
     {
         return $this->order->can_pay
             && $this->is_paid === false
-            && $this->paymentMethod?->is_prepay ?? false;
+            && in_array($this->paymentMethod->code, PaymentMethodEnum::prepay(), true);
     }
 }

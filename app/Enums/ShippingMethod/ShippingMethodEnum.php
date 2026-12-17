@@ -19,4 +19,34 @@ enum ShippingMethodEnum: string
             self::CDEK->value   => 'Доставка СДЭК',
         ];
     }
+
+    public static function enabled(): array
+    {
+        return [
+            self::PICKUP->value,
+            self::CDEK->value,
+        ];
+    }
+
+    public static function enabledPostpay(): array
+    {
+        return [
+            self::PICKUP->value,
+        ];
+    }
+
+    public static function enabledPrepay(): array
+    {
+        return [
+            self::PICKUP->value,
+            self::CDEK->value,
+        ];
+    }
+
+    public static function withSyncronizeStatus(): array
+    {
+        return [
+            self::CDEK->value,
+        ];
+    }
 }

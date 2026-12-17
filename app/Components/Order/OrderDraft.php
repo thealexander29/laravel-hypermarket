@@ -8,6 +8,8 @@ use App\Components\PaymentMethod\PaymentMethodInterface;
 use App\Components\Shipping\ShippingInterface;
 use App\Components\ShippingMethod\AllShippingMethods;
 use App\Components\ShippingMethod\ShippingMethodInterface;
+use App\Enums\PaymentMethod\PaymentMethodEnum;
+use App\Enums\ShippingMethod\ShippingMethodEnum;
 use App\Models\PaymentMethod;
 use App\Models\ShippingMethod;
 use App\Services\PaymentMethodService;
@@ -69,8 +71,7 @@ class OrderDraft implements OrderDraftInterface
             $this->shippingMethods = collect();
             return;
         }
-        $shippingMethods = AllShippingMethods::getAll();
-        $this->shippingMethods = ShippingMethodService::getByCodes(array_keys($shippingMethods));
+        $this->shippingMethods = ShippingMethodService::getByCodes(ShippingMethodEnum::enabled());
     }
 
     private function initShippingMethod(): void
@@ -113,15 +114,14 @@ class OrderDraft implements OrderDraftInterface
             $this->paymentMethods = collect();
             return;
         }
-        $paymentMethods = [];
-        foreach (AllPaymentMethods::getAll() as $code => $paymentMethod) {
-            if ($paymentMethod->isPostpay() && $this->shippingMethodComponent->isEnabledPostpay()
-                || $paymentMethod->isPrepay() && $this->shippingMethodComponent->isEnabledPrepay()
-            ) {
-                $paymentMethods[$code] = $paymentMethod;
-            }
+        $paymentMethodCodes = [];
+        if ($this->shippingMethodComponent->isEnabledPostpay()) {
+            $paymentMethodCodes = array_merge($paymentMethodCodes, PaymentMethodEnum::postpay());
         }
-        $this->paymentMethods = PaymentMethodService::getByCodes(array_keys($paymentMethods));
+        if ($this->shippingMethodComponent->isEnabledPrepay()) {
+            $paymentMethodCodes = array_merge($paymentMethodCodes, PaymentMethodEnum::prepay());
+        }
+        $this->paymentMethods = PaymentMethodService::getByCodes($paymentMethodCodes);
     }
 
     private function initPaymentMethod(): void

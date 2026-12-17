@@ -4,6 +4,7 @@ namespace App\Components\PaymentMethod;
 
 use App\Components\Payment\PaymentInterface;
 use App\Components\Payment\YookassaPayment;
+use App\Enums\PaymentMethod\PaymentMethodEnum;
 use App\Models\Transaction;
 use YooKassa\Client;
 
@@ -16,6 +17,11 @@ class Yookassa extends AbstractPaymentMethod implements PaymentMethodInterface
         self::$client = new Client();
         self::$client->setAuth(config('yookassa.shop_id'), config('yookassa.key'));
         return app(self::class);
+    }
+
+    public static function getCode(): string
+    {
+        return PaymentMethodEnum::YOOKASSA->value;
     }
 
     public function storePayment(Transaction $transaction): PaymentInterface
@@ -33,15 +39,5 @@ class Yookassa extends AbstractPaymentMethod implements PaymentMethodInterface
             'description'  => "Заказ #{$transaction->order->id}",
         ], uniqid('', true));
         return YookassaPayment::makeFromResponse($response);
-    }
-
-    public function isPostpay(): bool
-    {
-        return false;
-    }
-
-    public function isPrepay(): bool
-    {
-        return true;
     }
 }

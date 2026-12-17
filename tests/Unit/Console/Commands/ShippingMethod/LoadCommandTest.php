@@ -1,6 +1,6 @@
 <?php
 
-namespace Console\Commands\ShippingMethod;
+namespace Tests\Unit\Console\Commands\ShippingMethod;
 
 use App\Enums\ShippingMethod\ShippingMethodEnum;
 use App\Models\ShippingMethod;

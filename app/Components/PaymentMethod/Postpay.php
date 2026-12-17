@@ -11,13 +11,8 @@ class Postpay extends AbstractPaymentMethod implements PaymentMethodInterface
         return app(self::class);
     }
 
-    public function isPostpay(): bool
+    public static function getCode(): string
     {
-        return true;
-    }
-
-    public function isPrepay(): bool
-    {
-        return false;
+        return PaymentMethodEnum::POSTPAY->value;
     }
 }

@@ -1960,19 +1960,30 @@ class OrderTest extends TestCase
     public function test_an_order_transaction_can_be_updated_by_user(): void
     {
         $this->withoutExceptionHandling();
-        $user = User::factory()->create();
+        $city = 'Москва';
+        $region = Region::factory()->create(['city' => $city]);
+        $createdUser = User::factory()->create(['region_id' => $region->id]);
+        $user = User::query()->find($createdUser->id);
+        Warehouse::factory()->create(['city' => $city]);
         Category::factory()->create();
         ProductGroup::factory()->create();
         Product::factory(3)->create();
         $products = Product::all();
         $createdOrder = Order::factory()->create([
             'user_id' => $user->id,
-            'status' => OrderStatusEnum::CREATED->value,
+            'status'  => OrderStatusEnum::CREATED->value,
+        ]);
+        $order = Order::query()->find($createdOrder->id);
+        $shippingMethod = ShippingMethod::factory()->create([
+            'code' => ShippingMethodEnum::PICKUP->value,
+        ]);
+        Delivery::factory()->create([
+            'order_id'           => $order->id,
+            'shipping_method_id' => $shippingMethod->id,
         ]);
         $paymentMethod = PaymentMethod::factory()->create([
             'code' => PaymentMethodEnum::YOOKASSA->value,
         ]);
-        $order = Order::query()->find($createdOrder->id);
         foreach ($products as $product) {
             Cart::factory()->create([
                 'user_id'    => $user->id,
