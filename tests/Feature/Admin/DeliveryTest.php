@@ -28,6 +28,7 @@ class DeliveryTest extends TestCase
     use ShippingTrait;
     use RefreshDatabase;
     protected const string SEND_URI_TEMPLATE = '/admin/deliveries/{id}/send';
+    protected const string SET_READY_URI_TEMPLATE = '/admin/deliveries/{id}/set-ready';
 
     protected function getSendUri(int|string $id): string
     {
@@ -35,6 +36,15 @@ class DeliveryTest extends TestCase
             '{id}',
             $id,
             self::SEND_URI_TEMPLATE
+        );
+    }
+
+    protected function getSetReadyUri(int|string $id): string
+    {
+        return str_replace(
+            '{id}',
+            $id,
+            self::SET_READY_URI_TEMPLATE
         );
     }
 
@@ -154,7 +164,7 @@ class DeliveryTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function test_a_delivery_with_order_is_sent_cannot_be_sent(): void
+    public function test_a_delivery_with_not_available_status_cannot_be_sent(): void
     {
         $user = User::factory()->create();
         Category::factory()->create();
@@ -329,6 +339,285 @@ class DeliveryTest extends TestCase
             'phone'    => $user->phone,
         ]);
         $response = $this->actingAsAdmin()->post($this->getSendUri(10));
+        $response->assertNotFound();
+    }
+
+    public function test_a_delivery_can_be_set_ready_by_admin(): void
+    {
+        $this->withoutExceptionHandling();
+        $user = User::factory()->create();
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        Product::factory(3)->create();
+        $products = Product::all();
+        $createdOrder = Order::factory()->create([
+            'user_id' => $user->id,
+            'status' => OrderStatusEnum::CREATED->value,
+        ]);
+        $order = Order::query()->find($createdOrder->id);
+        foreach ($products as $product) {
+            Cart::factory()->create([
+                'user_id'    => $user->id,
+                'product_id' => $product->id,
+                'order_id'   => $order->id,
+            ]);
+        }
+        $shippingMethod = ShippingMethod::factory()->create(['code' => ShippingMethodEnum::PICKUP->value]);
+        $warehouse = Warehouse::factory()->create();
+        $delivery = Delivery::factory()->create([
+            'order_id'           => $order->id,
+            'shipping_method_id' => $shippingMethod->id,
+            'warehouse_id'       => $warehouse->id,
+            'status'             => ShippingStatusEnum::SENT->value,
+        ]);
+        $this->assertTrue($delivery->can_set_ready);
+        Contact::factory()->create([
+            'order_id' => $order->id,
+            'name'     => $user->name,
+            'email'    => $user->email,
+            'phone'    => $user->phone,
+        ]);
+        $response = $this->actingAsAdmin()->post($this->getSetReadyUri($delivery->id));
+        $response->assertOk();
+        $updatedDelivery = Delivery::query()->find($delivery->id);
+        $this->assertEquals(ShippingStatusEnum::WAS_READY_TO_ISSUE->value, $updatedDelivery->status);
+        $this->assertFalse($updatedDelivery->can_set_ready);
+        $response->assertSeeHtml($order->id);
+        $response->assertSeeHtml($order->status);
+        $response->assertSeeHtml($updatedDelivery->shippingMethod->title);
+        $response->assertSeeHtml($updatedDelivery->shipping_uuid);
+    }
+
+    public function test_a_delivery_cannot_be_set_ready_by_guest(): void
+    {
+        $user = User::factory()->create();
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        Product::factory(3)->create();
+        $products = Product::all();
+        $order = Order::factory()->create([
+            'user_id' => $user->id,
+        ]);
+        foreach ($products as $product) {
+            Cart::factory()->create([
+                'user_id'    => $user->id,
+                'product_id' => $product->id,
+                'order_id'   => $order->id,
+            ]);
+        }
+        $shippingMethod = ShippingMethod::factory()->create(['code' => ShippingMethodEnum::PICKUP->value]);
+        $warehouse = Warehouse::factory()->create();
+        $delivery = Delivery::factory()->create([
+            'order_id'           => $order->id,
+            'shipping_method_id' => $shippingMethod->id,
+            'warehouse_id'       => $warehouse->id,
+            'status'             => ShippingStatusEnum::SENT->value,
+        ]);
+        Contact::factory()->create([
+            'order_id' => $order->id,
+            'name'     => $user->name,
+            'email'    => $user->email,
+            'phone'    => $user->phone,
+        ]);
+        $response = $this->post($this->getSetReadyUri($delivery->id));
+        $response->assertRedirect($this->getLoginUri());
+    }
+
+    public function test_a_delivery_cannot_be_set_ready_by_user(): void
+    {
+        $user = User::factory()->create();
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        Product::factory(3)->create();
+        $products = Product::all();
+        $order = Order::factory()->create([
+            'user_id' => $user->id,
+        ]);
+        foreach ($products as $product) {
+            Cart::factory()->create([
+                'user_id'    => $user->id,
+                'product_id' => $product->id,
+                'order_id'   => $order->id,
+            ]);
+        }
+        $shippingMethod = ShippingMethod::factory()->create(['code' => ShippingMethodEnum::PICKUP->value]);
+        $warehouse = Warehouse::factory()->create();
+        $delivery = Delivery::factory()->create([
+            'order_id'           => $order->id,
+            'shipping_method_id' => $shippingMethod->id,
+            'warehouse_id'       => $warehouse->id,
+            'status'             => ShippingStatusEnum::SENT->value,
+        ]);
+        Contact::factory()->create([
+            'order_id' => $order->id,
+            'name'     => $user->name,
+            'email'    => $user->email,
+            'phone'    => $user->phone,
+        ]);
+        $response = $this->actingAs($user)->post($this->getSetReadyUri($delivery->id));
+        $response->assertForbidden();
+    }
+
+    public function test_a_delivery_with_not_available_status_cannot_be_set_ready(): void
+    {
+        $user = User::factory()->create();
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        Product::factory(3)->create();
+        $products = Product::all();
+        $createdOrder = Order::factory()->create([
+            'user_id' => $user->id,
+            'status'  => OrderStatusEnum::SUCCEEDED->value,
+        ]);
+        $order = Order::query()->find($createdOrder->id);
+        foreach ($products as $product) {
+            Cart::factory()->create([
+                'user_id'    => $user->id,
+                'product_id' => $product->id,
+                'order_id'   => $order->id,
+            ]);
+        }
+        $shippingMethod = ShippingMethod::factory()->create(['code' => ShippingMethodEnum::PICKUP->value]);
+        $warehouse = Warehouse::factory()->create();
+        $delivery = Delivery::factory()->create([
+            'order_id'           => $order->id,
+            'shipping_method_id' => $shippingMethod->id,
+            'warehouse_id'       => $warehouse->id,
+            'status'             => ShippingStatusEnum::WAS_READY_TO_ISSUE->value,
+        ]);
+        Contact::factory()->create([
+            'order_id' => $order->id,
+            'name'     => $user->name,
+            'email'    => $user->email,
+            'phone'    => $user->phone,
+        ]);
+        $this->assertFalse($delivery->can_set_ready);
+        $response = $this->actingAsAdmin()->post($this->getSetReadyUri($delivery->id));
+        $response->assertBadRequest();
+    }
+
+    public function test_a_delivery_with_not_available_shipping_method_cannot_be_set_ready(): void
+    {
+        $user = User::factory()->create();
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        Product::factory(3)->create();
+        $products = Product::all();
+        $createdOrder = Order::factory()->create([
+            'user_id' => $user->id,
+            'status'  => OrderStatusEnum::SUCCEEDED->value,
+        ]);
+        $order = Order::query()->find($createdOrder->id);
+        foreach ($products as $product) {
+            Cart::factory()->create([
+                'user_id'    => $user->id,
+                'product_id' => $product->id,
+                'order_id'   => $order->id,
+            ]);
+        }
+        $shippingMethod = ShippingMethod::factory()->create(['code' => 'test']);
+        $warehouse = Warehouse::factory()->create();
+        $delivery = Delivery::factory()->create([
+            'order_id'           => $order->id,
+            'shipping_method_id' => $shippingMethod->id,
+            'warehouse_id'       => $warehouse->id,
+            'status'             => ShippingStatusEnum::SENT->value,
+        ]);
+        Contact::factory()->create([
+            'order_id' => $order->id,
+            'name'     => $user->name,
+            'email'    => $user->email,
+            'phone'    => $user->phone,
+        ]);
+        $response = $this->actingAsAdmin()->post($this->getSetReadyUri($delivery->id));
+        $response->assertBadRequest();
+    }
+
+    public function test_a_delivery_with_shipping_method_is_cdek_cannot_be_set_ready(): void
+    {
+        $user = User::factory()->create();
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        Product::factory(3)->create();
+        $products = Product::all();
+        $createdOrder = Order::factory()->create([
+            'user_id' => $user->id,
+            'status' => OrderStatusEnum::CREATED->value,
+        ]);
+        $order = Order::query()->find($createdOrder->id);
+        foreach ($products as $product) {
+            Cart::factory()->create([
+                'user_id'    => $user->id,
+                'product_id' => $product->id,
+                'order_id'   => $order->id,
+            ]);
+        }
+        $shippingMethod = ShippingMethod::factory()->create(['code' => ShippingMethodEnum::CDEK->value]);
+        $warehouse = Warehouse::factory()->create();
+        $delivery = Delivery::factory()->create([
+            'order_id'           => $order->id,
+            'shipping_method_id' => $shippingMethod->id,
+            'warehouse_id'       => $warehouse->id,
+            'status'             => ShippingStatusEnum::SENT->value,
+        ]);
+        $this->assertFalse($delivery->can_set_ready);
+        Contact::factory()->create([
+            'order_id' => $order->id,
+            'name'     => $user->name,
+            'email'    => $user->email,
+            'phone'    => $user->phone,
+        ]);
+        $response = $this->actingAsAdmin()->post($this->getSetReadyUri($delivery->id));
+        $response->assertBadRequest();
+    }
+
+    public function test_a_delivery_with_invalid_type_of_id_cannot_be_set_ready(): void
+    {
+        $user = User::factory()->create();
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create();
+        $order = Order::factory()->create([
+            'user_id' => $user->id,
+            'status' => OrderStatusEnum::CREATED->value,
+        ]);
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => $order->id,
+        ]);
+        Contact::factory()->create([
+            'order_id' => $order->id,
+            'name'     => $user->name,
+            'email'    => $user->email,
+            'phone'    => $user->phone,
+        ]);
+        $response = $this->actingAsAdmin()->post($this->getSetReadyUri('test'));
+        $response->assertNotFound();
+    }
+
+    public function test_a_delivery_with_invalid_value_of_id_cannot_be_set_ready(): void
+    {
+        $user = User::factory()->create();
+        Category::factory()->create();
+        ProductGroup::factory()->create();
+        $product = Product::factory()->create();
+        $order = Order::factory()->create([
+            'user_id' => $user->id,
+            'status' => OrderStatusEnum::CREATED->value,
+        ]);
+        Cart::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'order_id'   => $order->id,
+        ]);
+        Contact::factory()->create([
+            'order_id' => $order->id,
+            'name'     => $user->name,
+            'email'    => $user->email,
+            'phone'    => $user->phone,
+        ]);
+        $response = $this->actingAsAdmin()->post($this->getSetReadyUri(10));
         $response->assertNotFound();
     }
 }

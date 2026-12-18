@@ -609,7 +609,7 @@ class OrderTest extends TestCase
         ]);
         $shippingMethod = ShippingMethod::factory()->create(['code' => ShippingMethodEnum::CDEK->value]);
         $paymentMethod = PaymentMethod::factory()->create(['code' => PaymentMethodEnum::YOOKASSA->value]);
-        $this->mockCDEKShippings();
+        $this->mockCDEKDelivery();
         $this->artisan(self::SHIPPING_METHOD_LOAD_COMMAND_NAME)->assertExitCode(0);
         $cdek = CDEK::make();
         $shippings = $cdek->getCityShippings($city);

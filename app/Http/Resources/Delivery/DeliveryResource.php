@@ -41,6 +41,7 @@ class DeliveryResource extends JsonResource
             'is_ready'            => $this->is_ready,
             'is_invalided'        => $this->is_invalided,
             'can_send'            => $this->can_send,
+            'can_set_ready'       => $this->can_set_ready,
         ];
     }
 }

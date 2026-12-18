@@ -43,6 +43,7 @@ export default {
                 index: 'admin.orders.index',
                 deliveries: {
                     send: 'admin.deliveries.send',
+                    setReady: 'admin.deliveries.set-ready',
                 },
             },
             rows: [

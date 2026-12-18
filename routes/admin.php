@@ -25,5 +25,6 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', IsAdminMiddleware::c
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
     Route::post('deliveries/{delivery}/send', [DeliveryController::class, 'send'])->name('deliveries.send');
+    Route::post('deliveries/{delivery}/set-ready', [DeliveryController::class, 'setReady'])->name('deliveries.set-ready');
     Route::resource('warehouses', WarehouseController::class);
 });

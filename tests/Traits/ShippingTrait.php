@@ -17,6 +17,15 @@ trait ShippingTrait
                 ->andReturn($this->makeCDEKShippings());
         });
     }
+    protected function mockCDEKDelivery(): void
+    {
+        $this->partialMock(CDEK::class, function (MockInterface $mock) {
+            $mock->shouldAllowMockingProtectedMethods();
+            $mock->shouldReceive('loadDeliveryAsArray')
+                ->once()
+                ->andReturn($this->makeCdekDelivery());
+        });
+    }
 
     protected function makeCDEKShippings(): array
     {
@@ -76,6 +85,15 @@ trait ShippingTrait
                 'tariff_code'  => 'test-3',
                 'delivery_sum' => 150,
             ],
+        ];
+    }
+
+    protected function makeCdekDelivery(): array
+    {
+        return [
+            'min'  => 1,
+            'max'  => 2,
+            'cost' => 120,
         ];
     }
 }

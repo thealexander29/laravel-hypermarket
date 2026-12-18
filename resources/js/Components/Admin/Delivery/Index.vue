@@ -27,6 +27,12 @@
                                                 @change-deliveries="(newDeliveries) => setDeliveries(newDeliveries)"
                     ></AdminDeliverySendComponent>
                 </div>
+                <div v-if="delivery.can_set_ready">
+                    <AdminDeliverySetReadyComponent :routes="routes"
+                                                    :delivery="delivery"
+                                                    @change-deliveries="(newDeliveries) => setDeliveries(newDeliveries)"
+                    ></AdminDeliverySetReadyComponent>
+                </div>
             </div>
         </template>
     </div>
@@ -34,11 +40,13 @@
 
 <script>
 import AdminDeliverySendComponent from "@/Components/Admin/Delivery/Send.vue";
+import AdminDeliverySetReadyComponent from "@/Components/Admin/Delivery/SetReady.vue";
 
 export default {
     name: 'AdminDeliveryIndexComponent',
     components: {
         AdminDeliverySendComponent,
+        AdminDeliverySetReadyComponent,
     },
     props: {
         routes: Object,

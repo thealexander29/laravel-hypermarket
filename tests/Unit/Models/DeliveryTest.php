@@ -191,7 +191,8 @@ class DeliveryTest extends TestCase
         $order = Order::factory()->create([
             'user_id' => $user->id,
         ]);
-        $shippingMethod = ShippingMethod::factory()->create();
+        $shippingMethod = ShippingMethod::factory()->create(['code' => ShippingMethodEnum::PICKUP->value]);
+        $shippingMethod2 = ShippingMethod::factory()->create(['code' => 'test']);
         $warehouse = Warehouse::factory()->create();
         $delivery = Delivery::factory()->create([
             'order_id'           => $order->id,
@@ -205,7 +206,46 @@ class DeliveryTest extends TestCase
             'warehouse_id'       => $warehouse->id,
             'status'             => ShippingStatusEnum::SENT->value,
         ]);
+        $delivery3 = Delivery::factory()->create([
+            'order_id'           => $order->id,
+            'shipping_method_id' => $shippingMethod2->id,
+            'warehouse_id'       => $warehouse->id,
+            'status'             => ShippingStatusEnum::CREATED->value,
+        ]);
         $this->assertTrue($delivery->can_send);
         $this->assertFalse($delivery2->can_send);
+        $this->assertFalse($delivery3->can_send);
+    }
+
+    public function test_a_delivery_can_get_can_set_ready_attribute(): void
+    {
+        $user = User::factory()->create();
+        $order = Order::factory()->create([
+            'user_id' => $user->id,
+        ]);
+        $shippingMethod = ShippingMethod::factory()->create(['code' => ShippingMethodEnum::PICKUP->value]);
+        $shippingMethod2 = ShippingMethod::factory()->create(['code' => 'test']);
+        $warehouse = Warehouse::factory()->create();
+        $delivery = Delivery::factory()->create([
+            'order_id'           => $order->id,
+            'shipping_method_id' => $shippingMethod->id,
+            'warehouse_id'       => $warehouse->id,
+            'status'             => ShippingStatusEnum::SENT->value,
+        ]);
+        $delivery2 = Delivery::factory()->create([
+            'order_id'           => $order->id,
+            'shipping_method_id' => $shippingMethod->id,
+            'warehouse_id'       => $warehouse->id,
+            'status'             => ShippingStatusEnum::WAS_READY_TO_ISSUE->value,
+        ]);
+        $delivery3 = Delivery::factory()->create([
+            'order_id'           => $order->id,
+            'shipping_method_id' => $shippingMethod2->id,
+            'warehouse_id'       => $warehouse->id,
+            'status'             => ShippingStatusEnum::SENT->value,
+        ]);
+        $this->assertTrue($delivery->can_set_ready);
+        $this->assertFalse($delivery2->can_set_ready);
+        $this->assertFalse($delivery3->can_set_ready);
     }
 }

@@ -7,10 +7,12 @@ use App\Components\ShippingMethod\CDEK;
 use App\Enums\Delivery\ShippingStatusEnum;
 use App\Enums\ShippingMethod\ShippingMethodEnum;
 use App\Exceptions\Delivery\DeliverySendException;
+use App\Exceptions\Delivery\DeliverySetReadyException;
 use App\Exceptions\Delivery\DeliveryUpdateStatusException;
 use App\Models\Delivery;
 use App\Models\Order;
 use Exception;
+use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -78,6 +80,7 @@ class DeliveryService
 
     /**
      * @throws Exception
+     * @throws GuzzleException
      */
     private static function sendCdek(Delivery $delivery): void
     {
@@ -91,6 +94,32 @@ class DeliveryService
             DB::rollBack();
             throw new Exception($exception->getMessage());
         }
+    }
+
+    /**
+     * @throws DeliverySetReadyException
+     */
+    public static function setReady(Delivery $delivery): void
+    {
+        try {
+            if ($delivery->can_set_ready === false) {
+                throw new Exception('Невозможно установить готовность отгрузки к выдаче.');
+            }
+            match ($delivery->shippingMethod->code) {
+                ShippingMethodEnum::PICKUP->value => self::setReadyPickup($delivery),
+                default                           => throw new Exception('Неизвестный метод доставки.'),
+            };
+        } catch (Exception $exception) {
+            Log::channel(self::LOG_CHANNEL)->error([
+                'exception' => $exception->getMessage(),
+            ]);
+            throw new DeliverySetReadyException($exception->getMessage());
+        }
+    }
+
+    private static function setReadyPickup(Delivery $delivery): void
+    {
+        DeliveryService::updateStatus($delivery, ShippingStatusEnum::WAS_READY_TO_ISSUE);
     }
 
     private static function updateStatus(Delivery $delivery, ShippingStatusEnum $shippingStatusEnum): void

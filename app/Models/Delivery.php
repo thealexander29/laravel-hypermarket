@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Delivery\ShippingStatusEnum;
+use App\Enums\ShippingMethod\ShippingMethodEnum;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -48,6 +49,13 @@ class Delivery extends Model
 
     public function getCanSendAttribute(): bool
     {
-        return in_array($this->status, ShippingStatusEnum::canSend(), true);
+        return in_array($this->status, ShippingStatusEnum::canSend(), true)
+            && in_array($this->shippingMethod->code, ShippingMethodEnum::canSend(), true);
+    }
+
+    public function getCanSetReadyAttribute(): bool
+    {
+        return in_array($this->status, ShippingStatusEnum::canSetReady(), true)
+            && in_array($this->shippingMethod->code, ShippingMethodEnum::canSetReady(), true);
     }
 }

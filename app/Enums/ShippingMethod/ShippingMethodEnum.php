@@ -49,4 +49,19 @@ enum ShippingMethodEnum: string
             self::CDEK->value,
         ];
     }
+
+    public static function canSend(): array
+    {
+        return [
+            self::PICKUP->value,
+            self::CDEK->value,
+        ];
+    }
+
+    public static function canSetReady(): array
+    {
+        return [
+            self::PICKUP->value,
+        ];
+    }
 }

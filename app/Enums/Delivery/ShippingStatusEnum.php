@@ -32,14 +32,6 @@ enum ShippingStatusEnum: int
         ];
     }
 
-    public static function canSend(): array
-    {
-        return [
-            self::CREATED->value,
-            self::INVALIDED->value,
-        ];
-    }
-
     public static function delivered(): array
     {
         return [
@@ -65,6 +57,21 @@ enum ShippingStatusEnum: int
     {
         return [
             self::INVALIDED->value,
+        ];
+    }
+
+    public static function canSend(): array
+    {
+        return [
+            self::CREATED->value,
+            self::INVALIDED->value,
+        ];
+    }
+
+    public static function canSetReady(): array
+    {
+        return [
+            self::SENT->value,
         ];
     }
 }
