@@ -22,11 +22,10 @@
                 </span>
                 </div>
                 <div v-if="delivery.can_send">
-                    <AdminDeliveryUpdateComponent :routes="routes"
-                                                  :order="order"
-                                                  :delivery="delivery"
-                                                  @change-deliveries="(newDeliveries) => setDeliveries(newDeliveries)"
-                    ></AdminDeliveryUpdateComponent>
+                    <AdminDeliverySendComponent :routes="routes"
+                                                :delivery="delivery"
+                                                @change-deliveries="(newDeliveries) => setDeliveries(newDeliveries)"
+                    ></AdminDeliverySendComponent>
                 </div>
             </div>
         </template>
@@ -34,16 +33,15 @@
 </template>
 
 <script>
-import AdminDeliveryUpdateComponent from "@/Components/Admin/Delivery/Update.vue";
+import AdminDeliverySendComponent from "@/Components/Admin/Delivery/Send.vue";
 
 export default {
     name: 'AdminDeliveryIndexComponent',
     components: {
-        AdminDeliveryUpdateComponent,
+        AdminDeliverySendComponent,
     },
     props: {
         routes: Object,
-        order: Object,
         deliveries: Array,
     },
     data() {

@@ -10,10 +10,10 @@ use App\Http\Controllers\Client\TransactionController;
 use App\Http\Middleware\CanChangeCartMiddleware;
 use App\Http\Middleware\CanStoreOrderMiddleware;
 use App\Http\Middleware\IsPersonalOrderMiddleware;
+use App\Http\Middleware\IsPersonalTransactionMiddleware;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('dashboard');
-Route::post('/transactions/callbacks', [TransactionController::class, 'callback']);
 Route::name('client.')->group(function () {
     Route::middleware('auth')->group(function () {
         Route::get('products/{product}', [ProductController::class, 'show'])->name('products.show');
@@ -34,9 +34,12 @@ Route::name('client.')->group(function () {
         Route::group(['middleware' => IsPersonalOrderMiddleware::class], function () {
             Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
             Route::get('orders/{order}/transactions', [OrderController::class, 'indexTransaction'])->name('orders.transactions.index');
-            Route::post('orders/{order}/transactions/{transaction}', [OrderController::class, 'updateTransaction'])->name('orders.transactions.update');
+        });
+        Route::group(['middleware' => IsPersonalTransactionMiddleware::class], function () {
+            Route::post('transactions/{transaction}/pay', [TransactionController::class, 'pay'])->name('transactions.pay');
         });
         Route::post('regions', [RegionController::class, 'search'])->name('regions.search');
         Route::post('regions/{region}', [RegionController::class, 'save'])->name('regions.save');
     });
+    Route::post('/transactions/callbacks', [TransactionController::class, 'callback']);
 });

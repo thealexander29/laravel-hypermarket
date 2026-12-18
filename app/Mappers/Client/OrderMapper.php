@@ -4,7 +4,6 @@ namespace App\Mappers\Client;
 
 use App\Components\Order\OrderDraft;
 use App\Exceptions\Order\OrderStoreException;
-use App\Exceptions\Order\OrderStoreTransactionException;
 use App\Http\Resources\Cart\CartWithProductResource;
 use App\Http\Resources\Order\OrderResource;
 use App\Http\Resources\Order\OrderWithCartResource;
@@ -70,17 +69,6 @@ class OrderMapper
     {
         return [
             'order' => OrderWithCartResource::make($order)->resolve(),
-        ];
-    }
-
-    public static function errorStoreTransaction(Order $order, OrderStoreTransactionException $exception): array
-    {
-        return [
-            'errors'   => [
-                $exception->getMessage(),
-            ],
-            'backUrl'  => route('client.orders.show', $order->id),
-            'backText' => 'Вернуться к заказу',
         ];
     }
 }

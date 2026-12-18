@@ -5,10 +5,8 @@ namespace App\Services;
 use App\Components\Order\OrderDraft;
 use App\Enums\Cart\CartStatusEnum;
 use App\Exceptions\Cart\CartReserveException;
-use App\Exceptions\Order\OrderStoreDeliveryException;
 use App\Exceptions\Order\OrderStoreException;
 use App\Models\Cart;
-use App\Models\Delivery;
 use App\Models\Order;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
@@ -171,27 +169,6 @@ class OrderService
             }
         } catch (CartReserveException $exception) {
             throw new CartReserveException($exception->getMessage());
-        }
-    }
-
-    /**
-     * @throws OrderStoreDeliveryException
-     */
-    public static function updateDelivery(Order $order, Delivery $delivery): void
-    {
-        try {
-            if ($delivery->order->id !== $order->id) {
-                throw new Exception('Доставка и заказ не соответствуют друг другу.');
-            }
-            if ($delivery->can_send === false) {
-                throw new Exception('Невозможно отправить отгрузку.');
-            }
-            DeliveryService::send($order, $delivery);
-        } catch (Exception $exception) {
-            Log::channel(self::LOG_CHANNEL)->error([
-                'exception' => $exception->getMessage(),
-            ]);
-            throw new OrderStoreDeliveryException($exception->getMessage());
         }
     }
 }

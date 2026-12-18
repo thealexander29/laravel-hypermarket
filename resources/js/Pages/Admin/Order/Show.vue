@@ -7,7 +7,6 @@
     <AdminCartIndexComponent :carts="order.carts"
     ></AdminCartIndexComponent>
     <AdminDeliveryIndexComponent :routes="routes"
-                                 :order="order"
                                  :deliveries="order.deliveries"
     ></AdminDeliveryIndexComponent>
     <AdminTransactionIndexComponent :transactions="order.transactions"
@@ -42,8 +41,8 @@ export default {
             title: 'Заказ #' + this.order.id,
             routes: {
                 index: 'admin.orders.index',
-                delivery: {
-                    update: 'admin.orders.deliveries.update',
+                deliveries: {
+                    send: 'admin.deliveries.send',
                 },
             },
             rows: [

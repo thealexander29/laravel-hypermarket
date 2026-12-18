@@ -22,12 +22,6 @@ class IsPersonalOrderMiddleware
                 'message' => 'Forbidden',
             ], HttpResponse::HTTP_FORBIDDEN);
         }
-        $transaction = $request->route('transaction');
-        if ($transaction && $transaction->order->id !== $order->id) {
-            return response([
-                'message' => 'Forbidden',
-            ], HttpResponse::HTTP_FORBIDDEN);
-        }
         return $next($request);
     }
 }

@@ -329,16 +329,17 @@ class CDEK extends AbstractShippingMethod implements ShippingMethodInterface
      * @throws GuzzleException
      * @throws Exception
      */
-    public function storeOrder(Order $order, Delivery $delivery): string
+    public function storeOrder(Delivery $delivery): string
     {
         try {
+            $order = $delivery->order;
             $shipping = CDEKShipping::makeFromDelivery($delivery);
             $minTariffCode = $this->getMinTariffCode($shipping, $order->total_weight);
             if ($minTariffCode === null) {
                 throw new Exception('Нет доступных тарифов.');
             }
             return $this->sendStoreOrder([
-                'number'                  => $this->getOrderNumber($order, $delivery),
+                'number'                  => $this->getOrderNumber($delivery),
                 'tariff_code'             => $minTariffCode,
                 'delivery_recipient_cost' => [
                     'value' => $order->need_to_pay_amount,
@@ -349,7 +350,7 @@ class CDEK extends AbstractShippingMethod implements ShippingMethodInterface
                 ],
                 'delivery_point'          => $shipping->uuid,
                 'recipient'               => $this->getOrderRecipient($order),
-                'packages'                => $this->getOrderPackages($order, $delivery),
+                'packages'                => $this->getOrderPackages($delivery),
             ]);
         } catch (Exception $exception) {
             Log::channel(self::LOG_CHANNEL)->error([
@@ -377,11 +378,11 @@ class CDEK extends AbstractShippingMethod implements ShippingMethodInterface
         return $orderUuid;
     }
 
-    private function getOrderNumber(Order $order, Delivery $delivery): string
+    private function getOrderNumber(Delivery $delivery): string
     {
         return str_replace(
             ['{order_id}', '{delivery_id}'],
-            [$order->id, $delivery->id],
+            [$delivery->order->id, $delivery->id],
             config('cdek.order_template')
         );
     }
@@ -404,25 +405,25 @@ class CDEK extends AbstractShippingMethod implements ShippingMethodInterface
         return $phones;
     }
 
-    private function getOrderPackages(Order $order, Delivery $delivery): array
+    private function getOrderPackages(Delivery $delivery): array
     {
         return [
             [
-                'number' => $this->getOrderBoxNumber($order, $delivery),
-                'weight' => $order->total_weight,
+                'number' => $this->getOrderBoxNumber($delivery),
+                'weight' => $delivery->order->total_weight,
                 'length' => 20,
                 'width'  => 20,
                 'height' => 20,
-                'items'  => $this->getOrderItems($order),
+                'items'  => $this->getOrderItems($delivery->order),
             ],
         ];
     }
 
-    private function getOrderBoxNumber(Order $order, Delivery $delivery): string
+    private function getOrderBoxNumber(Delivery $delivery): string
     {
         return str_replace(
             ['{order_id}', '{delivery_id}'],
-            [$order->id, $delivery->id],
+            [$delivery->order->id, $delivery->id],
             config('cdek.order_box_template')
         );
     }

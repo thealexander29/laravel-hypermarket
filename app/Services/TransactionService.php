@@ -3,15 +3,14 @@
 namespace App\Services;
 
 use App\Components\Order\OrderDraft;
-use App\Components\PaymentMethod\AllPaymentMethods;
-use App\Components\PaymentMethod\Yookassa;
 use App\Components\Payment\AbstractPayment;
 use App\Components\Payment\YookassaPayment;
+use App\Components\PaymentMethod\Yookassa;
 use App\Enums\Order\OrderStatusEnum;
 use App\Enums\PaymentMethod\PaymentMethodEnum;
 use App\Enums\Transaction\PaymentStatusEnum;
 use App\Enums\Transaction\YookassaPaymentStatusEnum;
-use App\Exceptions\Order\OrderStoreTransactionException;
+use App\Exceptions\Transaction\TransactionPayException;
 use App\Models\Order;
 use App\Models\Transaction;
 use Exception;
@@ -22,7 +21,7 @@ class TransactionService
     public const string LOG_CHANNEL = 'transaction';
 
     /**
-     * @throws OrderStoreTransactionException
+     * @throws TransactionPayException
      */
     public static function store(Order $order, OrderDraft $orderDraft): void
     {
@@ -33,12 +32,12 @@ class TransactionService
                 'amount'            => $order->need_to_pay_amount,
             ]);
         } catch (Exception $exception) {
-            throw new OrderStoreTransactionException('Не удалось оплатить транзакцию.');
+            throw new TransactionPayException('Не удалось оплатить транзакцию.');
         }
     }
 
     /**
-     * @throws OrderStoreTransactionException
+     * @throws TransactionPayException
      */
     public static function storePayment(Transaction $transaction): AbstractPayment
     {
@@ -54,7 +53,7 @@ class TransactionService
             Log::channel(self::LOG_CHANNEL)->error([
                 'exception' => $exception->getMessage(),
             ]);
-            throw new OrderStoreTransactionException('Не удалось оплатить транзакцию. Попробуйте позже.');
+            throw new TransactionPayException('Не удалось оплатить транзакцию. Попробуйте позже.');
         }
     }
 

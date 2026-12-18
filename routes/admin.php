@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DeliveryController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ParameterController;
 use App\Http\Controllers\Admin\ProductController;
@@ -23,6 +24,6 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', IsAdminMiddleware::c
     Route::resource('users', UserController::class);
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
-    Route::post('orders/{order}/deliveries/{delivery}', [OrderController::class, 'updateDelivery'])->name('orders.deliveries.update');
+    Route::post('deliveries/{delivery}/send', [DeliveryController::class, 'send'])->name('deliveries.send');
     Route::resource('warehouses', WarehouseController::class);
 });

@@ -3,16 +3,12 @@
 namespace App\Http\Controllers\Client;
 
 use App\Exceptions\Order\OrderStoreException;
-use App\Exceptions\Order\OrderStoreTransactionException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Client\Order\CalculateRequest;
 use App\Http\Requests\Client\Order\StoreRequest;
 use App\Mappers\Client\OrderMapper;
 use App\Models\Order;
-use App\Models\Transaction;
 use App\Services\OrderService;
-use App\Services\TransactionService;
-use Illuminate\Contracts\Routing\ResponseFactory as RoutingResponseFactory;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response as HttpResponse;
@@ -61,20 +57,5 @@ class OrderController extends Controller
     public function indexTransaction(Order $order): RedirectResponse
     {
         return redirect()->route('client.orders.show', $order->id);
-    }
-
-    public function updateTransaction(
-        Order $order,
-        Transaction $transaction
-    ): RoutingResponseFactory|HttpResponse|ResponseFactory|Response {
-        try {
-            $payment = TransactionService::storePayment($transaction);
-        } catch (OrderStoreTransactionException $exception) {
-            return inertia('Client/Error/Index', OrderMapper::errorStoreTransaction($order, $exception));
-        }
-        return response('', HttpResponse::HTTP_CONFLICT)->header(
-            'X-Inertia-Location',
-            $payment->confirmation_url
-        );
     }
 }

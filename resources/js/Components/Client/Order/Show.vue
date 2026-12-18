@@ -23,9 +23,9 @@
             ></ClientOrderDeliveryIndexComponent>
         </template>
         <template v-if="order.transactions.length > 0">
-            <ClientOrderTransactionIndexComponent :routes="routes"
-                                                  :order="order"
-            ></ClientOrderTransactionIndexComponent>
+            <ClientTransactionIndexComponent :routes="routes"
+                                             :order="order"
+            ></ClientTransactionIndexComponent>
         </template>
         <template v-if="order.contacts.length > 0">
             <ClientOrderContactIndexComponent :order="order"
@@ -43,7 +43,7 @@ import ClientOrderCartIndexComponent from "@/Components/Client/Order/Cart/Index.
 import ClientOrderContactIndexComponent from "@/Components/Client/Order/Contact/Index.vue";
 import ClientOrderDeliveryIndexComponent from "@/Components/Client/Order/Delivery/Index.vue";
 import ClientOrderShowBackComponent from "@/Components/Client/Order/Show/Back.vue";
-import ClientOrderTransactionIndexComponent from "@/Components/Client/Order/Transaction/Index.vue";
+import ClientTransactionIndexComponent from "@/Components/Client/Transaction/Index.vue";
 
 export default {
     name: 'ClientOrderShowComponent',
@@ -52,7 +52,7 @@ export default {
         ClientOrderContactIndexComponent,
         ClientOrderDeliveryIndexComponent,
         ClientOrderShowBackComponent,
-        ClientOrderTransactionIndexComponent,
+        ClientTransactionIndexComponent,
         Link,
     },
     props: {
@@ -63,9 +63,9 @@ export default {
             routes: {
                 orders: {
                     index: 'client.orders.index',
-                    transactions: {
-                        update: 'client.orders.transactions.update',
-                    },
+                },
+                transactions: {
+                    pay: 'client.transactions.pay',
                 },
             },
         }

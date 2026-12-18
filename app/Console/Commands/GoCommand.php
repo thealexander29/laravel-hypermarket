@@ -17,11 +17,5 @@ class GoCommand extends Command
      */
     public function handle(): void
     {
-        $deliveries = Delivery::query()->where('status', ShippingStatusEnum::SENT->value)->get();
-        foreach ($deliveries as $delivery) {
-            $delivery->update([
-                'status' => ShippingStatusEnum::CREATED->value,
-            ]);
-        }
     }
 }

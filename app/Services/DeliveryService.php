@@ -4,23 +4,23 @@ namespace App\Services;
 
 use App\Components\Order\OrderDraft;
 use App\Components\ShippingMethod\CDEK;
-use App\Components\ShippingMethod\Pickup;
 use App\Enums\Delivery\ShippingStatusEnum;
 use App\Enums\ShippingMethod\ShippingMethodEnum;
+use App\Exceptions\Delivery\DeliverySendException;
 use App\Exceptions\Delivery\DeliveryUpdateStatusException;
-use App\Exceptions\Order\OrderStoreDeliveryException;
 use App\Models\Delivery;
 use App\Models\Order;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class DeliveryService
 {
     public const string LOG_CHANNEL = 'delivery';
 
     /**
-     * @throws OrderStoreDeliveryException
+     * @throws DeliverySendException
      */
     public static function store(Order $order, OrderDraft $orderDraft): void
     {
@@ -45,23 +45,33 @@ class DeliveryService
                 'cost'               => $delivery->cost,
             ]);
         } catch (Exception $exception) {
-            throw new OrderStoreDeliveryException('Не удалось создать доставку.');
+            throw new DeliverySendException('Не удалось создать доставку.');
         }
     }
 
     /**
-     * @throws Exception
+     * @throws DeliverySendException
      */
-    public static function send(Order $order, Delivery $delivery): void
+    public static function send(Delivery $delivery): void
     {
-        match ($delivery->shippingMethod->code) {
-            ShippingMethodEnum::PICKUP->value => self::sendPickup($order, $delivery),
-            ShippingMethodEnum::CDEK->value   => self::sendCdek($order, $delivery),
-            default                           => throw new Exception('Неизвестный метод доставки.'),
-        };
+        try {
+            if ($delivery->can_send === false) {
+                throw new Exception('Невозможно отправить отгрузку.');
+            }
+            match ($delivery->shippingMethod->code) {
+                ShippingMethodEnum::PICKUP->value => self::sendPickup($delivery),
+                ShippingMethodEnum::CDEK->value   => self::sendCdek($delivery),
+                default                           => throw new Exception('Неизвестный метод доставки.'),
+            };
+        } catch (Exception $exception) {
+            Log::channel(self::LOG_CHANNEL)->error([
+                'exception' => $exception->getMessage(),
+            ]);
+            throw new DeliverySendException($exception->getMessage());
+        }
     }
 
-    private static function sendPickup(Order $order, Delivery $delivery): void
+    private static function sendPickup(Delivery $delivery): void
     {
         DeliveryService::updateStatus($delivery, ShippingStatusEnum::SENT);
     }
@@ -69,9 +79,9 @@ class DeliveryService
     /**
      * @throws Exception
      */
-    private static function sendCdek(Order $order, Delivery $delivery): void
+    private static function sendCdek(Delivery $delivery): void
     {
-        $shippingOrderUuid = CDEK::make()->storeOrder($order, $delivery);
+        $shippingOrderUuid = CDEK::make()->storeOrder($delivery);
         try {
             DB::beginTransaction();
             DeliveryService::updateShippingOrderId($delivery, $shippingOrderUuid);

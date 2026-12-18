@@ -17,10 +17,10 @@
                 </span>
             </div>
             <div v-if="transaction.can_pay">
-                <ClientOrderTransactionUpdateComponent :routes="routes"
-                                                       :order="order"
-                                                       :transaction="transaction"
-                ></ClientOrderTransactionUpdateComponent>
+                <ClientTransactionPayComponent :routes="routes"
+                                               :order="order"
+                                               :transaction="transaction"
+                ></ClientTransactionPayComponent>
             </div>
         </div>
     </div>
@@ -28,12 +28,12 @@
 
 <script>
 import {Link} from "@inertiajs/vue3";
-import ClientOrderTransactionUpdateComponent from "@/Components/Client/Order/Transaction/Update.vue";
+import ClientTransactionPayComponent from "@/Components/Client/Transaction/Pay.vue";
 
 export default {
-    name: 'ClientOrderTransactionIndexComponent',
+    name: 'ClientTransactionIndexComponent',
     components: {
-        ClientOrderTransactionUpdateComponent,
+        ClientTransactionPayComponent,
         Link,
     },
     props: {

@@ -1,5 +1,5 @@
 <template>
-    <a @click.prevent="updateDelivery"
+    <a @click.prevent="send"
        class="cursor-pointer inline-block py-2 px-3 bg-indigo-800 border border-indigo-900 text-center text-white"
     >Отправить</a>
 </template>
@@ -8,7 +8,7 @@
 import {Link} from "@inertiajs/vue3";
 
 export default {
-    name: 'AdminDeliveryUpdateComponent',
+    name: 'AdminDeliverySendComponent',
     components: {
         Link,
     },
@@ -17,12 +17,11 @@ export default {
     ],
     props: {
         routes: Object,
-        order: Object,
         delivery: Object,
     },
     methods: {
-        updateDelivery() {
-            axios.post(route(this.routes.delivery.update, [this.order.id, this.delivery.id]))
+        send() {
+            axios.post(route(this.routes.deliveries.send, this.delivery.id))
             .then(result => {
                 console.log(result);
                 this.$emit('change-deliveries', result.data.data.deliveries);
