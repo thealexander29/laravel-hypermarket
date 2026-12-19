@@ -1,58 +1,176 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Гипермаркет — Интернет-магазин на Laravel 13 и Vue3
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Интернет-магазин (гипермаркет) с админ-панелью, построенный на стеке **Laravel 13 + Vue3 + Inertia.js**.
 
-## About Laravel
+## Стек технологий
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+| Компонент | Технология | Версия |
+|-----------|-----------|--------|
+| Backend | Laravel 13 (PHP 8.3+) | ^13.0 |
+| Frontend | Vue 3 (Options API) | ^3.4 |
+| SSR Router | Inertia.js (server-side) | ^2.0 |
+| Роуты в Vue | Ziggy | ^2.0 |
+| Сборщик | Vite | ^8.0 |
+| CSS | Tailwind CSS | ^3.2 |
+| Оплата | YooKassa SDK | ^3.15 |
+| Доставка | CDEK SDK | — |
+| Отладка | Laravel Telescope | ^5.22 |
+| API Auth | Laravel Sanctum | ^4.0 |
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Архитектура
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Проект построен на модульной архитектуре с чётким разделением слоёв:
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```
+┌─────────────────────────────────────────────────┐
+│                   Frontend (Vue3)                │
+│  ┌─────────────┐  ┌──────────────┐  ┌────────┐  │
+│  │   Pages      │  │  Layouts     │  │Compo-  │  │
+│  │  (Inertia)   │  │  (Admin/     │  │ nents  │  │
+│  │              │  │   Client)    │  │        │  │
+│  └──────┬───────┘  └──────────────┘  └───┬────┘  │
+│         │ Ziggy (route())                 │        │
+└─────────┼─────────────────────────────────┼───────┘
+          │ Inertia HTTP                    │ Axios
+          ▼                                 ▼
+┌─────────────────────────────────────────────────┐
+│                   Backend (Laravel 13)           │
+│  ┌──────────┐  ┌──────────┐  ┌───────────────┐  │
+│  │ Routes   │→ │Controllers│→│  Services     │  │
+│  │ (modular)│  │  (thin)   │  │ (static meth) │  │
+│  └──────────┘  └──────────┘  └───────┬───────┘  │
+│                                       │           │
+│  ┌──────────┐  ┌──────────┐  ┌───────┴───────┐  │
+│  │ Mappers  │  │ Resources│  │   Models      │  │
+│  │ (Inertia)│  │ (JSON)   │  │ (Eloquent)    │  │
+│  └──────────┘  └──────────┘  └───────┬───────┘  │
+│                                       │           │
+│  ┌──────────┐  ┌──────────┐  ┌───────┴───────┐  │
+│  │  Filters │  │  Enums   │  │  Components   │  │
+│  │ (query)  │  │ (status) │  │ (Strategy)    │  │
+│  └──────────┘  └──────────┘  └───────────────┘  │
+└─────────────────────────────────────────────────┘
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### Слои приложения
 
-## Contributing
+| Слой | Расположение | Назначение |
+|------|-------------|-----------|
+| **Routes** | `routes/` | Модульная маршрутизация: `web.php`, `client.php`, `admin.php`, `auth.php` |
+| **Controllers** | `app/Http/Controllers/` | Тонкая обёртка: Inertia для страниц, JSON для API-действий |
+| **Services** | `app/Services/` | Бизнес-логика — статические методы с транзакциями |
+| **Mappers** | `app/Mappers/` | Трансформация моделей для Inertia (Admin/Client) |
+| **Resources** | `app/Http/Resources/` | Трансформация для JSON-ответов (JsonResource) |
+| **Models** | `app/Models/` | Eloquent-модели с PHP 8 атрибутами, observers, accessors |
+| **Enums** | `app/Enums/` | Перечисления по доменам (Order, Cart, Delivery, Payment...) |
+| **Filters** | `app/Http/Filters/` | Фильтрация запросов (integer/select/checkbox) |
+| **Components** | `app/Components/` | Strategy pattern: Delivery, Shipping, Payment, ShippingMethod |
+| **Requests** | `app/Http/Requests/` | Валидация форм (Admin/Client) |
+| **Exceptions** | `app/Exceptions/` | Доменные исключения (Cart, Order, Delivery...) |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Функциональность
 
-## Code of Conduct
+### Клиентская часть
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+- **Каталог** — категории, продукты, группировки, параметры
+- **Фильтрация** — по числовым диапазонам, выпадающим спискам, чекбоксам
+- **Корзина** — добавление, изменение количества, резервирование
+- **Оформление заказа** — контакты, выбор доставки и оплаты
+- **Оплата** — интеграция с YooKassa
+- **Доставка** — интеграция с CDEK, самовывоз
+- **Личный кабинет** — история заказов, профиль
+- **Хлебные крошки** — навигация по категориям
 
-## Security Vulnerabilities
+### Админ-панель
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+- **Управление продуктами** — CRUD, репликация, параметры, изображения
+- **Управление категориями** — иерархическая структура, хлебные крошки
+- **Управление заказами** — просмотр, статусы, отправка в CDEK
+- **Управление параметрами** — типы (integer/select/checkbox), значения
+- **Управление группами продуктов**
+- **Управление складами**
+- **Управление пользователями** — роли, регионы
 
-## License
+## Структура проекта
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```
+├── app/
+│   ├── Components/              # Strategy: Delivery, Shipping, Payment...
+│   ├── Console/Commands/        # Artisan команды
+│   ├── Enums/                   # Перечисления по доменам
+│   ├── Exceptions/              # Доменные исключения
+│   ├── Http/
+│   │   ├── Controllers/         # Admin/, Client/, Auth/
+│   │   ├── Filters/             # ProductFilter, CategoryFilter...
+│   │   ├── Middleware/          # Кастомные мидлвары
+│   │   ├── Requests/            # Form Requests (Admin/Client/)
+│   │   └── Resources/           # API Resources (JsonResource)
+│   ├── Mappers/                 # Admin/, Client/ — для Inertia
+│   ├── Models/                  # Eloquent модели
+│   ├── Observers/               # ProductObserver, UserObserver
+│   ├── Providers/               # AppServiceProvider...
+│   └── Services/                # Бизнес-логика (static methods)
+├── bootstrap/
+├── config/                      # cdek.php, yookassa.php
+├── database/
+│   ├── factories/
+│   └── migrations/
+├── resources/
+│   ├── css/app.css
+│   └── js/
+│       ├── app.js               # Точка входа Inertia
+│       ├── Pages/               # Vue страницы (Admin/Client/Auth/)
+│       ├── Layouts/             # AdminLayout, ClientLayout...
+│       └── Components/          # Переиспользуемые компоненты
+├── routes/
+│   ├── web.php                  # Entry point
+│   ├── client.php               # Клиентские маршруты
+│   ├── admin.php                # Админ-маршруты
+│   └── auth.php                 # Аутентификация
+├── composer.json
+├── package.json
+├── tailwind.config.js
+└── vite.config.js
+```
+
+## Конвенции
+
+### Backend
+
+- **Сервисы** — статические методы, транзакции `DB::beginTransaction()/commit()/rollBack()`
+- **Контроллеры** — dual response: Inertia для страниц, JSON для API
+- **Модели** — PHP 8 атрибуты `#[ObservedBy]`, `#[Fillable]`, `#[Hidden]`
+- **Enums** — по доменам, методы `titles()`, `completed()`, `reserved()`
+- **Filters** — `AbstractFilter` + авто-дискавери по имени модели
+- **Mappers** — статические методы для трансформации в Inertia-массивы
+- **Components** — Strategy pattern через интерфейсы
+
+### Frontend (Vue3)
+
+- **Options API** — основной стиль для Pages и компонентов
+- **Composition API** (`<script setup>`) — для Breeze-компонентов (Modal, Dropdown)
+- **Inertia** — `<Link>` для навигации, `this.$page.props` для данных
+- **Ziggy** — `route('admin.products.create')` вместо хардкода
+- **Generic компоненты** — `AdminEntityIndexComponent`, `FormIndexComponent`
+- **Dynamic components** — `<component :is="...">` по конфигурации
+- **Tailwind CSS** — utility-first, dark mode support
+
+## Быстрый старт
+
+```bash
+# Установка зависимостей
+composer setup
+
+# Разработка
+npm run dev
+
+# Сборка для продакшена
+npm run build
+
+# Тесты
+npm run test
+```
+
+## Лицензия
+
+MIT
